@@ -2,6 +2,8 @@ class_name MatchScreen
 extends Control
 ## Główna scena meczu: łączy [CardMatch] z kartami, planszą i panelami.
 
+const BOOTSTRAP_SCENE := "res://scenes/bootstrap/bootstrap.tscn"
+
 @export var config: MatchConfig
 
 var card_match: CardMatch
@@ -12,6 +14,7 @@ var card_match: CardMatch
 @onready var results: Control = %Results
 @onready var next_button: Button = %NextButton
 @onready var reset_button: Button = %ResetButton
+@onready var menu_button: Button = %MenuButton
 @onready var _card_manager: CardManager = %CardManager
 @onready var _battle_view: BattleBoardView = %BattleView
 @onready var _enemy_cover: Control = %EnemyCover
@@ -28,6 +31,7 @@ func _ready() -> void:
 	fight_button.pressed.connect(_on_fight_pressed)
 	next_button.pressed.connect(_on_next_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
+	menu_button.pressed.connect(_on_menu_pressed)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	card_match.start_round()
 	_show_setup()
@@ -70,6 +74,10 @@ func _on_next_pressed() -> void:
 func _on_reset_pressed() -> void:
 	card_match.reset_deck()
 	_show_setup()
+
+
+func _on_menu_pressed() -> void:
+	get_tree().change_scene_to_file(BOOTSTRAP_SCENE)
 
 
 func _show_results() -> void:
