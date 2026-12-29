@@ -22,6 +22,8 @@ const ABILITY_DAMAGE_MULTIPLIER := 2
 ## Bezpiecznik na walki bez rozstrzygnięcia (np. jednostki z ATK 0) – remis.
 const MAX_DURATION := 60.0
 const TIME_EPSILON := 0.0001
+## Po przycięciu gry walka nie nadrabia więcej niż tyle na klatkę.
+const MAX_FRAME_DELTA := 0.25
 
 var state: State = State.SETUP
 var grid := BattleGrid.new()
@@ -32,6 +34,7 @@ var elapsed: float = 0.0
 var result: BattleResult
 
 var _synergies: Array[SynergyDefinition] = []
+var _accumulator: float = 0.0
 
 
 class Hit:
@@ -98,6 +101,16 @@ func tick() -> void:
 	for hit in hits:
 		_apply_hit(hit)
 	_check_end()
+
+
+## Przesuwa walkę o [param delta] sekund czasu rzeczywistego. Zwraca czas od
+## ostatniego kroku, potrzebny widokowi do wygładzenia ruchu.
+func advance(delta: float) -> float:
+	_accumulator += minf(delta, MAX_FRAME_DELTA)
+	while _accumulator >= TICK:
+		_accumulator -= TICK
+		tick()
+	return _accumulator
 
 
 ## Rozgrywa całą walkę natychmiast.

@@ -5,18 +5,20 @@ extends Node2D
 const CELL_SIZE := 130.0
 const ATTACK_LINE_TIME := 0.15
 
-var _simulation: BattleSimulation
 var _views: Dictionary[int, UnitView] = {}
 var _attack_lines: Array[Dictionary] = []
 
 
-func bind(simulation: BattleSimulation) -> void:
+func clear() -> void:
 	for view: UnitView in _views.values():
 		remove_child(view)
 		view.queue_free()
 	_views.clear()
 	_attack_lines.clear()
-	_simulation = simulation
+
+
+func bind(simulation: BattleSimulation) -> void:
+	clear()
 	for unit in simulation.units:
 		var view := UnitView.new()
 		view.setup(unit)

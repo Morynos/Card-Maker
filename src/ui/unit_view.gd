@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var points := _get_shape_points()
+	var points := UnitShape.get_points(unit.definition.shape, RADIUS)
 	var fill := Color.WHITE if _flash_left > 0.0 else unit.definition.color
 	draw_colored_polygon(points, fill)
 	points.append(points[0])
@@ -43,22 +43,3 @@ func _draw_bar(y: float, ratio: float, color: Color) -> void:
 	var origin := Vector2(-BAR_SIZE.x / 2.0, y)
 	draw_rect(Rect2(origin, BAR_SIZE), Color(0.08, 0.08, 0.1))
 	draw_rect(Rect2(origin, Vector2(BAR_SIZE.x * ratio, BAR_SIZE.y)), color)
-
-
-func _get_shape_points() -> PackedVector2Array:
-	match unit.definition.shape:
-		UnitDefinition.Shape.SQUARE:
-			return _regular_polygon(4, PI / 4.0)
-		UnitDefinition.Shape.TRIANGLE:
-			return _regular_polygon(3, -PI / 2.0)
-		UnitDefinition.Shape.DIAMOND:
-			return _regular_polygon(4, 0.0)
-		_:
-			return _regular_polygon(24, 0.0)
-
-
-func _regular_polygon(sides: int, start_angle: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for i in sides:
-		points.append(Vector2.from_angle(start_angle + TAU * i / sides) * RADIUS)
-	return points
