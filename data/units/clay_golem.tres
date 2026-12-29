@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"clay_golem"
+display_name = "Gliniany Golem"
+race = &"construct"
+trait_id = &"guardian"
+hp = 160
+atk = 10
+attack_speed = 0.7
+range = 1
+mana = 50
+shape = 1
+color = Color(0.72, 0.5, 0.35, 1)

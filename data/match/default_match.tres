@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MatchConfig" format=3]
+
+[ext_resource type="Script" path="res://src/match/match_config.gd" id="config"]
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="unit"]
+[ext_resource type="Script" path="res://src/battle/synergy_definition.gd" id="synergy"]
+[ext_resource type="Resource" path="res://data/units/clay_golem.tres" id="clay_golem"]
+[ext_resource type="Resource" path="res://data/units/crossbow_automaton.tres" id="crossbow_automaton"]
+[ext_resource type="Resource" path="res://data/units/dire_wolf.tres" id="dire_wolf"]
+[ext_resource type="Resource" path="res://data/units/spitting_toad.tres" id="spitting_toad"]
+[ext_resource type="Resource" path="res://data/synergies/race_bond.tres" id="race_bond"]
+[ext_resource type="Resource" path="res://data/synergies/trait_bond.tres" id="trait_bond"]
+
+[resource]
+script = ExtResource("config")
+starting_deck = Array[ExtResource("unit")]([ExtResource("clay_golem"), ExtResource("clay_golem"), ExtResource("clay_golem"), ExtResource("crossbow_automaton"), ExtResource("crossbow_automaton"), ExtResource("crossbow_automaton"), ExtResource("dire_wolf"), ExtResource("dire_wolf"), ExtResource("dire_wolf"), ExtResource("spitting_toad"), ExtResource("spitting_toad"), ExtResource("spitting_toad")])
+synergies = Array[ExtResource("synergy")]([ExtResource("race_bond"), ExtResource("trait_bond")])
+enemy_pool = Array[ExtResource("unit")]([ExtResource("clay_golem"), ExtResource("crossbow_automaton"), ExtResource("dire_wolf"), ExtResource("spitting_toad")])
+enemy_count_min = 3
+enemy_count_max = 5

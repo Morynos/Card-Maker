@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/sandbox/battle_sandbox.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/battle_board_view.gd" id="2"]
+[ext_resource type="Resource" path="res://data/battles/test_battle.tres" id="3"]
+
+[node name="BattleSandbox" type="Node2D"]
+script = ExtResource("1")
+setup = ExtResource("3")
+
+[node name="Board" type="Node2D" parent="."]
+position = Vector2(40, 100)
+script = ExtResource("2")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="VBoxContainer" parent="UI"]
+offset_left = 860.0
+offset_top = 40.0
+offset_right = 1240.0
+offset_bottom = 680.0
+theme_override_constants/separation = 24
+
+[node name="ResetButton" type="Button" parent="UI/Panel"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "Reset"
+
+[node name="SynergyLabel" type="Label" parent="UI/Panel"]
+layout_mode = 2
+
+[node name="ResultLabel" type="Label" parent="UI/Panel"]
+layout_mode = 2
+size_flags_vertical = 3
