@@ -1,0 +1,82 @@
+name: Android export
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Szablony eksportu to ponad 1 GB, więc trzymamy tylko edytor i wariant Android debug.
+      - name: Cache Godot
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-android-debug
+
+      - name: Download Godot and export templates
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$HOME/godot" "$templates"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/godot.zip" "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$HOME/godot/godot"
+          chmod +x "$HOME/godot/godot"
+          unzip -qj "$RUNNER_TEMP/templates.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
+
+      # Android SDK i Java są już w obrazie runnera; Godot czyta ANDROID_HOME i JAVA_HOME.
+      - name: Export
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          keytool -genkeypair -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias "$GODOT_ANDROID_KEYSTORE_DEBUG_USER" -dname "CN=Android Debug,O=Android,C=US" \
+            -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" \
+            -storepass "$GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD" \
+            -keypass "$GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD"
+          mkdir -p build/android
+          "$HOME/godot/godot" --headless --import
+          "$HOME/godot/godot" --headless --export-debug "Android" build/android/Card-Maker.apk
+          "$HOME/godot/godot" --headless --export-pack "Android" build/android/patch.pck
+          echo "${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" > build/android/version.txt
+          test -s build/android/Card-Maker.apk
+          test -s build/android/patch.pck
+
+      # version.txt idzie na końcu: gra nie zobaczy nowej wersji przed jej paczką.
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest > /dev/null 2>&1; then
+            # Przesunięcie taga jest tylko informacyjne, więc nie blokuje publikacji.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true \
+              || echo "::warning::Nie udało się przesunąć taga latest."
+          else
+            gh release create latest --target "$GITHUB_SHA" --title "Card-Maker (Android)" \
+              --notes "Zainstaluj Card-Maker.apk raz; kolejne wersje pobiera przycisk „Aktualizuj” w grze."
+          fi
+          gh release upload latest build/android/Card-Maker.apk --clobber
+          gh release upload latest build/android/patch.pck --clobber
+          gh release upload latest build/android/version.txt --clobber

@@ -4,6 +4,7 @@ extends Control
 
 signal fight_requested
 
+const BOOTSTRAP_SCENE := "res://scenes/bootstrap/bootstrap.tscn"
 const CARD_SCENE := preload("res://src/ui/match/monster_card.tscn")
 
 ## Trzeba ustawić przed dodaniem do drzewa.
@@ -17,6 +18,7 @@ var recipe_rows: Dictionary[AlchemyRecipe, RecipeRow] = {}
 var _item_labels: Dictionary[AlchemyItem, Label] = {}
 
 @onready var tabs: TabContainer = %Tabs
+@onready var menu_button: Button = %MenuButton
 @onready var brew_button: Button = %BrewButton
 @onready var expedition_button: Button = %ExpeditionButton
 @onready var fight_button: Button = %FightButton
@@ -30,6 +32,7 @@ func _ready() -> void:
 	tabs.set_tab_title(1, "Szybka produkcja")
 	_create_slots()
 	_create_items()
+	menu_button.pressed.connect(_on_menu_pressed)
 	brew_button.pressed.connect(_on_brew_pressed)
 	expedition_button.pressed.connect(_on_expedition_pressed)
 	fight_button.pressed.connect(fight_requested.emit)
@@ -93,6 +96,10 @@ func _refresh_recipes() -> void:
 			%Recipes.add_child(row)
 			recipe_rows[recipe] = row
 		recipe_rows[recipe].brew_button.disabled = not player.can_quick_brew(recipe)
+
+
+func _on_menu_pressed() -> void:
+	get_tree().change_scene_to_file(BOOTSTRAP_SCENE)
 
 
 func _on_brew_pressed() -> void:
