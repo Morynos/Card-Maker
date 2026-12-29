@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AlchemyConfig" format=3]
+
+[ext_resource type="Script" path="res://src/alchemy/alchemy_config.gd" id="config"]
+[ext_resource type="Script" path="res://src/alchemy/alchemy_item.gd" id="item"]
+[ext_resource type="Script" path="res://src/alchemy/alchemy_recipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="unit"]
+[ext_resource type="Resource" path="res://data/alchemy/items/paper.tres" id="paper"]
+[ext_resource type="Resource" path="res://data/alchemy/items/herb.tres" id="herb"]
+[ext_resource type="Resource" path="res://data/alchemy/items/bone.tres" id="bone"]
+[ext_resource type="Resource" path="res://data/alchemy/items/crystal.tres" id="crystal"]
+[ext_resource type="Resource" path="res://data/alchemy/items/venom.tres" id="venom"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/dire_wolf.tres" id="recipe_dire_wolf"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/spitting_toad.tres" id="recipe_spitting_toad"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/clay_golem.tres" id="recipe_clay_golem"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/crossbow_automaton.tres" id="recipe_crossbow_automaton"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/bone_warrior.tres" id="recipe_bone_warrior"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/crystal_spider.tres" id="recipe_crystal_spider"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/thorn_treant.tres" id="recipe_thorn_treant"]
+[ext_resource type="Resource" path="res://data/alchemy/recipes/swamp_witch.tres" id="recipe_swamp_witch"]
+[ext_resource type="Resource" path="res://data/units/homunculus_2.tres" id="homunculus_2"]
+[ext_resource type="Resource" path="res://data/units/homunculus_3.tres" id="homunculus_3"]
+[ext_resource type="Resource" path="res://data/units/homunculus_4.tres" id="homunculus_4"]
+
+[resource]
+script = ExtResource("config")
+paper = ExtResource("paper")
+ingredients = Array[ExtResource("item")]([ExtResource("herb"), ExtResource("bone"), ExtResource("crystal"), ExtResource("venom")])
+recipes = Array[ExtResource("recipe")]([ExtResource("recipe_dire_wolf"), ExtResource("recipe_spitting_toad"), ExtResource("recipe_clay_golem"), ExtResource("recipe_crossbow_automaton"), ExtResource("recipe_bone_warrior"), ExtResource("recipe_crystal_spider"), ExtResource("recipe_thorn_treant"), ExtResource("recipe_swamp_witch")])
+homunculi = Dictionary[int, ExtResource("unit")]({
+2: ExtResource("homunculus_2"),
+3: ExtResource("homunculus_3"),
+4: ExtResource("homunculus_4")
+})
+expedition_ingredients_min = 4
+expedition_ingredients_max = 5
+expedition_paper_min = 1
+expedition_paper_max = 2
+victory_ingredients_min = 3
+victory_ingredients_max = 4
+victory_paper = 1

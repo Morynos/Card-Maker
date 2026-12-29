@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"homunculus_2"
+display_name = "Homunkulus"
+race = &"homunculus"
+trait_id = &""
+hp = 70
+atk = 7
+attack_speed = 0.9
+range = 1
+mana = 50
+shape = 0
+color = Color(0.85, 0.6, 0.6, 1)

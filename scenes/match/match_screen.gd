@@ -2,8 +2,13 @@ class_name MatchScreen
 extends Control
 ## Główna scena meczu: łączy [CardMatch] z kartami, planszą i panelami.
 
+signal hub_requested
+
 @export var config: MatchConfig
 
+## Ustawiany przed dodaniem do drzewa. Bez niego ekran działa samodzielnie,
+## z talią startową i bez nagród.
+var player: PlayerState
 var card_match: CardMatch
 
 @onready var hand: MatchHand = %Hand
@@ -11,6 +16,7 @@ var card_match: CardMatch
 @onready var fight_button: Button = %FightButton
 @onready var results: Control = %Results
 @onready var next_button: Button = %NextButton
+@onready var hub_button: Button = %HubButton
 @onready var reset_button: Button = %ResetButton
 @onready var _card_manager: CardManager = %CardManager
 @onready var _battle_view: BattleBoardView = %BattleView
@@ -21,12 +27,14 @@ var card_match: CardMatch
 
 
 func _ready() -> void:
-	card_match = CardMatch.new(config)
+	card_match = CardMatch.new(config, RandomNumberGenerator.new(), player)
 	hand.card_match = card_match
 	board.card_match = card_match
 	card_match.changed.connect(_refresh_panels)
 	fight_button.pressed.connect(_on_fight_pressed)
 	next_button.pressed.connect(_on_next_pressed)
+	hub_button.visible = player != null
+	hub_button.pressed.connect(hub_requested.emit)
 	reset_button.pressed.connect(_on_reset_pressed)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	card_match.start_round()
@@ -78,10 +86,12 @@ func _show_results() -> void:
 	%DestroyedLabel.text = _describe_cards(card_match.destroyed)
 	next_button.disabled = card_match.deck.size() == 0
 	%RemainingLabel.text = (
-		"Talia jest pusta – zresetuj ją, aby grać dalej."
+		"Talia jest pusta – uwarz nowe karty w Kotle albo ją zresetuj."
 		if next_button.disabled
 		else "Kart w talii: %d" % card_match.deck.size()
 	)
+	%RewardLabel.visible = not card_match.reward.is_empty()
+	%RewardLabel.text = "Zdobyto: %s" % AlchemyText.describe_items(card_match.reward)
 	results.show()
 
 

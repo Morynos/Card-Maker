@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AlchemyRecipe" format=3]
+
+[ext_resource type="Script" path="res://src/alchemy/alchemy_recipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://src/alchemy/alchemy_item.gd" id="item"]
+[ext_resource type="Resource" path="res://data/alchemy/items/herb.tres" id="herb"]
+[ext_resource type="Resource" path="res://data/alchemy/items/bone.tres" id="bone"]
+[ext_resource type="Resource" path="res://data/alchemy/items/crystal.tres" id="crystal"]
+[ext_resource type="Resource" path="res://data/units/thorn_treant.tres" id="result"]
+
+[resource]
+script = ExtResource("recipe")
+ingredients = Array[ExtResource("item")]([ExtResource("herb"), ExtResource("herb"), ExtResource("bone"), ExtResource("crystal")])
+result = ExtResource("result")

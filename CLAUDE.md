@@ -10,6 +10,11 @@ Pętla gry:
 4. **Walka** – 100% automatyczna: ruch przez `AStarGrid2D`, ataki, synergie. Gracz tylko ogląda.
 5. **Rozliczenie** – pokonane karty są trwale niszczone, ocalałe wracają do talii z **pełnym HP**.
 
+## Alchemia
+- Do warzenia karty potrzebny jest zawsze **1× Papier** (osobny slot bazowy) oraz **od 2 do 4 składników** (kolejność nie ma znaczenia).
+- Każda poprawna kombinacja (Papier + 2–4 składniki) daje kartę: albo konkretnego potwora z receptury, albo kartę zastępczą (Homunkulus, lekko skalowany liczbą użytych składników).
+- Odkryte receptury trafiają do zakładki **Szybka produkcja** (warzenie jednym kliknięciem).
+
 ## Architektura
 - Pełne oddzielenie logiki (symulacja walki, synergie, talia, alchemia) od UI.
 - Dane w zasobach `.tres`.
