@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AlchemyItem" format=3]
+
+[ext_resource type="Script" path="res://src/alchemy/alchemy_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"venom"
+display_name = "Jad"
+color = Color(0.75, 0.4, 0.95, 1)

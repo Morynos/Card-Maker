@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"swamp_witch"
+display_name = "Bagienna Wiedźma"
+race = &"undead"
+trait_id = &"hunter"
+hp = 95
+atk = 17
+attack_speed = 0.8
+range = 3
+mana = 40
+shape = 2
+color = Color(0.6, 0.35, 0.7, 1)

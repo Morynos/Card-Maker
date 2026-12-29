@@ -21,16 +21,24 @@ var simulation: BattleSimulation
 var outcome: BattleResult.Outcome
 var survivors: Array[CardInstance] = []
 var destroyed: Array[CardInstance] = []
+## Łup za wygraną; pusty po przegranej, remisie i w meczu bez [PlayerState].
+var reward: Dictionary[AlchemyItem, int] = {}
 
 var _config: MatchConfig
 var _rng: RandomNumberGenerator
+var _player: PlayerState
 var _cards_by_unit_id: Dictionary[int, CardInstance] = {}
 
 
-func _init(config: MatchConfig, rng := RandomNumberGenerator.new()) -> void:
+## Z [param player] mecz toczy się jego talią i nagradza go za wygraną; bez niego
+## używa osobnej talii startowej z [param config].
+func _init(
+	config: MatchConfig, rng := RandomNumberGenerator.new(), player: PlayerState = null
+) -> void:
 	_config = config
 	_rng = rng
-	deck = CardDeck.from_definitions(config.starting_deck)
+	_player = player
+	deck = player.deck if player else CardDeck.from_definitions(config.starting_deck)
 
 
 ## Dobiera rękę i otwiera fazę ustawiania. Zwraca false w trakcie ustawiania
@@ -41,6 +49,7 @@ func start_round() -> bool:
 	simulation = null
 	survivors.clear()
 	destroyed.clear()
+	reward = {}
 	hand = deck.draw(HAND_SIZE, _rng)
 	phase = Phase.SETUP
 	changed.emit()
@@ -51,7 +60,7 @@ func start_round() -> bool:
 func reset_deck() -> void:
 	if phase == Phase.BATTLE:
 		simulation.battle_ended.disconnect(_on_battle_ended)
-	deck = CardDeck.from_definitions(_config.starting_deck)
+	deck.reset(_config.starting_deck)
 	hand.clear()
 	board.clear()
 	phase = Phase.IDLE
@@ -148,5 +157,7 @@ func _on_battle_ended(result: BattleResult) -> void:
 	for unit in result.destroyed:
 		destroyed.append(_cards_by_unit_id[unit.id])
 	deck.add(survivors)
+	if _player and outcome == BattleResult.Outcome.PLAYER_WIN:
+		reward = _player.grant_victory_reward()
 	phase = Phase.RESULTS
 	changed.emit()
