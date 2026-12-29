@@ -4,7 +4,7 @@ extends Control
 ## Nie może preloadować ani typować niczego z gry (stąd ścieżka jako tekst):
 ## zasób wczytany przed zamontowaniem paczki zostałby w pamięci w starej wersji.
 
-const GAME_SCENE := "res://scenes/match/match_screen.tscn"
+const GAME_SCENE := "res://scenes/game/game.tscn"
 const GAME_STARTED_META := &"game_started"
 const VERSION_TIMEOUT := 15.0
 const PATCH_TIMEOUT := 300.0

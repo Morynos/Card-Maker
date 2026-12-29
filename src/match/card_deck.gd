@@ -7,9 +7,15 @@ var _cards: Array[CardInstance] = []
 
 static func from_definitions(definitions: Array[UnitDefinition]) -> CardDeck:
 	var deck := CardDeck.new()
-	for definition in definitions:
-		deck._cards.append(CardInstance.new(definition))
+	deck.reset(definitions)
 	return deck
+
+
+## Zastępuje całą zawartość nowymi egzemplarzami kart.
+func reset(definitions: Array[UnitDefinition]) -> void:
+	_cards.clear()
+	for definition in definitions:
+		_cards.append(CardInstance.new(definition))
 
 
 func size() -> int:

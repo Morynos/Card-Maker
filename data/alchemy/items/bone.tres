@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AlchemyItem" format=3]
+
+[ext_resource type="Script" path="res://src/alchemy/alchemy_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bone"
+display_name = "Kość"
+color = Color(0.8, 0.72, 0.6, 1)
