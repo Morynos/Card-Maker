@@ -14,6 +14,63 @@
 [ext_resource type="Texture2D" path="res://assets/room/icon_supplies.png" id="icon_supplies"]
 [ext_resource type="PackedScene" path="res://assets/spritekiln/exit_door/exit_door.tscn" id="exit_door"]
 [ext_resource type="Texture2D" path="res://assets/room/icon_exit.png" id="icon_exit"]
+[ext_resource type="PackedScene" path="res://scenes/room/room_furniture.tscn" id="furniture"]
+[ext_resource type="PackedScene" path="res://assets/spritekiln/fireplace/fireplace.tscn" id="fireplace"]
+[ext_resource type="Script" path="res://scenes/room/room_glow.gd" id="glow"]
+[ext_resource type="Script" path="res://src/ui/room/touch_joystick.gd" id="joystick"]
+[ext_resource type="Script" path="res://src/ui/room/action_button.gd" id="action_button"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="soft"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff"]
+gradient = SubResource("soft")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="spark_ramp"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.9, 0.55, 1, 1, 0.55, 0.15, 0.9, 0.8, 0.15, 0.05, 0)
+
+[sub_resource type="Gradient" id="mist_ramp"]
+offsets = PackedFloat32Array(0, 0.25, 0.65, 1)
+colors = PackedColorArray(0.3, 1, 0.55, 0, 0.3, 1, 0.6, 0.3, 0.35, 0.75, 0.9, 0.16, 0.6, 0.35, 1, 0)
+
+[sub_resource type="Gradient" id="mote_ramp"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="StyleBoxFlat" id="action_normal"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+bg_color = Color(0.165, 0.1, 0.07, 0.72)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.93, 0.78, 0.36, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="action_pressed"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+bg_color = Color(0.36, 0.22, 0.11, 0.9)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.94, 0.68, 1)
 
 [node name="WorkshopRoom" type="Control"]
 layout_mode = 3
@@ -35,11 +92,14 @@ stretch_shrink = 2
 [node name="Viewport" type="SubViewport" parent="View"]
 handle_input_locally = false
 canvas_item_default_texture_filter = 0
+snap_2d_transforms_to_pixel = true
 size = Vector2i(640, 360)
 render_target_update_mode = 4
 
-[node name="Sky" type="ColorRect" parent="View/Viewport"]
-z_index = -10
+[node name="SkyLayer" type="CanvasLayer" parent="View/Viewport"]
+layer = -10
+
+[node name="Sky" type="ColorRect" parent="View/Viewport/SkyLayer"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -49,10 +109,13 @@ color = Color(0.0862745, 0.0941176, 0.14902, 1)
 [node name="World" type="Node2D" parent="View/Viewport"]
 unique_name_in_owner = true
 
+[node name="Ambient" type="CanvasModulate" parent="View/Viewport/World"]
+color = Color(0.74, 0.7, 0.85, 1)
+
 [node name="Background" type="Sprite2D" parent="View/Viewport/World"]
 unique_name_in_owner = true
 z_index = -2
-position = Vector2(-230, -104)
+position = Vector2(-302, -104)
 texture = ExtResource("back")
 centered = false
 
@@ -63,66 +126,267 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 y_sort_enabled = true
 
+[node name="Fireplace" parent="View/Viewport/World/YSort" instance=ExtResource("furniture")]
+tile = Vector2(0, 6.26)
+footprint = Rect2(0, -0.8, 0.8, 2.08)
+
+[node name="Sprite" parent="View/Viewport/World/YSort/Fireplace" instance=ExtResource("fireplace")]
+position = Vector2(21, 16)
+
 [node name="Cauldron" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
 action = &"cauldron"
 title = "Kocioł – alchemia"
-tile = Vector2(1.1, 5)
-footprint = Rect2(-1.1, -1.16, 2.4, 2.32)
+button_text = "Kocioł"
+tile = Vector2(3.1, 6.5)
+footprint = Rect2(-0.74, -1.04, 2.08, 2.08)
+is_round = true
+icon = ExtResource("icon_cauldron")
+icon_position = Vector2(7, -98)
 
 [node name="Sprite" parent="View/Viewport/World/YSort/Cauldron" instance=ExtResource("cauldron")]
 emissive_frames = null
 
-[node name="Icon" parent="View/Viewport/World/YSort/Cauldron" index="5"]
-position = Vector2(9, -74)
-texture = ExtResource("icon_cauldron")
+[node name="FireLight" type="Node2D" parent="View/Viewport/World/YSort/Cauldron"]
+position = Vector2(7, -6)
+script = ExtResource("glow")
+color = Color(1.000, 0.604, 0.235, 1)
+light_size = Vector2(330, 190)
+light_energy = 0.8
+halo_size = Vector2(120, 72)
+halo_alpha = 0.2
+rhythm = 1
+amount = 0.22
+
+[node name="BrewGlow" type="Node2D" parent="View/Viewport/World/YSort/Cauldron"]
+position = Vector2(7, -46)
+script = ExtResource("glow")
+color = Color(0.239, 1.000, 0.659, 1)
+pulse_color = Color(0.604, 0.420, 1.000, 1)
+light_size = Vector2(210, 150)
+light_energy = 0.3
+halo_size = Vector2(100, 84)
+halo_alpha = 0.32
+rhythm = 2
+amount = 0.28
+period = 2.8
+
+[node name="Sparks" type="CPUParticles2D" parent="View/Viewport/World/YSort/Cauldron"]
+material = SubResource("add")
+position = Vector2(7, -14)
+amount = 5
+lifetime = 1.9
+preprocess = 2.0
+randomness = 0.6
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(17, 3)
+direction = Vector2(0, -1)
+spread = 22.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 16.0
+initial_velocity_max = 30.0
+color_ramp = SubResource("spark_ramp")
+
+[node name="Mist" type="CPUParticles2D" parent="View/Viewport/World/YSort/Cauldron"]
+material = SubResource("add")
+position = Vector2(7, -46)
+amount = 7
+texture = SubResource("puff")
+lifetime = 3.4
+preprocess = 3.4
+randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(9, 2)
+direction = Vector2(0, -1)
+spread = 18.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 7.0
+initial_velocity_max = 13.0
+scale_amount_min = 0.5
+scale_amount_max = 1.1
+color_ramp = SubResource("mist_ramp")
 
 [node name="CardTable" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
 action = &"deck"
 title = "Stół – talia kart"
-tile = Vector2(3.2, 2.3)
+button_text = "Stół"
+tile = Vector2(4.6, 2.9)
 footprint = Rect2(-1.1, -0.8, 2.25, 1.6)
+icon = ExtResource("icon_deck")
+icon_position = Vector2(6, -84)
 
 [node name="Sprite" parent="View/Viewport/World/YSort/CardTable" instance=ExtResource("card_table")]
 emissive_frames = null
 
-[node name="Icon" parent="View/Viewport/World/YSort/CardTable" index="5"]
-position = Vector2(6, -66)
-texture = ExtResource("icon_deck")
+[node name="LanternLight" type="Node2D" parent="View/Viewport/World/YSort/CardTable"]
+position = Vector2(8, -40)
+script = ExtResource("glow")
+color = Color(1.000, 0.706, 0.329, 1)
+light_size = Vector2(270, 170)
+light_energy = 0.7
+halo_size = Vector2(76, 64)
+halo_alpha = 0.32
+rhythm = 1
+amount = 0.14
+
+[node name="CrystalGlow" type="Node2D" parent="View/Viewport/World/YSort/CardTable"]
+position = Vector2(-11, -45)
+script = ExtResource("glow")
+color = Color(0.282, 0.941, 0.878, 1)
+pulse_color = Color(0.282, 0.941, 0.878, 1)
+halo_size = Vector2(34, 34)
+halo_alpha = 0.3
+rhythm = 2
+amount = 0.35
+period = 3.6
+
+[node name="Motes" type="CPUParticles2D" parent="View/Viewport/World/YSort/CardTable"]
+material = SubResource("add")
+position = Vector2(8, -46)
+amount = 7
+lifetime = 7.0
+preprocess = 7.0
+randomness = 0.5
+emission_shape = 3
+emission_rect_extents = Vector2(34, 20)
+direction = Vector2(1, -0.6)
+spread = 60.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.5
+color = Color(1, 0.85, 0.55, 1)
+color_ramp = SubResource("mote_ramp")
 
 [node name="StorageCrates" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
 action = &"supplies"
 title = "Skrzynie – składniki i Papier"
-tile = Vector2(1.9, 8.3)
+button_text = "Skrzynie"
+tile = Vector2(1.9, 11.3)
 footprint = Rect2(-1.9, -1, 2.95, 1.7)
+icon = ExtResource("icon_supplies")
+icon_position = Vector2(-8, -56)
 
 [node name="Sprite" parent="View/Viewport/World/YSort/StorageCrates" instance=ExtResource("storage_crates")]
 emissive_frames = null
 
-[node name="Icon" parent="View/Viewport/World/YSort/StorageCrates" index="5"]
-position = Vector2(-8, -56)
-texture = ExtResource("icon_supplies")
+[node name="VioletGlow" type="Node2D" parent="View/Viewport/World/YSort/StorageCrates"]
+position = Vector2(-1, -12)
+script = ExtResource("glow")
+color = Color(0.643, 0.361, 1.000, 1)
+pulse_color = Color(0.784, 0.545, 1.000, 1)
+light_size = Vector2(150, 96)
+light_energy = 0.45
+halo_size = Vector2(48, 48)
+halo_alpha = 0.42
+rhythm = 2
+amount = 0.3
+period = 3.2
+
+[node name="TealGlow" type="Node2D" parent="View/Viewport/World/YSort/StorageCrates"]
+position = Vector2(17, -4)
+script = ExtResource("glow")
+color = Color(0.239, 0.933, 0.878, 1)
+pulse_color = Color(0.239, 0.933, 0.878, 1)
+halo_size = Vector2(40, 38)
+halo_alpha = 0.36
+rhythm = 2
+amount = 0.32
+period = 2.5
+
+[node name="VialGlow" type="Node2D" parent="View/Viewport/World/YSort/StorageCrates"]
+position = Vector2(11, -40)
+script = ExtResource("glow")
+color = Color(0.282, 0.941, 0.878, 1)
+pulse_color = Color(0.282, 0.941, 0.878, 1)
+halo_size = Vector2(40, 28)
+halo_alpha = 0.2
+rhythm = 2
+amount = 0.3
+period = 4.1
 
 [node name="ExitDoor" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
 z_index = -1
 action = &"exit"
 title = "Drzwi – walka i wyprawa"
-tile = Vector2(6.1, 0)
+button_text = "Wyjdź"
+tile = Vector2(8.4, 0)
 footprint = Rect2(-0.84, 0, 1.68, 0.3)
 casts_shadow = false
+icon = ExtResource("icon_exit")
+icon_position = Vector2(0, -86)
 
 [node name="Sprite" parent="View/Viewport/World/YSort/ExitDoor" instance=ExtResource("exit_door")]
 emissive_frames = null
 
-[node name="Icon" parent="View/Viewport/World/YSort/ExitDoor" index="5"]
-position = Vector2(0, -86)
-texture = ExtResource("icon_exit")
+[node name="LanternLight" type="Node2D" parent="View/Viewport/World/YSort/ExitDoor"]
+position = Vector2(-42, -81)
+script = ExtResource("glow")
+color = Color(1.000, 0.706, 0.329, 1)
+light_size = Vector2(250, 190)
+light_energy = 0.7
+halo_size = Vector2(64, 64)
+halo_alpha = 0.32
+rhythm = 1
+amount = 0.12
 
 [node name="Alchemist" parent="View/Viewport/World/YSort" instance=ExtResource("alchemist")]
 unique_name_in_owner = true
 
+[node name="Camera" type="Camera2D" parent="View/Viewport/World/YSort/Alchemist"]
+unique_name_in_owner = true
+position = Vector2(0, -24)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 5.0
+
+[node name="BackWindowGlow" type="Node2D" parent="View/Viewport/World"]
+position = Vector2(53, -26)
+script = ExtResource("glow")
+color = Color(0.561, 0.722, 1.000, 1)
+halo_size = Vector2(74, 96)
+halo_alpha = 0.22
+
+[node name="BackWindowBeam" type="Node2D" parent="View/Viewport/World"]
+position = Vector2(6, 47)
+script = ExtResource("glow")
+color = Color(0.612, 0.769, 1.000, 1)
+halo_size = Vector2(110, 54)
+halo_alpha = 0.2
+
+[node name="DoorWindowGlow" type="Node2D" parent="View/Viewport/World"]
+position = Vector2(260, 78)
+script = ExtResource("glow")
+color = Color(0.561, 0.722, 1.000, 1)
+halo_size = Vector2(74, 96)
+halo_alpha = 0.22
+
+[node name="DoorWindowBeam" type="Node2D" parent="View/Viewport/World"]
+position = Vector2(214, 151)
+script = ExtResource("glow")
+color = Color(0.612, 0.769, 1.000, 1)
+halo_size = Vector2(110, 54)
+halo_alpha = 0.2
+
+[node name="WindowMotes" type="CPUParticles2D" parent="View/Viewport/World"]
+material = SubResource("add")
+position = Vector2(216, 128)
+amount = 6
+lifetime = 7.0
+preprocess = 7.0
+randomness = 0.5
+emission_shape = 3
+emission_rect_extents = Vector2(40, 26)
+direction = Vector2(1, -0.6)
+spread = 60.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.5
+color = Color(0.7, 0.85, 1, 1)
+color_ramp = SubResource("mote_ramp")
+
 [node name="Front" type="Sprite2D" parent="View/Viewport/World"]
 z_index = 3
-position = Vector2(-230, -104)
+position = Vector2(-302, -104)
 texture = ExtResource("front")
 centered = false
 
@@ -141,17 +405,64 @@ text = "Menu"
 [node name="Prompt" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 2
+anchors_preset = 12
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
 offset_top = -52.0
-offset_right = 420.0
 offset_bottom = -16.0
+grow_horizontal = 2
 grow_vertical = 0
+horizontal_alignment = 1
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 1)
 theme_override_font_sizes/font_size = 22
+
+[node name="Hud" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+
+[node name="Joystick" type="Control" parent="Hud"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 200)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_top = -248.0
+offset_right = 256.0
+offset_bottom = -48.0
+grow_vertical = 0
+script = ExtResource("joystick")
+
+[node name="ActionButton" type="Button" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(216, 104)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -272.0
+offset_top = -176.0
+offset_right = -56.0
+offset_bottom = -72.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_constants/h_separation = 14
+theme_override_constants/icon_max_width = 44
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("action_normal")
+theme_override_styles/hover = SubResource("action_normal")
+theme_override_styles/pressed = SubResource("action_pressed")
+text = "Użyj"
+expand_icon = true
+script = ExtResource("action_button")
 
 [node name="Panel" type="Control" parent="."]
 unique_name_in_owner = true

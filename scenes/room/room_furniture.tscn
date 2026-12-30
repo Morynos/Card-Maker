@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/room/room_furniture.gd" id="script"]
+
+[node name="RoomFurniture" type="StaticBody2D"]
+script = ExtResource("script")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+z_index = -1
+
+[node name="Collision" type="CollisionPolygon2D" parent="."]

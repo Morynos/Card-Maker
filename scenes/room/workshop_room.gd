@@ -3,17 +3,22 @@ extends Control
 ## Pokój alchemika, czyli Baza: chodzenie i sprzęty, które otwierają ekrany gry.
 ##
 ## Świat rysuje się w SubViewporcie dwa razy mniejszym od ekranu, dzięki czemu wszystkie
-## piksele mają tę samą wielkość.
+## piksele mają tę samą wielkość. Pokój jest większy od kadru, więc kamera idzie za postacią.
 
 signal alchemy_requested
 signal fight_requested
 
 const BOOTSTRAP_SCENE := "res://scenes/bootstrap/bootstrap.tscn"
 ## Podłoga w kaflach; tak samo w tools/room/generate_room.py (SIZE).
-const ROOM_SIZE := Vector2(9.0, 9.0)
+const ROOM_SIZE := Vector2(12.0, 12.0)
 ## Zapas ponad promień postaci, żeby droga nie ocierała się o meble.
 const PATH_MARGIN := RoomAlchemist.RADIUS + 0.06
-const START_TILE := Vector2(5.0, 5.0)
+const START_TILE := Vector2(6.6, 6.0)
+## Pusty pas wokół pokoju, do którego dojeżdża kamera (piksele pokoju).
+const CAMERA_MARGIN := 8.0
+
+## Pokazuje joystick i przycisk akcji także bez ekranu dotykowego (podgląd na PC).
+@export var preview_touch_controls := false
 
 ## Trzeba ustawić przed dodaniem do drzewa.
 var player: PlayerState
@@ -31,15 +36,20 @@ var _hovered: RoomProp
 @onready var _view: SubViewportContainer = %View
 @onready var _world: Node2D = %World
 @onready var _background: Sprite2D = %Background
+@onready var camera: Camera2D = %Camera
+@onready var joystick: TouchJoystick = %Joystick
+@onready var action_button: ActionButton = %ActionButton
+@onready var _hud: CanvasLayer = %Hud
 @onready var _prompt: Label = %Prompt
 
 
 func _ready() -> void:
 	var blocked: Array[Rect2] = []
 	for child in %YSort.get_children():
+		if child is RoomFurniture:
+			blocked.append(child.get_blocked_rect())
 		if child is RoomProp:
 			props.append(child)
-			blocked.append(child.get_blocked_rect())
 			child.near_changed.connect(_refresh_highlight)
 	navigation = RoomNavigation.new(ROOM_SIZE, blocked, PATH_MARGIN)
 	_create_walls()
@@ -49,9 +59,13 @@ func _ready() -> void:
 	menu_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(BOOTSTRAP_SCENE))
 	_view.gui_input.connect(_on_view_input)
 	_view.mouse_exited.connect(_set_hovered.bind(null))
-	_view.resized.connect(_center_world)
+	_view.resized.connect(_fit_camera)
+	joystick.moved.connect(func(vector: Vector2) -> void: alchemist.stick = vector)
+	action_button.used.connect(_on_action_button_used)
+	_hud.visible = _has_touch_controls()
 	panel.visibility_changed.connect(_on_panel_visibility_changed)
-	_center_world()
+	_fit_camera()
+	camera.reset_smoothing()
 	_refresh_highlight()
 
 
@@ -80,6 +94,14 @@ func go_to_prop(prop: RoomProp) -> void:
 	_set_target(prop)
 
 
+## Uruchamia sprzęt z miejsca, w którym stoi postać.
+func use_prop(prop: RoomProp) -> void:
+	alchemist.stop()
+	_set_target(null)
+	alchemist.look_at_tile(prop.get_blocked_rect().get_center())
+	_activate(prop.action)
+
+
 func get_prop(action: StringName) -> RoomProp:
 	for prop in props:
 		if prop.action == action:
@@ -89,7 +111,12 @@ func get_prop(action: StringName) -> RoomProp:
 
 ## Punkt pokoju pod pozycją na ekranie (we współrzędnych widoku).
 func view_to_room(point: Vector2) -> Vector2:
-	return point / _view.stretch_shrink - _world.position
+	return _world.get_global_transform_with_canvas().affine_inverse() * (point / _view.stretch_shrink)
+
+
+## Odwrotność [method view_to_room].
+func room_to_view(point: Vector2) -> Vector2:
+	return _world.get_global_transform_with_canvas() * point * _view.stretch_shrink
 
 
 func click(point: Vector2) -> void:
@@ -110,12 +137,14 @@ func _on_view_input(event: InputEvent) -> void:
 
 
 func _on_alchemist_arrived() -> void:
-	if _target == null:
-		return
-	var prop := _target
-	_set_target(null)
-	alchemist.look_at_tile(prop.get_blocked_rect().get_center())
-	_activate(prop.action)
+	if _target:
+		use_prop(_target)
+
+
+func _on_action_button_used() -> void:
+	var prop := _get_near_prop()
+	if prop:
+		use_prop(prop)
 
 
 func _activate(action: StringName) -> void:
@@ -168,11 +197,21 @@ func _refresh_highlight() -> void:
 	for prop in props:
 		prop.highlighted = prop == active
 	_prompt.text = active.title if active else "Dotknij podłogi, aby iść (lub WASD)"
+	var near := _get_near_prop()
+	action_button.visible = near != null
+	if near:
+		action_button.text = near.button_text
+		action_button.icon = near.icon
+
+
+func _has_touch_controls() -> bool:
+	return preview_touch_controls or TouchJoystick.is_wanted()
 
 
 func _on_panel_visibility_changed() -> void:
 	# Pod otwartym okienkiem postać nie reaguje na klawisze.
 	alchemist.set_physics_process(not panel.visible)
+	_hud.visible = _has_touch_controls() and not panel.visible
 	if panel.visible:
 		alchemist.sprite.play_anim(&"idle")
 
@@ -184,9 +223,16 @@ func _place_alchemist() -> void:
 		alchemist.tile = navigation.find_path_to_edge(START_TILE, prop.get_blocked_rect())[-1]
 
 
-func _center_world() -> void:
+## Zatrzymuje kamerę na brzegach pokoju. Gdy kadr jest większy od pokoju, pokój stoi na środku.
+func _fit_camera() -> void:
 	var view_size := _view.size / _view.stretch_shrink
-	_world.position = ((view_size - _background.texture.get_size()) / 2.0 - _background.position).round()
+	var bounds := Rect2(_background.position, _background.texture.get_size()).grow(CAMERA_MARGIN)
+	var slack := (view_size - bounds.size).max(Vector2.ZERO) / 2.0
+	bounds = bounds.grow_individual(slack.x, slack.y, slack.x, slack.y)
+	camera.limit_left = floori(bounds.position.x)
+	camera.limit_top = floori(bounds.position.y)
+	camera.limit_right = ceili(bounds.end.x)
+	camera.limit_bottom = ceili(bounds.end.y)
 
 
 func _create_walls() -> void:
