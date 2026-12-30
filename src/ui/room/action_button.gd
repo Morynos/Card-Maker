@@ -6,9 +6,23 @@ extends Button
 ## Naciśnięty palcem albo myszą.
 signal used
 
+const MIN_WIDTH := 216.0
+## Miejsce na ikonę, odstęp i marginesy obok napisu.
+const ICON_SPACE := 112.0
+
 
 func _ready() -> void:
 	pressed.connect(used.emit)
+
+
+## Ustawia napis i ikonę. Rozciągana ikona nie wlicza się do rozmiaru przycisku,
+## więc przy długim napisie szerokość trzeba policzyć samemu.
+func show_action(caption: String, picture: Texture2D) -> void:
+	text = caption
+	icon = picture
+	var font_size := get_theme_font_size(&"font_size")
+	var width := get_theme_font(&"font").get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	custom_minimum_size.x = maxf(MIN_WIDTH, width + ICON_SPACE)
 
 
 func _input(event: InputEvent) -> void:

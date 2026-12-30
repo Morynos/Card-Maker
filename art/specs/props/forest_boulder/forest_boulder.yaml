@@ -1,0 +1,77 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: forest_boulder
+kind: prop
+size: 96
+directions: [s, e, n, w]
+palette: workshop
+camera: {pitch: 30, scale: 0.0294628, center: [0, 0.5, 0]}
+shadow: null              # cień jest na podłożu z tools/forest/generate_forest.py
+
+brief:
+  summary: grupa omszałych głazów - jeden duży, dwa mniejsze oparte o niego
+  must_keep: [kanciasta bryła głazu, czapa mchu na górze]
+  palette_notes: stone, moss na wierzchu
+
+materials:
+  stone:  {ramp: stone, bands: [1, 4], edge_highlight: true, crease: true}
+  crack:  {ramp: stone, bands: [1, 1], line: false}
+  moss:   {ramp: moss, bands: [1, 3], line: false}
+
+parts:
+  rock_big:
+    material: stone
+    prims:
+      - ellipsoid: {c: [-0.08, 0.4, -0.05], r: [0.74, 0.62, 0.62]}
+    cut:                  # ścięte płaszczyzny robią z bryły kamień, a nie kulę
+      - plane: {n: [0.75, 0.55, 0.45], at: 0.6}
+      - plane: {n: [-0.8, 0.35, 0.5], at: 0.62}
+      - plane: {n: [0.1, 0.35, 1], at: 0.58}
+      - plane: {n: [-0.25, 1, -0.1], at: 0.86}
+      - plane: {n: [0.5, 0.4, -0.8], at: 0.6}
+      - plane: {n: [-0.5, 0.5, -0.8], at: 0.62}
+      - plane: {n: [0, -1, 0], at: 0}
+    paint:
+      - material: crack
+        prims:
+          - box: {c: [0.2, 0.5, 0.5], half: [0.018, 0.22, 0.2], rot: [0, 0, 0.5]}
+          - box: {c: [-0.45, 0.35, 0.4], half: [0.018, 0.18, 0.3], rot: [0, 0, -0.4]}
+          - box: {c: [0.1, 0.4, -0.5], half: [0.018, 0.2, 0.3], rot: [0, 0, 0.7]}
+      - material: moss
+        prims:
+          - ellipsoid: {c: [-0.2, 0.98, -0.1], r: [0.52, 0.2, 0.46]}
+          - ellipsoid: {c: [-0.55, 0.72, 0.2], r: [0.24, 0.26, 0.24]}
+          - ellipsoid: {c: [0.14, 0.86, 0.22], r: [0.18, 0.2, 0.2]}
+          - ellipsoid: {c: [0.3, 0.75, -0.4], r: [0.24, 0.24, 0.2]}
+  rock_side:
+    material: stone
+    prims:
+      - ellipsoid: {c: [0.62, 0.17, 0.3], r: [0.38, 0.33, 0.34]}
+    cut:
+      - plane: {n: [0.7, 0.6, 0.4], at: 0.72}
+      - plane: {n: [-0.2, 0.9, 0.4], at: 0.42}
+      - plane: {n: [0.2, 0.2, 1], at: 0.72}
+      - plane: {n: [0, -1, 0], at: 0}
+    paint:
+      - material: moss
+        prims:
+          - ellipsoid: {c: [0.5, 0.44, 0.18], r: [0.22, 0.12, 0.22]}
+  rock_small:
+    material: stone
+    prims:
+      - ellipsoid: {c: [-0.66, 0.1, 0.42], r: [0.24, 0.2, 0.2]}
+    cut:
+      - plane: {n: [-0.6, 0.7, 0.3], at: 0.62}
+      - plane: {n: [0.3, 0.6, 0.8], at: 0.3}
+      - plane: {n: [0, -1, 0], at: 0}
+  tufts:                  # kępki mchu wychodzące poza obrys
+    material: moss
+    blend: 0.04
+    prims:
+      - sphere: {c: [-0.46, 0.84, 0.02], r: 0.11}
+      - sphere: {c: [-0.3, 0.92, 0.12], r: 0.1}
+      - sphere: {c: [-0.14, 0.93, -0.14], r: 0.11}
+      - sphere: {c: [-0.38, 0.88, -0.22], r: 0.1}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}

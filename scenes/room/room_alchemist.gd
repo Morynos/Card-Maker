@@ -40,6 +40,10 @@ const RADIUS := 0.235
 const STUCK_TIME := 0.4
 ## Ściana, mebel i jeszcze jeden mebel: więcej naraz nie dotyka postaci.
 const MAX_SLIDES := 3
+## Ciała z tej grupy to pnie i inne okrągłe przeszkody, które postać sama obchodzi.
+const ROUND_GROUP := &"round_obstacle"
+## Część prędkości, jaką zachowuje, gdy wejdzie prosto w taką przeszkodę.
+const ROUND_SLIDE := 0.6
 
 var tile: Vector2:
 	get:
@@ -189,10 +193,23 @@ func _move(target: Vector2, delta: float) -> void:
 		var tile_velocity := IsoGrid.to_tile(target)
 		if tile_velocity.dot(normal) >= 0.0:
 			break
-		target = IsoGrid.to_screen(tile_velocity.slide(normal))
+		var slide := tile_velocity.slide(normal)
+		var collider := hit.get_collider() as Node
+		if collider.is_in_group(ROUND_GROUP):
+			slide = get_round_slide(tile_velocity, normal)
+		target = IsoGrid.to_screen(slide)
 	velocity = target
 	if not velocity.is_zero_approx():
 		move_and_slide()
+
+
+## Ruch wzdłuż okrągłej przeszkody. Samo zsuwanie przy wejściu prosto w pień prawie stoi w miejscu,
+## więc tempo nie spada poniżej [constant ROUND_SLIDE]; stronę wybiera to, z której postać jest bliżej.
+static func get_round_slide(tile_velocity: Vector2, normal: Vector2) -> Vector2:
+	var side := normal.orthogonal()
+	if tile_velocity.dot(side) < 0.0:
+		side = -side
+	return side * maxf(tile_velocity.dot(side), tile_velocity.length() * ROUND_SLIDE)
 
 
 func _animate(delta: float) -> void:

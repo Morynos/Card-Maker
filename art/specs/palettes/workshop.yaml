@@ -25,3 +25,11 @@ ramps:
   violet:  ["#1c0d33", "#45247a", "#7442b4", "#a970e0", "#d6aef8", "#f6e8ff"]
   amber:   ["#3a1606", "#8c420e", "#d47a1c", "#fbb03c", "#ffdc80", "#fff6cf"]
   flame:   ["#3a0d04", "#a82a0c", "#f0641a", "#ffa836", "#ffe07a", "#fff8d0"]
+  # las (scenes/biomes); czyta je też tools/forest/generate_forest.py
+  grass:   ["#13200f", "#273d1d", "#3b5828", "#527236", "#6f8f47", "#97ae60"]
+  pine:    ["#0a1614", "#143029", "#1f4a3a", "#2f684a", "#4a8a5a", "#7ab278"]
+  sprout:  ["#1a2410", "#3a4f1a", "#5f7d27", "#8aa838", "#b7cd58", "#e0e88c"]
+  moss:    ["#141f0c", "#2d4317", "#4a6a21", "#6f8f30", "#98b548", "#c6d878"]
+  bark:    ["#150e0b", "#2e211b", "#4a372b", "#68503d", "#8a6e54", "#ab9073"]
+  soil:    ["#1f140d", "#3d2a1c", "#5b412b", "#79593b", "#977550", "#b5946a"]
+  roof:    ["#1d0d0e", "#43201d", "#69332a", "#8c4a36", "#ad6a4a", "#cb9068"]

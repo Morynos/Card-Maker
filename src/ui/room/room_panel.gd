@@ -94,32 +94,6 @@ func show_supplies(player: PlayerState) -> void:
 		button.mouse_filter = MOUSE_FILTER_IGNORE
 
 
-## Wybór przy drzwiach: walka albo wyprawa po zasoby.
-func show_exit(player: PlayerState, on_fight: Callable) -> void:
-	_open("Dokąd ruszasz?")
-	var message := _label("Wyprawa przynosi Papier i składniki.", 20)
-	message.name = "Message"
-	message.custom_minimum_size.x = 520
-	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var fight := _button("Do walki")
-	fight.name = "Fight"
-	fight.disabled = player.deck.size() == 0
-	fight.pressed.connect(on_fight)
-	var expedition := _button("Wyprawa")
-	expedition.name = "Expedition"
-	expedition.pressed.connect(func() -> void:
-		message.text = "Wyprawa przyniosła: %s." % AlchemyText.describe_items(player.expedition())
-	)
-	var row := HBoxContainer.new()
-	row.name = "Row"
-	row.add_theme_constant_override("separation", 14)
-	for button: Button in [fight, expedition]:
-		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		row.add_child(button)
-	_content.add_child(message)
-	_content.add_child(row)
-
-
 ## Wybór przy łóżku. [param on_sleep] dostaje porę, do której postać śpi.
 func show_sleep(cycle: DayCycle, on_sleep: Callable) -> void:
 	_open("Łóżko")

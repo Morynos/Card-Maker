@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ForestKind" format=3]
+
+[ext_resource type="Script" path="res://src/world/forest_kind.gd" id="kind"]
+[ext_resource type="SpriteFrames" path="res://assets/spritekiln/forest_stump/forest_stump.tres" id="frames"]
+[ext_resource type="JSON" path="res://assets/spritekiln/forest_stump/forest_stump.json" id="sheet"]
+
+[resource]
+script = ExtResource("kind")
+frames = ExtResource("frames")
+sheet = ExtResource("sheet")
+radius = 0.5

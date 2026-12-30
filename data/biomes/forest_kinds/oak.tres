@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ForestKind" format=3]
+
+[ext_resource type="Script" path="res://src/world/forest_kind.gd" id="kind"]
+[ext_resource type="SpriteFrames" path="res://assets/spritekiln/forest_oak/forest_oak.tres" id="frames"]
+[ext_resource type="JSON" path="res://assets/spritekiln/forest_oak/forest_oak.json" id="sheet"]
+[ext_resource type="Shader" path="res://scenes/biomes/sway.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="sway"]
+shader = ExtResource("shader")
+shader_parameter/height = 122.0
+shader_parameter/still = 0.42
+shader_parameter/bend = 1.5
+shader_parameter/rustle = 0.45
+shader_parameter/speed = 0.8
+
+[resource]
+script = ExtResource("kind")
+frames = ExtResource("frames")
+sheet = ExtResource("sheet")
+radius = 0.36
+sway = SubResource("sway")

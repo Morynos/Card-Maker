@@ -183,16 +183,12 @@ func test_deck_and_supplies_open_previews() -> void:
 	await wait_process_frames(2)
 
 
-func test_door_offers_fight_and_expedition() -> void:
-	watch_signals(room)
-	room._activate(&"exit")
-	var row := room.panel.get_content().get_node("Row")
-	row.get_node("Expedition").pressed.emit()
-	assert_gt(room.player.inventory.get_count(ALCHEMY.paper), 0)
-	assert_string_contains(room.panel.get_content().get_node("Message").text, "przyniosła")
-	row.get_node("Fight").pressed.emit()
-	assert_signal_emitted(room, "fight_requested")
-	room.player.deck.reset([])
-	room._activate(&"exit")
-	assert_true(room.panel.get_content().get_node("Row/Fight").disabled, "pusta talia")
-	await wait_process_frames(2)
+func test_door_goes_dark_before_leaving_for_the_forest() -> void:
+	var darkness: Array[float] = []
+	room.forest_requested.connect(func() -> void: darkness.append(room._fade.modulate.a))
+	room.use_prop(room.get_prop(&"exit"))
+	assert_true(room.is_fading)
+	assert_false(room.alchemist.is_physics_processing(), "postać nie chodzi podczas ściemniania")
+	assert_eq(darkness.size(), 0)
+	await wait_for_signal(room.forest_requested, 2.0)
+	assert_eq(darkness, [1.0] as Array[float])
