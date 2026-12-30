@@ -52,12 +52,59 @@ func test_every_prop_can_be_reached_from_every_other() -> void:
 			assert_false(room.navigation.find_path_to_edge(start[-1], to.get_blocked_rect()).is_empty())
 
 
+func test_alchemist_can_walk_around_the_table_and_the_cauldron() -> void:
+	for action: StringName in [&"deck", &"cauldron"]:
+		var edge := room.get_prop(action).get_blocked_rect().grow(WorkshopRoom.PATH_MARGIN + 0.1)
+		for corner: Vector2 in [
+			edge.position, Vector2(edge.end.x, edge.position.y), edge.end, Vector2(edge.position.x, edge.end.y),
+		]:
+			assert_true(room.navigation.is_walkable(corner), "%s %s" % [action, corner])
+
+
+func test_alchemist_sorts_behind_and_in_front_of_furniture() -> void:
+	var container: Node2D = room.get_node("%YSort")
+	for furniture: RoomFurniture in container.get_children().filter(
+		func(node: Node) -> bool: return node is RoomFurniture and node.z_index == 0
+	):
+		var edge := furniture.get_blocked_rect().grow(WorkshopRoom.PATH_MARGIN)
+		var center := edge.get_center()
+		for behind: Vector2 in [Vector2(center.x, edge.position.y), Vector2(edge.position.x, center.y)]:
+			if room.navigation.is_walkable(behind + (behind - center) * 0.01):
+				assert_lt(IsoGrid.to_screen(behind).y, furniture.position.y, "za: %s" % furniture.name)
+		for front: Vector2 in [Vector2(center.x, edge.end.y), Vector2(edge.end.x, center.y)]:
+			if room.navigation.is_walkable(front + (front - center) * 0.01):
+				assert_gt(IsoGrid.to_screen(front).y, furniture.position.y, "przed: %s" % furniture.name)
+
+
+func test_camera_follows_the_alchemist_and_stays_in_the_room() -> void:
+	# Okno testów bez ekranu jest kwadratowe; bierzemy kadr gry.
+	room.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	room.size = Vector2(1280, 720)
+	await wait_process_frames(3)
+	var camera := room.camera
+	assert_true(camera.position_smoothing_enabled)
+	var bounds := Rect2(camera.limit_left, camera.limit_top, 0, 0)
+	bounds.end = Vector2(camera.limit_right, camera.limit_bottom)
+	assert_true(bounds.encloses(Rect2(room._background.position, room._background.texture.get_size())))
+	var tops: Array[float] = []
+	for tile: Vector2 in [Vector2(1, 1), Vector2(11, 11)]:
+		room.alchemist.tile = tile
+		await wait_process_frames(2)
+		camera.reset_smoothing()
+		await wait_process_frames(2)
+		var point := room.room_to_view(room.alchemist.position)
+		assert_true(Rect2(Vector2.ZERO, room.size).has_point(point), "postać w kadrze: %s" % point)
+		assert_almost_eq(room.view_to_room(point), room.alchemist.position, Vector2(0.1, 0.1))
+		tops.append(room.view_to_room(Vector2.ZERO).y)
+	assert_gt(tops[1], tops[0] + 20.0, "kadr przesunął się za postacią")
+
+
 func test_floor_click_walks_there() -> void:
-	var goal := Vector2(7, 7)
+	var goal := WorkshopRoom.START_TILE + Vector2(1.5, 1.5)
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
-	event.position = (IsoGrid.to_screen(goal) + room.get_node("%World").position) * 2.0
+	event.position = room.room_to_view(IsoGrid.to_screen(goal))
 	room.get_node("%View").gui_input.emit(event)
 	assert_true(room.alchemist.is_walking_path())
 	await wait_physics_frames(5)
@@ -103,7 +150,7 @@ func test_keys_interrupt_walking_and_move_in_screen_directions() -> void:
 
 
 func test_walls_and_furniture_stop_the_alchemist() -> void:
-	room.alchemist.tile = Vector2(8.4, 8.4)
+	room.alchemist.tile = WorkshopRoom.ROOM_SIZE - Vector2(0.6, 0.6)
 	await _hold(&"move_down", 0.6)
 	var inside := Rect2(Vector2.ZERO, WorkshopRoom.ROOM_SIZE)
 	assert_true(inside.has_point(room.alchemist.tile), str(room.alchemist.tile))

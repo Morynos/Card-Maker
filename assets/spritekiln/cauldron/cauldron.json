@@ -4,83 +4,83 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "duration": 170
   },
   "idle_se_1": {
    "frame": {
-    "x": 192,
+    "x": 128,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "duration": 170
   },
   "idle_se_2": {
    "frame": {
-    "x": 384,
+    "x": 256,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "duration": 170
   },
   "idle_se_3": {
    "frame": {
-    "x": 576,
+    "x": 384,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 128,
+    "h": 128
    },
    "duration": 170
   }
@@ -91,8 +91,8 @@
   "image": "cauldron.png",
   "format": "RGBA8888",
   "size": {
-   "w": 768,
-   "h": 192
+   "w": 512,
+   "h": 128
   },
   "scale": "1",
   "frameTags": [
@@ -108,10 +108,10 @@
   "format": 1,
   "generator": "spritekiln 0.4.0",
   "name": "cauldron",
-  "frame_size": 192,
+  "frame_size": 128,
   "pivot": {
-   "x": 96.0,
-   "y": 135.68
+   "x": 64.0,
+   "y": 93.39
   },
   "directions": [
    "se"
@@ -129,7 +129,7 @@
    "height_k": 0.866,
    "center": [
     0.0,
-    1.35,
+    1.0,
     0.0
    ]
   },

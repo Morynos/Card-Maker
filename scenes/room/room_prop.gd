@@ -1,15 +1,13 @@
 class_name RoomProp
-extends StaticBody2D
-## Sprzęt w pokoju ze strefą interakcji. Pivot leży na podłodze, więc działa pod Y-sortem.
+extends RoomFurniture
+## Mebel ze strefą interakcji.
 ##
-## Kolizja, strefa, cień i podświetlenie powstają z [member footprint]; scena podaje tylko
-## sprite z SpriteKilna (węzeł `Sprite`) i ikonkę (`Icon`).
+## Strefa i podświetlenie też powstają z [member footprint].
 
 ## Alchemik wszedł do strefy albo z niej wyszedł.
 signal near_changed
 
 const ZONE_MARGIN := 0.75
-const SHADOW_COLOR := Color(0.04, 0.02, 0.06, 0.42)
 const GLOW_COLOR := Color("66e0d2")
 const HIGHLIGHT := Color(1.18, 1.18, 1.18)
 const BOB_PERIOD := 0.9
@@ -17,11 +15,12 @@ const BOB_PERIOD := 0.9
 ## Co uruchamia sprzęt; rozdziela to [WorkshopRoom].
 @export var action: StringName
 @export var title: String
-## Pozycja pivotu w kaflach.
-@export var tile: Vector2
-## Zajęta podłoga w kaflach, względem [member tile].
-@export var footprint: Rect2
-@export var casts_shadow := true
+## Krótki napis na przycisku akcji.
+@export var button_text: String
+## Ikonka nad sprzętem i na przycisku akcji. To właściwość, a nie nadpisany węzeł `Icon`,
+## bo eksport gry gubi nadpisania węzłów z wnętrza instancji.
+@export var icon: Texture2D
+@export var icon_position: Vector2
 
 var is_near := false
 var highlighted := false:
@@ -32,7 +31,6 @@ var highlighted := false:
 
 var _time := 0.0
 var _opaque: BitMap
-var _icon_y: float
 
 @onready var sprite: KilnSprite2D = $Sprite
 @onready var zone: Area2D = $Zone
@@ -41,19 +39,15 @@ var _icon_y: float
 
 
 func _ready() -> void:
-	position = IsoGrid.to_screen(tile)
-	$Collision.polygon = IsoGrid.rect_to_polygon(footprint)
+	super()
 	$Zone/Collision.polygon = IsoGrid.rect_to_polygon(footprint.grow(ZONE_MARGIN))
-	$Shadow.visible = casts_shadow
-	$Shadow.color = SHADOW_COLOR
-	# Światło pada z lewej góry, więc cień wychodzi w prawo-dół.
-	$Shadow.polygon = IsoGrid.rect_to_polygon(footprint.grow(0.04).grow_side(SIDE_RIGHT, 0.2))
-	var outline := IsoGrid.rect_to_polygon(footprint.grow(0.16))
+	var outline := get_outline(0.16)
 	$Glow/Fill.polygon = outline
 	$Glow/Fill.color = Color(GLOW_COLOR, 0.16)
 	$Glow/Line.points = outline
 	$Glow/Line.default_color = Color(GLOW_COLOR, 0.75)
-	_icon_y = _icon.position.y
+	_icon.texture = icon
+	_icon.position = icon_position
 	_glow.hide()
 	zone.body_entered.connect(_on_body_changed.bind(true))
 	zone.body_exited.connect(_on_body_changed.bind(false))
@@ -61,12 +55,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time = fmod(_time + delta, BOB_PERIOD) if highlighted else 0.0
-	_icon.position.y = _icon_y - (2.0 if _time > BOB_PERIOD / 2.0 else 0.0)
-
-
-## Zajęta podłoga w kaflach pokoju.
-func get_blocked_rect() -> Rect2:
-	return Rect2(tile + footprint.position, footprint.size)
+	_icon.position.y = icon_position.y - (2.0 if _time > BOB_PERIOD / 2.0 else 0.0)
 
 
 ## Czy punkt (w pikselach pokoju) trafia w widoczny piksel sprzętu albo w ikonkę.

@@ -27,7 +27,7 @@ for i, name in enumerate(NAMES):
         c = RAMPS[name][min(j, len(RAMPS[name]) - 1)].lstrip("#")
         PALETTE[i, j] = [int(c[k : k + 2], 16) for k in (0, 2, 4)]
 
-SIZE = 9.0  # bok podłogi w kaflach (WorkshopRoom.ROOM_SIZE)
+SIZE = 12.0  # bok podłogi w kaflach (WorkshopRoom.ROOM_SIZE)
 WALL_H = 3.05
 THICK = 0.34
 SILL = 0.34  # wysokość przedniej belki
@@ -35,15 +35,22 @@ BASE = 0.62  # głębokość fundamentu
 TILE_X, TILE_Y = 24.0, 12.0
 PX_H = np.cos(np.radians(30)) / 0.0294628  # px na jednostkę wysokości
 
-W, H = 460, 352
-ORIGIN = (230, 104)  # piksel obrazu, w którym leży tylny róg podłogi (0, 0)
+W, H = 604, 424
+ORIGIN = (302, 104)  # piksel obrazu, w którym leży tylny róg podłogi (0, 0)
+
+# Położenie stałych elementów w kaflach; sprzęty stoją w scenes/room/workshop_room.tscn.
+DOOR = 8.4  # środek drzwi na prawej ścianie
+WINDOWS = (2.2, 10.85)  # środki okien na prawej ścianie
+PLANKS = (7.2, 3.2)  # róg drewnianej podłogi
+RUG = (9.6, 7.6)
 
 # Światła: (u, v, h, zasięg, siła w tonach)
 LIGHTS = [
-    (2.4, 5.0, 0.5, 3.2, 1.7),  # palenisko
-    (4.7, 0.4, 2.3, 2.6, 1.3),  # kinkiet przy drzwiach
-    (3.0, 1.8, 1.2, 2.2, 0.9),  # lampion na stole
-    (7.7, 2.2, 0.0, 1.8, 0.9),  # światło z okna
+    (3.4, 6.5, 0.5, 3.4, 1.5),  # palenisko
+    (7.0, 0.4, 2.3, 2.6, 1.3),  # kinkiet przy drzwiach
+    (4.4, 2.5, 1.2, 2.4, 0.9),  # lampion na stole
+    (WINDOWS[1] - 0.25, 2.2, 0.0, 1.8, 0.9),  # światło z okna
+    (WINDOWS[0] - 0.25, 1.6, 0.0, 1.8, 0.7),
 ]
 
 rng = np.random.default_rng(7)
@@ -183,34 +190,36 @@ def floor(face, u, v, h):
     moss = (gap < 0.05) & (hash01(np.floor(u * 2.6), np.floor(v * 2.6), 4) > 0.94)
     ramp, tone = np.where(moss, ID["leaf"], ramp), np.where(moss, 1.6, tone)
 
-    planks = (u > 5.55) & (v > 1.95)
-    edge = planks & ((u < 5.8) | (v < 2.2))
+    pu, pv = PLANKS
+    planks = (u > pu) & (v > pv)
+    edge = planks & ((u < pu + 0.25) | (v < pv + 0.25))
     wood = wood_tone(v, u, 0.42, 11, 2.75) + 0.8 * light_at(u, v, 0)
-    border = wood_tone(np.where(v < 2.2, u, v), np.where(v < 2.2, v, u), 9, 5, 3.2)
+    border = wood_tone(np.where(v < pv + 0.25, u, v), np.where(v < pv + 0.25, v, u), 9, 5, 3.2)
     ramp = np.where(planks, ID["wood"], ramp)
     tone = np.where(planks, np.where(edge, border, wood), tone)
-    tone = np.where(planks & ((np.abs(u - 5.8) < 0.022) | (np.abs(v - 2.2) < 0.022)) & (u > 5.77) & (v > 2.17), 1, tone)
+    tone = np.where(planks & ((np.abs(u - pu - 0.25) < 0.022) | (np.abs(v - pv - 0.25) < 0.022)) & (u > pu + 0.22) & (v > pv + 0.22), 1, tone)
 
     # Pleciony dywan
-    r = np.hypot(u - 7.25, v - 5.55)
+    r = np.hypot(u - RUG[0], v - RUG[1])
     ring = np.floor(r / 0.145)
-    rug = r < 1.45
-    red = np.isin(ring, (2, 6, 8))
-    braid = hash01(np.floor(np.arctan2(u - 7.25, v - 5.55) * (ring + 1) * 1.6), ring, 2) > 0.5
+    rug = r < 1.9
+    red = np.isin(ring, (2, 6, 9, 11))
+    braid = hash01(np.floor(np.arctan2(u - RUG[0], v - RUG[1]) * (ring + 1) * 1.6), ring, 2) > 0.5
     ramp = np.where(rug, np.where(red, ID["cloth_red"], ID["burlap"]), ramp)
     tone = np.where(rug, np.where(red, 2.4, 3.1) + 0.8 * (braid - 0.5) + 0.6 * light_at(u, v, 0), tone)
-    tone = np.where(rug & (r > 1.4), 1, tone)
+    tone = np.where(rug & (r > 1.85), 1, tone)
 
     # Wycieraczka przed drzwiami
-    mat = (np.abs(u - 6.1) < 0.62) & (np.abs(v - 0.78) < 0.34)
-    rim = (np.abs(u - 6.1) > 0.54) | (np.abs(v - 0.78) > 0.26)
+    mat = (np.abs(u - DOOR) < 0.62) & (np.abs(v - 0.78) < 0.34)
+    rim = (np.abs(u - DOOR) > 0.54) | (np.abs(v - 0.78) > 0.26)
     weave = (np.floor(u * 14) + np.floor(v * 14)) % 2
     ramp = np.where(mat, ID["burlap"], ramp)
     tone = np.where(mat, np.where(rim, 1.6, 2.6 + 0.7 * weave), tone)
 
-    # Kolorowa plama światła z witraża
-    beam = (np.abs(u - 7.75 - 0.18 * (v - 2.6)) < 0.36) & (v > 2.35) & (v < 3.35)
-    tone = np.where(beam & ~rug, np.maximum(tone + 0.9, 3), tone)
+    # Plamy światła z witraży
+    for center in WINDOWS:
+        beam = (np.abs(u - center + 0.2 - 0.18 * (v - 1.6)) < 0.36) & (v > 1.35) & (v < 2.35)
+        tone = np.where(beam & ~rug, np.maximum(tone + 0.9, 3), tone)
 
     wall_ao = np.minimum(u, v)
     return ramp, tone - 0.9 * (wall_ao < 0.16) * ~mat
@@ -273,8 +282,8 @@ def wall(side):
         w = wood_tone(h + 9, a, 0.3, 17, 2.35 - dark, 9) + 0.55 * glow
         ramp, tone = np.where(wain, ID["wood"], ramp), np.where(wain, w, tone)
         if side == "right":
-            ramp, tone = window(a, h, ramp, tone)
-            ramp, tone = np.asarray(ramp), np.asarray(tone)
+            for center in WINDOWS:
+                ramp, tone = window(a, h, ramp, tone, center)
         else:
             ramp, tone = notes(a, h, ramp, tone)
         return ramp, np.where(h > WALL_H - 0.32, tone - 0.5, tone)
@@ -289,11 +298,11 @@ def arch(a, h, center, half, bottom, spring):
     return np.where(h > spring, np.hypot(x, h - spring) - half, straight)
 
 
-def window(a, h, ramp, tone):
-    d = arch(a, h, 7.95, 0.4, 1.22, 1.85)
+def window(a, h, ramp, tone, center):
+    d = arch(a, h, center, 0.4, 1.22, 1.85)
     frame = (d >= 0) & (d < 0.15)
     glass = d < 0
-    ang = np.floor(np.arctan2(h - 1.85, a - 7.95) * 4) + np.floor(h * 4)
+    ang = np.floor(np.arctan2(h - 1.85, a - center) * 4) + np.floor(h * 4)
     ramp = np.where(frame, ID["stone"], ramp)
     tone = np.where(frame, 3.6 + 0.9 * (hash01(ang, 5) - 0.5) - 1.6 * (d > 0.115), tone)
     p, q = (a + h) / 0.27, (a - h) / 0.27
@@ -308,7 +317,7 @@ def window(a, h, ramp, tone):
 
 def notes(a, h, ramp, tone):
     """Kartki z notatkami przypięte nad stołem."""
-    for center, y, hw, hh in ((2.75, 1.95, 0.16, 0.22), (3.2, 1.6, 0.13, 0.16), (3.28, 2.2, 0.12, 0.15)):
+    for center, y, hw, hh in ((3.45, 1.95, 0.16, 0.22), (3.9, 1.6, 0.13, 0.16), (3.98, 2.2, 0.12, 0.15)):
         inside = (np.abs(a - center) < hw) & (np.abs(h - y) < hh)
         line = ((h - y + hh) % 0.1 < 0.036) & (np.abs(a - center) < hw - 0.05)
         ramp = np.where(inside, ID["paper"], ramp)
@@ -388,20 +397,20 @@ def draw(canvas, left):
         return (u - v) * TILE_X, (u + v) * TILE_Y - h * PX_H
 
     if not left:
-        x, y = at(8.75, 1.05, 0.25)
+        x, y = at(SIZE - 0.25, 1.05, 0.25)
         canvas.stamp(x - 2, y, PLANT, {"s": ("burlap", 2), "L": ("leaf", 4), "m": ("leaf", 3), "d": ("leaf", 2),
                                        "p": ("cloth_red", 2), "P": ("cloth_red", 3)})
         return
     # Zioła suszące się na sznurze
     kinds = [("leaf", 0), ("burlap", 0), ("leaf", 1), ("amber", -1), ("leaf", 0)]
-    for start, end, count in ((0.7, 3.5, 4), (6.45, 8.6, 3)):
+    for start, end, count in ((0.7, 4.6, 5), (8.2, 11.6, 4)):
         for i in range(161):
             t = i / 160
             x, y = at(start + (end - start) * t, 2.62 - 0.9 * t * (1 - t) * 0.5, 0.1)
             canvas.stamp(x, y, ["s"], {"s": ("burlap", 1)})
         for i in range(count):
             t = (i + 0.5) / count
-            name, off = kinds[(i + (start > 5)) % len(kinds)]
+            name, off = kinds[(i + (start > 6)) % len(kinds)]
             x, y = at(start + (end - start) * t, 2.62 - 0.9 * t * (1 - t) * 0.5, 0.12)
             colors = {"s": ("burlap", 2), "T": ("burlap", 4), "L": (name, 4 + off), "m": (name, 3 + off), "d": (name, 2 + off)}
             canvas.stamp(x, y + 14, HERB, colors)
@@ -435,21 +444,21 @@ def build():
         back.box(0, d, 0, end, h0, h1, beam(40 + i))
         back.box(0, end, 0, d, h0, h1, beam(50 + i))
     back.box(0, d - 0.02, 0, end, 2.28, 2.4, beam(47))
-    for i, a in enumerate((3.72, 6.3, SIZE + 0.1)):
+    for i, a in enumerate((4.75, 7.95, SIZE + 0.1)):
         back.box(0, d + 0.03, a - w, a + w, 0, WALL_H, beam(60 + i, 3.2))
-    for i, a in enumerate((2.72, 7.12, SIZE + 0.1)):
+    for i, a in enumerate((4.5, 9.45, SIZE + 0.1)):
         back.box(a - w, a + w, 0, d + 0.03, 0, WALL_H, beam(70 + i, 3.2))
     back.box(0, 0.17, 0, 0.17, 0, WALL_H, beam(80, 3.0))
     # Półki po obu stronach kominka
-    for a0, a1, hs in ((0.75, 2.35, (1.42, 1.98)), (6.6, 8.6, (1.36, 1.92))):
+    for a0, a1, hs in ((0.75, 2.75, (1.42, 1.98)), (8.4, 11.2, (1.36, 1.92))):
         for i, h in enumerate(hs):
             back.box(0, 0.32, a0, a1, h, h + 0.06, beam(90 + i, 3.4))
     draw(back, True)
     draw(back, False)
-    shelf_items(back, 0.95, 2.04, ["books", "books", "amber", "teal!"])
-    shelf_items(back, 0.95, 1.48, ["cloth_red", "teal", "violet!", "books"])
-    shelf_items(back, 6.8, 1.98, ["violet", "brew", "amber!", "teal", "violet!"])
-    shelf_items(back, 6.8, 1.42, ["amber", "cloth_red!", "teal", "brew!", "amber"])
+    shelf_items(back, 0.95, 2.04, ["books", "books", "amber", "teal!", "books"])
+    shelf_items(back, 0.95, 1.48, ["cloth_red", "teal", "violet!", "books", "brew"])
+    shelf_items(back, 8.6, 1.98, ["violet", "brew", "amber!", "teal", "books", "books", "violet!"])
+    shelf_items(back, 8.6, 1.42, ["amber", "cloth_red!", "books", "teal", "brew!", "amber", "violet"])
 
     # Przednie progi zasłaniają nogi, więc są osobną warstwą nad Y-sortem.
     front = Canvas()

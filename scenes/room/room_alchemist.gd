@@ -1,10 +1,10 @@
 class_name RoomAlchemist
 extends CharacterBody2D
-## Postać gracza w pokoju: idzie po wyznaczonej drodze albo za klawiszami.
+## Postać gracza w pokoju: idzie po wyznaczonej drodze albo za klawiszami i joystickiem.
 
 ## Doszła do końca drogi.
 signal arrived
-## Droga przerwana klawiszami albo przeszkodą.
+## Droga przerwana klawiszami, joystickiem albo przeszkodą.
 signal interrupted
 
 ## Prędkość w kaflach na sekundę.
@@ -21,6 +21,9 @@ var tile: Vector2:
 	set(value):
 		position = IsoGrid.to_screen(value)
 
+## Wychylenie wirtualnego joysticka (długość 0..1); klawisze mają pierwszeństwo.
+var stick := Vector2.ZERO
+
 var _path := PackedVector2Array()
 var _stuck := 0.0
 
@@ -36,6 +39,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if input.is_zero_approx():
+		input = stick
 	if not input.is_zero_approx():
 		if is_walking_path():
 			stop()
