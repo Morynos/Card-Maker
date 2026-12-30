@@ -1,6 +1,7 @@
 class_name TouchJoystick
 extends Control
-## Wirtualny joystick na ekran dotykowy. Podstawa leży na środku kontrolki.
+## Pływający joystick na ekran dotykowy. Kontrolka to strefa, w której działa lewy kciuk:
+## podstawa pojawia się pod palcem, a po puszczeniu zostaje blady podgląd w rogu.
 ##
 ## Własny palec zabiera w `_input`, razem z myszą, którą Godot emuluje z pierwszego dotyku,
 ## dlatego prowadzenie gałki nigdy nie klika podłogi ani sprzętów.
@@ -10,9 +11,10 @@ signal moved(vector: Vector2)
 
 const RADIUS := 92.0
 const KNOB_RADIUS := 40.0
-const DEADZONE := 0.2
-## Palec może trafić trochę obok podstawy.
-const REACH := RADIUS * 1.35
+const DEADZONE := 0.09
+## Środek podglądu względem lewego dolnego rogu strefy.
+const REST_OFFSET := Vector2(156.0, -148.0)
+const REST_ALPHA := 0.35
 ## `-- --touch-ui` w wierszu poleceń pokazuje sterowanie dotykowe na PC (np. do zrzutów z xvfb).
 const PREVIEW_ARGUMENT := "--touch-ui"
 
@@ -25,6 +27,10 @@ const KNOB_RIM_COLOR := Color(0.9, 1.0, 0.98, 0.8)
 var state := JoystickState.new(RADIUS, DEADZONE)
 
 var _owns_mouse := false
+
+
+func _ready() -> void:
+	_refresh_alpha()
 
 
 ## Czy urządzenie potrzebuje sterowania dotykowego.
@@ -51,7 +57,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var center := size / 2.0
+	var center := state.origin if state.is_held() else Vector2(0.0, size.y) + REST_OFFSET
 	draw_circle(center, RADIUS, BASE_COLOR, true, -1.0, true)
 	draw_circle(center, RADIUS, RIM_COLOR, false, 4.0, true)
 	for i in 8:
@@ -75,17 +81,16 @@ func release() -> void:
 ## Zwraca true, gdy zdarzenie należy do joysticka i nikt więcej nie powinien go dostać.
 func _handle(event: InputEvent) -> bool:
 	if event is InputEventScreenTouch:
-		var offset := _get_offset(event)
 		var taken: bool
 		if event.pressed:
-			taken = offset.length() <= REACH and state.press(event.index, offset)
+			taken = _is_inside(event) and state.press(event.index, _get_point(event))
 		else:
 			taken = state.release(event.index)
 		if taken:
 			_publish()
 		return taken
 	if event is InputEventScreenDrag:
-		if not state.drag(event.index, _get_offset(event)):
+		if not state.drag(event.index, _get_point(event)):
 			return false
 		_publish()
 		return true
@@ -98,17 +103,26 @@ func _handle(event: InputEvent) -> bool:
 func _is_own_mouse(event: InputEventMouse) -> bool:
 	if event is InputEventMouseButton:
 		if event.pressed:
-			_owns_mouse = _get_offset(event).length() <= REACH
+			_owns_mouse = _is_inside(event)
 		elif _owns_mouse:
 			_owns_mouse = false
 			return true
 	return _owns_mouse
 
 
-func _get_offset(event: InputEvent) -> Vector2:
-	return make_input_local(event).position - size / 2.0
+func _get_point(event: InputEvent) -> Vector2:
+	return make_input_local(event).position
+
+
+func _is_inside(event: InputEvent) -> bool:
+	return Rect2(Vector2.ZERO, size).has_point(_get_point(event))
 
 
 func _publish() -> void:
+	_refresh_alpha()
 	queue_redraw()
 	moved.emit(state.vector)
+
+
+func _refresh_alpha() -> void:
+	self_modulate.a = 1.0 if state.is_held() else REST_ALPHA

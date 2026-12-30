@@ -2,8 +2,9 @@ class_name WorkshopRoom
 extends Control
 ## Pokój alchemika, czyli Baza: chodzenie i sprzęty, które otwierają ekrany gry.
 ##
-## Świat rysuje się w SubViewporcie dwa razy mniejszym od ekranu, dzięki czemu wszystkie
-## piksele mają tę samą wielkość. Pokój jest większy od kadru, więc kamera idzie za postacią.
+## Świat rysuje się w SubViewporcie wielkości ekranu, a kamera powiększa go dwa razy. Piksele
+## grafiki mają tę samą wielkość, ale ruch ma krok drobniejszy od nich, więc nie szarpie.
+## Pokój jest większy od kadru, więc kamera idzie za postacią.
 
 signal alchemy_requested
 signal fight_requested
@@ -41,7 +42,7 @@ var _hovered: RoomProp
 @onready var _view: SubViewportContainer = %View
 @onready var _world: Node2D = %World
 @onready var _background: Sprite2D = %Background
-@onready var camera: RoomCamera = %Camera
+@onready var camera: Camera2D = %Camera
 @onready var lighting: RoomLighting = %Ambient
 @onready var day_indicator: DayIndicator = %DayIndicator
 @onready var joystick: TouchJoystick = %Joystick
@@ -75,7 +76,7 @@ func _ready() -> void:
 	_on_day_changed()
 	_refresh_controls()
 	_fit_camera()
-	camera.snap_to_target()
+	snap_camera()
 	_refresh_highlight()
 
 
@@ -137,6 +138,12 @@ func get_prop(action: StringName) -> RoomProp:
 	return null
 
 
+## Ustawia kadr od razu na postaci, bez dojazdu.
+func snap_camera() -> void:
+	camera.reset_smoothing()
+	camera.reset_physics_interpolation()
+
+
 ## Punkt pokoju pod pozycją na ekranie (we współrzędnych widoku).
 func view_to_room(point: Vector2) -> Vector2:
 	return _world.get_global_transform_with_canvas().affine_inverse() * (point / _view.stretch_shrink)
@@ -156,7 +163,10 @@ func click(point: Vector2) -> void:
 
 
 func _on_view_input(event: InputEvent) -> void:
-	# Dotyk przychodzi tu jako emulowana mysz.
+	# Dotyk przychodzi tu jako emulowana mysz. Przy joysticku nie prowadzi postaci,
+	# żeby dwa sposoby chodzenia nigdy ze sobą nie walczyły.
+	if event.device == InputEvent.DEVICE_ID_EMULATION and _has_touch_controls():
+		return
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			click(view_to_room(event.position))
@@ -226,12 +236,18 @@ func _refresh_highlight() -> void:
 	var active := _target if _target else _hovered if _hovered else _get_near_prop()
 	for prop in props:
 		prop.highlighted = prop == active
-	_prompt.text = active.title if active else "Dotknij podłogi, aby iść (lub WASD)"
+	_prompt.text = active.title if active else _get_walk_hint()
 	var near := _get_near_prop()
 	action_button.visible = near != null
 	if near:
 		action_button.text = near.button_text
 		action_button.icon = near.icon
+
+
+func _get_walk_hint() -> String:
+	if _has_touch_controls():
+		return "Przesuń kciukiem po lewej stronie, aby iść"
+	return "Kliknij podłogę, aby iść (lub WASD)"
 
 
 func _has_touch_controls() -> bool:
@@ -265,7 +281,7 @@ func _place_alchemist() -> void:
 
 ## Zatrzymuje kamerę na brzegach pokoju. Gdy kadr jest większy od pokoju, pokój stoi na środku.
 func _fit_camera() -> void:
-	var view_size := _view.size / _view.stretch_shrink
+	var view_size := _view.size / _view.stretch_shrink / camera.zoom
 	var bounds := Rect2(_background.position, _background.texture.get_size()).grow(CAMERA_MARGIN)
 	var slack := (view_size - bounds.size).max(Vector2.ZERO) / 2.0
 	bounds = bounds.grow_individual(slack.x, slack.y, slack.x, slack.y)
@@ -275,10 +291,14 @@ func _fit_camera() -> void:
 	camera.limit_bottom = ceili(bounds.end.y)
 
 
+## Cztery ściany i ścięte rogi między nimi, żeby postać nie klinowała się w kącie.
 func _create_walls() -> void:
+	var cut := RoomNavigation.CORNER_CUT
 	for plane: Array in [
 		[Vector2.ZERO, Vector2(1, 2)], [Vector2.ZERO, Vector2(-1, 2)],
 		[ROOM_SIZE, Vector2(-1, -2)], [ROOM_SIZE, Vector2(1, -2)],
+		[Vector2(cut, 0), Vector2.DOWN], [ROOM_SIZE - Vector2(cut, 0), Vector2.UP],
+		[Vector2(ROOM_SIZE.x - cut, 0), Vector2.LEFT], [Vector2(cut, ROOM_SIZE.y), Vector2.RIGHT],
 	]:
 		var shape := WorldBoundaryShape2D.new()
 		shape.normal = plane[1].normalized()

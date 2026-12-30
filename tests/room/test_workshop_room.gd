@@ -100,7 +100,7 @@ func test_camera_follows_the_alchemist_and_stays_in_the_room() -> void:
 	for tile: Vector2 in [Vector2(1, 1), Vector2(11, 11)]:
 		room.alchemist.tile = tile
 		await wait_process_frames(2)
-		camera.snap_to_target()
+		room.snap_camera()
 		await wait_process_frames(2)
 		var point := room.room_to_view(room.alchemist.position)
 		assert_true(Rect2(Vector2.ZERO, room.size).has_point(point), "postać w kadrze: %s" % point)
