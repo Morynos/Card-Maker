@@ -14,7 +14,19 @@
 [ext_resource type="Texture2D" path="res://assets/room/icon_exit.png" id="icon_exit"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambient/forest_wind.wav" id="wind"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambient/forest_birds_day.wav" id="birds"]
-[ext_resource type="AudioStream" path="res://assets/audio/ambient/forest_night.wav" id="night"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambient/forest_night_eerie.wav" id="night"]
+[ext_resource type="Script" path="res://scenes/biomes/forest_night_sounds.gd" id="night_sounds"]
+[ext_resource type="Resource" path="res://data/biomes/night_sounds/wolf_howl.tres" id="wolf_howl"]
+[ext_resource type="Resource" path="res://data/biomes/night_sounds/wing_flap.tres" id="wing_flap"]
+[ext_resource type="Resource" path="res://data/biomes/night_sounds/twig_snap.tres" id="twig_snap"]
+[ext_resource type="Resource" path="res://data/biomes/night_sounds/owl_or_creak.tres" id="owl_or_creak"]
+[ext_resource type="Script" path="res://src/world/night_sound.gd" id="night_sound"]
+[ext_resource type="Script" path="res://scenes/biomes/forest_dread.gd" id="dread"]
+[ext_resource type="Script" path="res://scenes/biomes/night_lantern.gd" id="lantern"]
+[ext_resource type="Script" path="res://scenes/biomes/night_eyes.gd" id="eyes"]
+[ext_resource type="Shader" path="res://scenes/biomes/night_fog.gdshader" id="fog_shader"]
+[ext_resource type="Shader" path="res://scenes/biomes/night_vignette.gdshader" id="vignette_shader"]
+[ext_resource type="Texture2D" path="res://assets/forest/fog.png" id="fog"]
 
 [sub_resource type="CanvasItemMaterial" id="add"]
 blend_mode = 1
@@ -48,6 +60,24 @@ fill_to = Vector2(1, 0.5)
 offsets = PackedFloat32Array(0, 0.1, 0.22, 0.36, 0.5, 0.62, 0.76, 0.88, 1)
 colors = PackedColorArray(0.8, 1, 0.35, 0, 0.85, 1, 0.4, 1, 0.75, 0.95, 0.3, 0.25, 0.9, 1, 0.45, 1, 0.8, 1, 0.35, 0.45, 0.75, 0.95, 0.3, 0.15, 0.9, 1, 0.45, 1, 0.8, 1, 0.35, 0.4, 0.75, 0.95, 0.3, 0)
 
+[sub_resource type="ShaderMaterial" id="ground_fog"]
+shader = ExtResource("fog_shader")
+shader_parameter/clouds = ExtResource("fog")
+shader_parameter/density = 0.5
+shader_parameter/clear = 0.36
+
+[sub_resource type="ShaderMaterial" id="high_fog"]
+shader = ExtResource("fog_shader")
+shader_parameter/clouds = ExtResource("fog")
+shader_parameter/density = 0.42
+shader_parameter/clear = 0.38
+shader_parameter/size = Vector2(840, 300)
+shader_parameter/drift = Vector2(-14, 2)
+
+[sub_resource type="ShaderMaterial" id="vignette"]
+shader = ExtResource("vignette_shader")
+shader_parameter/smoke = ExtResource("fog")
+
 [node name="ForestBiome" instance=ExtResource("screen")]
 script = ExtResource("forest")
 layout = ExtResource("layout")
@@ -56,9 +86,9 @@ layout = ExtResource("layout")
 unique_name_in_owner = true
 script = ExtResource("lighting")
 day_color = Color(1, 0.97, 0.88, 1)
-night_color = Color(0.46, 0.56, 0.82, 1)
+night_color = Color(0.19, 0.255, 0.45, 1)
 day_sky = Color(0.08, 0.16, 0.12, 1)
-night_sky = Color(0.03, 0.05, 0.09, 1)
+night_sky = Color(0.012, 0.02, 0.045, 1)
 sky = NodePath("../../SkyLayer/Sky")
 
 [node name="Ground" type="Sprite2D" parent="View/Viewport/World"]
@@ -177,7 +207,7 @@ unique_name_in_owner = true
 z_index = 4
 position = Vector2(816, 576)
 material = SubResource("add")
-amount = 230
+amount = 45
 texture = SubResource("firefly")
 lifetime = 8.0
 preprocess = 8.0
@@ -196,6 +226,44 @@ scale_amount_min = 0.7
 scale_amount_max = 1.15
 color_ramp = SubResource("firefly_blink")
 
+[node name="Lantern" type="Node2D" parent="View/Viewport/World/YSort/Alchemist"]
+unique_name_in_owner = true
+position = Vector2(0, -14)
+script = ExtResource("lantern")
+
+[node name="Fog" type="Node2D" parent="View/Viewport/World"]
+unique_name_in_owner = true
+
+[node name="Ground" type="Polygon2D" parent="View/Viewport/World/Fog"]
+z_index = -1
+material = SubResource("ground_fog")
+
+[node name="High" type="Polygon2D" parent="View/Viewport/World/Fog"]
+z_index = 3
+material = SubResource("high_fog")
+
+[node name="VeilLayer" type="CanvasLayer" parent="View/Viewport"]
+
+[node name="Vignette" type="ColorRect" parent="View/Viewport/VeilLayer"]
+unique_name_in_owner = true
+material = SubResource("vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="EyesLayer" type="CanvasLayer" parent="View/Viewport"]
+layer = 2
+follow_viewport_enabled = true
+
+[node name="Eyes" type="Node2D" parent="View/Viewport/EyesLayer"]
+unique_name_in_owner = true
+script = ExtResource("eyes")
+
+[node name="Dread" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("dread")
+
 [node name="Ambience" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("ambience")
@@ -208,3 +276,9 @@ stream = ExtResource("birds")
 
 [node name="Night" type="AudioStreamPlayer" parent="Ambience"]
 stream = ExtResource("night")
+
+[node name="NightSounds" type="AudioStreamPlayer2D" parent="Ambience"]
+max_distance = 100000.0
+panning_strength = 1.4
+script = ExtResource("night_sounds")
+sounds = Array[ExtResource("night_sound")]([ExtResource("wolf_howl"), ExtResource("wing_flap"), ExtResource("twig_snap"), ExtResource("owl_or_creak")])

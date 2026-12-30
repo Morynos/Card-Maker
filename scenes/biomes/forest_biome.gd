@@ -18,6 +18,7 @@ const SUN_COLOR := Color(1.0, 0.89, 0.58)
 
 @onready var hut: RoomProp = %Hut
 @onready var ambience: ForestAmbience = %Ambience
+@onready var dread: ForestDread = %Dread
 @onready var _sunlight: Node2D = %Sunlight
 @onready var _hut_lights: SpriteFrames = hut.sprite.emissive_frames
 
@@ -30,6 +31,7 @@ func get_door_tile() -> Vector2:
 
 func _build_world() -> void:
 	%Map.build(layout, %Walls)
+	dread.setup(layout, hut)
 	for spot in layout.sun_spots:
 		_sunlight.add_child(_create_sun_glow(spot, SUN_SPOT_SIZE, 0.32))
 		var beam := _create_sun_glow(spot + SUN_BEAM_POSITION, SUN_BEAM_SIZE, 0.17)
@@ -68,6 +70,7 @@ func _on_day_changed() -> void:
 	_sunlight.visible = not is_night
 	%DayAir.visible = not is_night
 	%Fireflies.visible = is_night
+	dread.set_active(is_night)
 	ambience.play(is_night)
 
 

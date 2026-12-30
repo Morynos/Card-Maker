@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NightSound" format=3]
+
+[ext_resource type="Script" path="res://src/world/night_sound.gd" id="sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambient/night_wing_flap.wav" id="stream"]
+
+[resource]
+script = ExtResource("sound")
+stream = ExtResource("stream")
+volume_db = -7.0
+distance_db = 7.0

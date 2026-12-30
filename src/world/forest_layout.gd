@@ -24,3 +24,13 @@ extends Resource
 
 func get_kind(id: int) -> ForestKind:
 	return kinds[kind_ids[id]]
+
+
+## Czy punkt leży na ścieżce lub polanie, a nie w gęstwinie.
+func is_open_ground(point: Vector2) -> bool:
+	if not Geometry2D.is_point_in_polygon(point, outlines[0]):
+		return false
+	for i in range(1, outlines.size()):
+		if Geometry2D.is_point_in_polygon(point, outlines[i]):
+			return false
+	return true
