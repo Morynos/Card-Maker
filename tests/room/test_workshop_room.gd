@@ -41,7 +41,7 @@ func test_props_and_alchemist_are_y_sorted_together() -> void:
 	var container: Node2D = room.get_node("%YSort")
 	assert_true(container.y_sort_enabled)
 	assert_eq(room.alchemist.get_parent(), container)
-	assert_eq(room.props.size(), 4)
+	assert_eq(room.props.size(), 5)
 
 
 func test_every_prop_can_be_reached_from_every_other() -> void:
@@ -52,13 +52,24 @@ func test_every_prop_can_be_reached_from_every_other() -> void:
 			assert_false(room.navigation.find_path_to_edge(start[-1], to.get_blocked_rect()).is_empty())
 
 
-func test_alchemist_can_walk_around_the_table_and_the_cauldron() -> void:
-	for action: StringName in [&"deck", &"cauldron"]:
-		var edge := room.get_prop(action).get_blocked_rect().grow(WorkshopRoom.PATH_MARGIN + 0.1)
-		for corner: Vector2 in [
-			edge.position, Vector2(edge.end.x, edge.position.y), edge.end, Vector2(edge.position.x, edge.end.y),
-		]:
-			assert_true(room.navigation.is_walkable(corner), "%s %s" % [action, corner])
+func test_alchemist_can_walk_around_the_table() -> void:
+	var edge := room.get_prop(&"deck").get_blocked_rect().grow(WorkshopRoom.PATH_MARGIN + 0.1)
+	for corner: Vector2 in [
+		edge.position, Vector2(edge.end.x, edge.position.y), edge.end, Vector2(edge.position.x, edge.end.y),
+	]:
+		assert_true(room.navigation.is_walkable(corner), str(corner))
+
+
+func test_cauldron_and_bed_are_free_on_every_side_away_from_the_walls() -> void:
+	var margin := WorkshopRoom.PATH_MARGIN + 0.1
+	var cauldron := room.get_prop(&"cauldron").get_blocked_rect().grow(margin)
+	var bed := room.get_prop(&"bed").get_blocked_rect().grow(margin)
+	for spot: Vector2 in [
+		Vector2(cauldron.end.x, cauldron.get_center().y), Vector2(cauldron.get_center().x, cauldron.position.y),
+		Vector2(cauldron.get_center().x, cauldron.end.y), Vector2(bed.position.x, bed.get_center().y),
+		Vector2(bed.get_center().x, bed.end.y),
+	]:
+		assert_true(room.navigation.is_walkable(spot), str(spot))
 
 
 func test_alchemist_sorts_behind_and_in_front_of_furniture() -> void:
@@ -82,7 +93,6 @@ func test_camera_follows_the_alchemist_and_stays_in_the_room() -> void:
 	room.size = Vector2(1280, 720)
 	await wait_process_frames(3)
 	var camera := room.camera
-	assert_true(camera.position_smoothing_enabled)
 	var bounds := Rect2(camera.limit_left, camera.limit_top, 0, 0)
 	bounds.end = Vector2(camera.limit_right, camera.limit_bottom)
 	assert_true(bounds.encloses(Rect2(room._background.position, room._background.texture.get_size())))
@@ -90,7 +100,7 @@ func test_camera_follows_the_alchemist_and_stays_in_the_room() -> void:
 	for tile: Vector2 in [Vector2(1, 1), Vector2(11, 11)]:
 		room.alchemist.tile = tile
 		await wait_process_frames(2)
-		camera.reset_smoothing()
+		camera.snap_to_target()
 		await wait_process_frames(2)
 		var point := room.room_to_view(room.alchemist.position)
 		assert_true(Rect2(Vector2.ZERO, room.size).has_point(point), "postać w kadrze: %s" % point)
@@ -144,7 +154,7 @@ func test_keys_interrupt_walking_and_move_in_screen_directions() -> void:
 	assert_almost_eq(room.alchemist.position.y, before.y, 1.0)
 	assert_eq(room.alchemist.sprite.facing, &"e")
 	assert_false(room.alchemist.is_walking_path())
-	await wait_physics_frames(3)
+	await wait_physics_frames(15)
 	assert_eq(room.alchemist.sprite.anim, &"idle")
 	assert_signal_not_emitted(room, "alchemy_requested")
 

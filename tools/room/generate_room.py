@@ -42,11 +42,12 @@ ORIGIN = (302, 104)  # piksel obrazu, w którym leży tylny róg podłogi (0, 0)
 DOOR = 8.4  # środek drzwi na prawej ścianie
 WINDOWS = (2.2, 10.85)  # środki okien na prawej ścianie
 PLANKS = (7.2, 3.2)  # róg drewnianej podłogi
+ALCOVE = 9.45  # od tej belki deski sięgają prawej ściany: kąt z łóżkiem
 RUG = (9.6, 7.6)
 
 # Światła: (u, v, h, zasięg, siła w tonach)
 LIGHTS = [
-    (3.4, 6.5, 0.5, 3.4, 1.5),  # palenisko
+    (1.6, 6.5, 0.5, 3.4, 1.5),  # palenisko pod okapem komina
     (7.0, 0.4, 2.3, 2.6, 1.3),  # kinkiet przy drzwiach
     (4.4, 2.5, 1.2, 2.4, 0.9),  # lampion na stole
     (WINDOWS[1] - 0.25, 2.2, 0.0, 1.8, 0.9),  # światło z okna
@@ -191,13 +192,18 @@ def floor(face, u, v, h):
     ramp, tone = np.where(moss, ID["leaf"], ramp), np.where(moss, 1.6, tone)
 
     pu, pv = PLANKS
-    planks = (u > pu) & (v > pv)
-    edge = planks & ((u < pu + 0.25) | (v < pv + 0.25))
+    # Odległość w głąb desek; podłoga ma kształt litery L, więc liczy się bliższy z dwóch brzegów.
+    main = np.minimum(u - pu, v - pv)
+    inner = np.maximum(main, u - ALCOVE)
+    planks = inner > 0
+    edge = planks & (inner < 0.25)
+    along_u = (u < ALCOVE + 0.25) & (v - pv < u - pu)  # listwa wzdłuż u, inaczej wzdłuż v
     wood = wood_tone(v, u, 0.42, 11, 2.75) + 0.8 * light_at(u, v, 0)
-    border = wood_tone(np.where(v < pv + 0.25, u, v), np.where(v < pv + 0.25, v, u), 9, 5, 3.2)
+    along_u &= v > pv
+    border = wood_tone(np.where(along_u, u, v), np.where(along_u, v, u), 9, 5, 3.2)
     ramp = np.where(planks, ID["wood"], ramp)
     tone = np.where(planks, np.where(edge, border, wood), tone)
-    tone = np.where(planks & ((np.abs(u - pu - 0.25) < 0.022) | (np.abs(v - pv - 0.25) < 0.022)) & (u > pu + 0.22) & (v > pv + 0.22), 1, tone)
+    tone = np.where(planks & (np.abs(inner - 0.25) < 0.022), 1, tone)
 
     # Pleciony dywan
     r = np.hypot(u - RUG[0], v - RUG[1])
@@ -533,6 +539,27 @@ ICONS = {
         ],
         {"k": ("burlap", 0), "B": ("burlap", 5), "b": ("burlap", 4), "d": ("burlap", 2), "g": ("leaf", 2), "G": ("leaf", 4)},
     ),
+    "bed": (
+        [
+            "................",
+            "................",
+            "..k.............",
+            ".kwk............",
+            ".kwk............",
+            ".kwk.kkk........",
+            ".kwkkpPPkkkkk...",
+            ".kwkpPPPkbbbbk..",
+            ".kwkkkkkbBBBbbk.",
+            ".kwbbbbbbbbbbbk.",
+            ".kwwwwwwwwwwwwk.",
+            ".kdddddddddddwk.",
+            ".kwkkkkkkkkkkwk.",
+            ".kwk........kwk.",
+            "..k..........k..",
+        ],
+        {"k": ("wood", 0), "w": ("wood", 4), "d": ("wood", 2), "p": ("paper", 2), "P": ("paper", 3),
+         "b": ("cloth_blue", 2), "B": ("cloth_blue", 3)},
+    ),
     "exit": (
         [
             "................",
@@ -582,6 +609,63 @@ def icons():
         img.save(OUT / f"icon_{name}.png", optimize=True)
 
 
+# Ikonki pory dnia do HUD-u, bez dymka.
+PHASE_ICONS = {
+    "day": [
+        "........a.......",
+        "..a.....a....a..",
+        "...a........a...",
+        "......oooo......",
+        "....ooAAAAoo....",
+        "....oAWWAAAo....",
+        "...oAWWAAAAao...",
+        "aa.oAWAAAAAao...",
+        "...oAAAAAAAao.aa",
+        "...oAAAAAAaao...",
+        "....oAAAAaao....",
+        "....ooaaaaoo....",
+        "......oooo......",
+        "...a........a...",
+        "..a....a.....a..",
+        ".......a........",
+    ],
+    "night": [
+        "................",
+        "......oooo......",
+        "....oolLLo......",
+        "...olLLoo...s...",
+        "..olLLo....sWs..",
+        "..olLo......s...",
+        ".olLLo..........",
+        ".olLLo..........",
+        ".olLLo.......s..",
+        ".olLLLo.........",
+        "..olLLLo....oo..",
+        "..olLLLLoooolo..",
+        "...olLLLLLLlo...",
+        "....oollllloo...",
+        "......ooooo.....",
+        "................",
+    ],
+}
+PHASE_COLORS = {
+    "a": ("amber", 3), "A": ("amber", 4), "W": ("amber", 5), "o": ("wood", 0),
+    "l": ("trim", 3), "L": ("trim", 4), "s": ("teal", 4),
+}
+
+
+def phase_icons():
+    for name, rows in PHASE_ICONS.items():
+        img = Image.new("RGBA", (16, 16))
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch in PHASE_COLORS:
+                    ramp, tone = PHASE_COLORS[ch]
+                    img.putpixel((x, y), (*(int(c) for c in PALETTE[ID[ramp], tone]), 255))
+        img.save(OUT / f"phase_{name}.png", optimize=True)
+
+
 if __name__ == "__main__":
     build()
     icons()
+    phase_icons()

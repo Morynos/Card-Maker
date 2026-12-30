@@ -49,3 +49,8 @@ func test_blocked_goal_leads_to_the_nearest_free_place() -> void:
 func test_edge_path_picks_the_closest_side() -> void:
 	assert_almost_eq(navigation.find_path_to_edge(Vector2(3, 5), TABLE)[-1], Vector2(3, 3.32), Vector2(0.01, 0.01))
 	assert_almost_eq(navigation.find_path_to_edge(Vector2(3, 1), TABLE)[-1], Vector2(3, 1.68), Vector2(0.01, 0.01))
+
+
+func test_wall_normals_point_along_the_tiles() -> void:
+	assert_almost_eq(IsoGrid.to_ground_normal(Vector2(-1, 2)), Vector2.DOWN, Vector2(0.001, 0.001))
+	assert_almost_eq(IsoGrid.to_ground_normal(Vector2(1, 2)), Vector2.RIGHT, Vector2(0.001, 0.001))

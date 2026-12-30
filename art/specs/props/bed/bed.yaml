@@ -1,0 +1,113 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: bed
+kind: prop
+size: 160
+directions: [sw]
+palette: workshop
+camera: {pitch: 30, scale: 0.0294628, center: [0, 0.65, 0]}
+shadow: null              # cień na podłodze dodaje scena pokoju (RoomProp)
+
+brief:
+  summary: ciężkie drewniane łóżko alchemika wezgłowiem do prawej ściany - kremowa pościel, niebieska kołdra ze złotą lamówką, narzuta w nogach
+  must_keep: [wysokie wezgłowie z księżycem, jasna poduszka, niebieska kołdra, czerwona narzuta w nogach]
+  palette_notes: wood + paper, cloth_blue i cloth_red jak na stole i dywanie, lamówka brass
+
+materials:
+  wood:    {ramp: wood, bands: [1, 5], edge_highlight: true}
+  panel:   {ramp: wood, bands: [1, 4]}
+  seam:    {ramp: wood, bands: [1, 1], line: false}
+  brass:   {ramp: brass, bands: [2, 5], finish: metal}
+  sheet:   {ramp: paper, bands: [1, 4]}
+  pillow:  {ramp: paper, bands: [2, 5]}
+  quilt:   {ramp: cloth_blue, bands: [1, 4]}
+  stitch:  {ramp: cloth_blue, bands: [1, 2], line: false}
+  trim:    {ramp: brass, bands: [2, 4], line: false}
+  throw:   {ramp: cloth_red, bands: [1, 4]}
+  throw_stripe: {ramp: burlap, bands: [3, 5], line: false}
+
+# Oś x biegnie wzdłuż ściany, z od wezgłowia (-) do nóg (+). Pivot leży bliżej nóg,
+# żeby Y-sort zgadzał się i dla postaci z boku, i dla postaci w nogach łóżka.
+channels:
+  root: [0, 0, -0.29]
+
+parts:
+  frame:
+    material: wood
+    prims:
+      - box: {c: [-0.72, 0.3, 0], half: [0.055, 0.13, 1.1], round: 0.015}
+      - box: {c: [0.72, 0.3, 0], half: [0.055, 0.13, 1.1], round: 0.015}
+      - box: {c: [0, 0.24, 0], half: [0.7, 0.05, 1.1]}
+  headboard:
+    material: panel
+    prims:
+      - extrude: {c: [0, 0, -1.14], depth: 0.1, round: 0.015,
+                  profile: {bezier: [[-0.72, 0.1], [-0.72, 0.5], [-0.72, 0.98], [-0.4, 1.02], [0, 1.3], [0.4, 1.02], [0.72, 0.98], [0.72, 0.5], [0.72, 0.1], [0, 0.1]]}}
+    paint:
+      - material: seam
+        stripes: {axis: x, width: 0.03, period: 0.29, offset: 0.145}
+  moon:            # mosiężny półksiężyc na wezgłowiu
+    material: brass
+    prims: [{cylinder: {a: [0, 0.98, -1.1], b: [0, 0.98, -1.06], r: 0.13}}]
+    cut: [{cylinder: {a: [0.07, 1.02, -1.3], b: [0.07, 1.02, -0.9], r: 0.11}}]
+  footboard:
+    material: panel
+    prims:
+      - box: {c: [0, 0.4, 1.12], half: [0.68, 0.2, 0.045], round: 0.015}
+    paint:
+      - material: seam
+        stripes: {axis: x, width: 0.03, period: 0.29, offset: 0.145}
+  foot_rail: {material: wood, prims: [{box: {c: [0, 0.63, 1.12], half: [0.74, 0.045, 0.075], round: 0.02}}]}
+  posts:
+    material: wood
+    prims:
+      - box: {c: [-0.75, 0.56, -1.13], half: [0.08, 0.56, 0.08], round: 0.015}
+      - box: {c: [0.75, 0.56, -1.13], half: [0.08, 0.56, 0.08], round: 0.015}
+      - box: {c: [-0.75, 0.35, 1.12], half: [0.08, 0.35, 0.08], round: 0.015}
+      - box: {c: [0.75, 0.35, 1.12], half: [0.08, 0.35, 0.08], round: 0.015}
+  knobs:
+    material: brass
+    prims:
+      - sphere: {c: [-0.75, 1.18, -1.13], r: 0.085}
+      - sphere: {c: [0.75, 1.18, -1.13], r: 0.085}
+      - sphere: {c: [-0.75, 0.76, 1.12], r: 0.085}
+      - sphere: {c: [0.75, 0.76, 1.12], r: 0.085}
+  mattress:
+    material: sheet
+    prims: [{box: {c: [0, 0.44, 0], half: [0.66, 0.13, 1.06], round: 0.05}}]
+  pillow:
+    material: pillow
+    prims: [{box: {c: [0, 0.65, -0.78], half: [0.5, 0.1, 0.25], round: 0.09, rot: [0.18, 0, 0]}}]
+  quilt:
+    material: quilt
+    blend: 0.03
+    prims:
+      - box: {c: [0, 0.52, 0.28], half: [0.7, 0.13, 0.76], round: 0.06}
+      - ellipsoid: {c: [0.04, 0.6, 0.1], r: [0.5, 0.11, 0.6]}
+    paint:
+      - material: stitch
+        prims:
+          - box: {c: [0, 0.6, 0.1], half: [0.022, 0.3, 1.2], rot: [0, 0.785, 0]}
+          - box: {c: [0.42, 0.6, 0.1], half: [0.022, 0.3, 1.2], rot: [0, 0.785, 0]}
+          - box: {c: [-0.42, 0.6, 0.1], half: [0.022, 0.3, 1.2], rot: [0, 0.785, 0]}
+          - box: {c: [0, 0.6, 0.1], half: [0.022, 0.3, 1.2], rot: [0, -0.785, 0]}
+          - box: {c: [0.42, 0.6, 0.1], half: [0.022, 0.3, 1.2], rot: [0, -0.785, 0]}
+          - box: {c: [-0.42, 0.6, 0.1], half: [0.022, 0.3, 1.2], rot: [0, -0.785, 0]}
+  quilt_fold:      # odwinięty brzeg pościeli
+    material: sheet
+    prims: [{box: {c: [0, 0.58, -0.44], half: [0.71, 0.11, 0.12], round: 0.05}}]
+    paint: [{material: trim, stripes: {axis: z, at: [-0.36], width: 0.04}}]
+  throw:           # narzuta w nogach
+    material: throw
+    prims: [{box: {c: [0, 0.53, 0.78], half: [0.735, 0.155, 0.2], round: 0.05}}]
+    paint: [{material: throw_stripe, stripes: {axis: z, at: [0.66, 0.9], width: 0.04}}]
+
+review:
+  keep:
+    ksiezyc: {parts: [moon], min_px: 8}
+    poduszka: {parts: [pillow], min_px: 60}
+    koldra: {parts: [quilt], min_px: 200}
+    narzuta: {parts: [throw], min_px: 80}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}

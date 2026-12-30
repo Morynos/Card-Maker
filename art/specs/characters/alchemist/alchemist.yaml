@@ -203,8 +203,9 @@ animations:
       lean: 0.1
       bob: "-0.035*cos(2*p) + 0.01"
       twist: "0.10*cos(p)"
-      foot_L: "[0.12, 0.11*pos(-sin(p)), 0.02 + 0.32*cos(p)]"
-      foot_R: "[0.12, 0.11*pos(sin(p)), 0.02 - 0.32*cos(p)]"
+      # Trzecia harmoniczna prostuje cosinus: stopa na ziemi cofa się w stałym tempie i się nie ślizga.
+      foot_L: "[0.12, 0.11*pos(-sin(p)), 0.02 + 0.275*cos(p) + 0.045*cos(3*p)]"
+      foot_R: "[0.12, 0.11*pos(sin(p)), 0.02 - 0.275*cos(p) - 0.045*cos(3*p)]"
       pitch_foot_L: "0.4*pos(-sin(p))"
       pitch_foot_R: "0.4*pos(sin(p))"
       # Małe wahadło przód-tył przeciwnie do nóg; x stałe, więc ręce nie odchodzą na boki.

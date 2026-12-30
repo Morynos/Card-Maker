@@ -1,7 +1,7 @@
 class_name RoomGlow
 extends Node2D
 ## Źródło światła w pokoju: [PointLight2D] rozjaśnia piksele pod sobą, a miękki sprite
-## w trybie Add daje poświatę w powietrzu. Rozmiar zero wyłącza daną część.
+## w trybie Add daje poświatę w powietrzu. Rozmiar zero wyłącza daną część. Okna mają też snop.
 ##
 ## Każde światło kosztuje w shaderze całego tła, więc drobne akcenty mają samą poświatę.
 
@@ -19,6 +19,21 @@ enum Rhythm { STEADY, FLICKER, PULSE }
 @export_range(0.0, 1.0) var amount := 0.15
 ## Długość pulsu w sekundach.
 @export var period := 3.0
+## Obrys snopu światła: najpierw trzy punkty przy oknie, dalej podłoga, na której snop gaśnie.
+@export var shaft := PackedVector2Array()
+@export_range(0.0, 1.0) var shaft_alpha := 0.2
+@export_group("Pora dnia")
+## Mnożnik całego światła w dzień i w nocy.
+@export var day_level := 1.0
+@export var night_level := 1.0
+## Kolor w dzień; przezroczysty oznacza ten sam co w nocy.
+@export var day_color := Color.TRANSPARENT
+
+var is_night := false:
+	set(value):
+		is_night = value
+		if is_node_ready():
+			_apply()
 
 static var _texture: GradientTexture2D
 static var _halo_material: CanvasItemMaterial
@@ -26,6 +41,7 @@ static var _halo_material: CanvasItemMaterial
 var _time := randf() * 10.0
 var _light: PointLight2D
 var _halo: Sprite2D
+var _shaft: Polygon2D
 
 
 func _ready() -> void:
@@ -40,6 +56,15 @@ func _ready() -> void:
 		_halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_halo.material = _get_halo_material()
 		add_child(_halo)
+	if not shaft.is_empty():
+		_shaft = Polygon2D.new()
+		_shaft.polygon = shaft
+		_shaft.material = _get_halo_material()
+		var colors := PackedColorArray()
+		for i in shaft.size():
+			colors.append(Color(1.0, 1.0, 1.0, 1.0 if i < 3 else 0.0))
+		_shaft.vertex_colors = colors
+		add_child(_shaft)
 	set_process(rhythm != Rhythm.STEADY)
 	_apply()
 
@@ -89,13 +114,16 @@ static func _get_halo_material() -> CanvasItemMaterial:
 
 func _apply() -> void:
 	var intensity := get_intensity(rhythm, _time, amount, period)
-	var tint := color
+	var level := intensity * (night_level if is_night else day_level)
+	var tint := color if is_night or day_color.a == 0.0 else day_color
 	if rhythm == Rhythm.PULSE:
 		# Kolor płynie dwa razy wolniej niż jasność.
-		tint = color.lerp(pulse_color, 0.5 - 0.5 * cos(PI * _time / period))
+		tint = tint.lerp(pulse_color, 0.5 - 0.5 * cos(PI * _time / period))
 	if _light:
 		_light.color = tint
-		_light.energy = light_energy * intensity
+		_light.energy = light_energy * level
 	if _halo:
-		_halo.modulate = Color(tint, minf(halo_alpha * intensity, 1.0))
+		_halo.modulate = Color(tint, minf(halo_alpha * level, 1.0))
 		_halo.scale = halo_size / _halo.texture.get_size() * (0.7 + 0.3 * intensity)
+	if _shaft:
+		_shaft.modulate = Color(tint, minf(shaft_alpha * level, 1.0))
