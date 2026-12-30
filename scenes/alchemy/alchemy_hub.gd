@@ -1,8 +1,9 @@
 class_name AlchemyHub
 extends Control
-## Ekran Bazy: kocioł, szybka produkcja i zasoby. Zasady trzyma [PlayerState].
+## Ekran alchemii: kocioł, szybka produkcja i zasoby. Zasady trzyma [PlayerState].
 
 signal fight_requested
+signal room_requested
 
 const BOOTSTRAP_SCENE := "res://scenes/bootstrap/bootstrap.tscn"
 const CARD_SCENE := preload("res://src/ui/match/monster_card.tscn")
@@ -19,6 +20,7 @@ var _item_labels: Dictionary[AlchemyItem, Label] = {}
 
 @onready var tabs: TabContainer = %Tabs
 @onready var menu_button: Button = %MenuButton
+@onready var room_button: Button = %RoomButton
 @onready var brew_button: Button = %BrewButton
 @onready var expedition_button: Button = %ExpeditionButton
 @onready var fight_button: Button = %FightButton
@@ -33,6 +35,7 @@ func _ready() -> void:
 	_create_slots()
 	_create_items()
 	menu_button.pressed.connect(_on_menu_pressed)
+	room_button.pressed.connect(room_requested.emit)
 	brew_button.pressed.connect(_on_brew_pressed)
 	expedition_button.pressed.connect(_on_expedition_pressed)
 	fight_button.pressed.connect(fight_requested.emit)

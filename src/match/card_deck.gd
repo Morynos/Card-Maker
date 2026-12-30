@@ -22,6 +22,11 @@ func size() -> int:
 	return _cards.size()
 
 
+## Kopia zawartości, np. do podglądu.
+func get_cards() -> Array[CardInstance]:
+	return _cards.duplicate()
+
+
 func has(card: CardInstance) -> bool:
 	return _cards.has(card)
 

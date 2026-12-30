@@ -56,6 +56,14 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 18
 text = "Menu"
 
+[node name="RoomButton" type="Button" parent="Margin/Box/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 68)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Pokój"
+
 [node name="DeckLabel" type="Label" parent="Margin/Box/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
