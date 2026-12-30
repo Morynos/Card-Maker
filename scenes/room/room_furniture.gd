@@ -19,6 +19,8 @@ const SHADOW_COLOR := Color(0.04, 0.02, 0.06, 0.42)
 @export var casts_shadow := true
 ## Mebel w licu ściany (drzwi) nie ma kolizji: jego próg zatrzymywałby postać sunącą wzdłuż ściany.
 @export var is_solid := true
+## Mebel w pokoju przylega do ścian, jeśli stoi tuż przy nich; budynek w lesie nie ma do czego.
+@export var joins_walls := true
 
 
 func _ready() -> void:
@@ -44,6 +46,8 @@ func get_blocked_rect() -> Rect2:
 func get_collision_outline() -> PackedVector2Array:
 	if is_round:
 		return get_outline()
+	if not joins_walls:
+		return IsoGrid.rounded_rect_to_polygon(footprint, CORNER_RADIUS)
 	var rect := footprint
 	var room := Rect2(-tile, WorkshopRoom.ROOM_SIZE)
 	# Bok przy ścianie wchodzi w nią, więc rogi po tej stronie chowają się za ścianą.

@@ -1,6 +1,6 @@
 class_name RoomLighting
 extends CanvasModulate
-## Oświetlenie pokoju zależne od pory dnia: ambient, niebo za oknami i siła każdego [RoomGlow].
+## Oświetlenie miejsca zależne od pory dnia: ambient, niebo za oknami i siła każdego [RoomGlow].
 
 @export var day_color := Color.WHITE
 @export var night_color := Color.WHITE
@@ -12,5 +12,5 @@ extends CanvasModulate
 func apply(is_night: bool) -> void:
 	color = night_color if is_night else day_color
 	sky.color = night_sky if is_night else day_sky
-	for glow: RoomGlow in owner.find_children("*", "RoomGlow"):
+	for glow: RoomGlow in owner.find_children("*", "RoomGlow", true, false):
 		glow.is_night = is_night

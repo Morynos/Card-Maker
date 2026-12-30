@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/world/world_screen.tscn" id="screen"]
 [ext_resource type="Script" path="res://scenes/room/workshop_room.gd" id="room"]
 [ext_resource type="Script" path="res://src/ui/room/room_panel.gd" id="panel"]
 [ext_resource type="PackedScene" path="res://scenes/room/room_prop.tscn" id="prop"]
-[ext_resource type="PackedScene" path="res://scenes/room/room_alchemist.tscn" id="alchemist"]
 [ext_resource type="Texture2D" path="res://assets/room/room_back.png" id="back"]
 [ext_resource type="Texture2D" path="res://assets/room/room_front.png" id="front"]
 [ext_resource type="PackedScene" path="res://assets/spritekiln/cauldron/cauldron.tscn" id="cauldron"]
@@ -17,10 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/room/room_furniture.tscn" id="furniture"]
 [ext_resource type="PackedScene" path="res://assets/spritekiln/fireplace/fireplace.tscn" id="fireplace"]
 [ext_resource type="Script" path="res://scenes/room/room_glow.gd" id="glow"]
-[ext_resource type="Script" path="res://src/ui/room/touch_joystick.gd" id="joystick"]
-[ext_resource type="Script" path="res://src/ui/room/action_button.gd" id="action_button"]
 [ext_resource type="Script" path="res://scenes/room/room_lighting.gd" id="lighting"]
-[ext_resource type="Script" path="res://src/ui/room/day_indicator.gd" id="day_indicator"]
 [ext_resource type="PackedScene" path="res://assets/spritekiln/bed/bed.tscn" id="bed"]
 [ext_resource type="Texture2D" path="res://assets/room/icon_bed.png" id="icon_bed"]
 
@@ -52,64 +49,8 @@ colors = PackedColorArray(0.3, 1, 0.55, 0, 0.3, 1, 0.6, 0.3, 0.35, 0.75, 0.9, 0.
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.75, 1, 1, 1, 0)
 
-[sub_resource type="StyleBoxFlat" id="action_normal"]
-content_margin_left = 22.0
-content_margin_top = 10.0
-content_margin_right = 26.0
-content_margin_bottom = 10.0
-bg_color = Color(0.165, 0.1, 0.07, 0.72)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.93, 0.78, 0.36, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="action_pressed"]
-content_margin_left = 22.0
-content_margin_top = 10.0
-content_margin_right = 26.0
-content_margin_bottom = 10.0
-bg_color = Color(0.36, 0.22, 0.11, 0.9)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 0.94, 0.68, 1)
-
-[node name="WorkshopRoom" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="WorkshopRoom" instance=ExtResource("screen")]
 script = ExtResource("room")
-
-[node name="View" type="SubViewportContainer" parent="."]
-unique_name_in_owner = true
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-stretch = true
-
-[node name="Viewport" type="SubViewport" parent="View"]
-handle_input_locally = false
-canvas_item_default_texture_filter = 0
-size = Vector2i(1280, 720)
-render_target_update_mode = 4
-
-[node name="SkyLayer" type="CanvasLayer" parent="View/Viewport"]
-layer = -10
-
-[node name="Sky" type="ColorRect" parent="View/Viewport/SkyLayer"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.0862745, 0.0941176, 0.14902, 1)
-
-[node name="World" type="Node2D" parent="View/Viewport"]
-unique_name_in_owner = true
 
 [node name="Ambient" type="CanvasModulate" parent="View/Viewport/World" node_paths=PackedStringArray("sky")]
 unique_name_in_owner = true
@@ -126,13 +67,6 @@ z_index = -2
 position = Vector2(-302, -104)
 texture = ExtResource("back")
 centered = false
-
-[node name="Walls" type="StaticBody2D" parent="View/Viewport/World"]
-unique_name_in_owner = true
-
-[node name="YSort" type="Node2D" parent="View/Viewport/World"]
-unique_name_in_owner = true
-y_sort_enabled = true
 
 [node name="Fireplace" parent="View/Viewport/World/YSort" instance=ExtResource("furniture")]
 tile = Vector2(0.6666667, 6.5)
@@ -340,7 +274,7 @@ icon_position = Vector2(4, -66)
 [node name="ExitDoor" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
 z_index = -1
 action = &"exit"
-title = "Drzwi – walka i wyprawa"
+title = "Drzwi – wyjście do lasu"
 button_text = "Wyjdź"
 tile = Vector2(8.4, 0)
 footprint = Rect2(-0.84, 0, 1.68, 0.3)
@@ -364,17 +298,6 @@ rhythm = 1
 amount = 0.12
 day_level = 0.4
 night_level = 1.35
-
-[node name="Alchemist" parent="View/Viewport/World/YSort" instance=ExtResource("alchemist")]
-unique_name_in_owner = true
-
-[node name="Camera" type="Camera2D" parent="View/Viewport/World/YSort/Alchemist"]
-unique_name_in_owner = true
-position = Vector2(0, -24)
-zoom = Vector2(2, 2)
-process_callback = 0
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
 
 [node name="BackWindowGlow" type="Node2D" parent="View/Viewport/World"]
 position = Vector2(53, -26)
@@ -443,88 +366,6 @@ position = Vector2(-302, -104)
 texture = ExtResource("front")
 centered = false
 
-[node name="MenuButton" type="Button" parent="."]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(90, 68)
-layout_mode = 1
-offset_left = 16.0
-offset_top = 12.0
-offset_right = 106.0
-offset_bottom = 80.0
-focus_mode = 0
-theme_override_font_sizes/font_size = 18
-text = "Menu"
-
-[node name="DayIndicator" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -16.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = 60.0
-grow_horizontal = 0
-script = ExtResource("day_indicator")
-
-[node name="Prompt" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
-horizontal_alignment = 1
-theme_override_constants/outline_size = 6
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 1)
-theme_override_font_sizes/font_size = 22
-
-[node name="Hud" type="CanvasLayer" parent="."]
-unique_name_in_owner = true
-
-[node name="Joystick" type="Control" parent="Hud"]
-unique_name_in_owner = true
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = 96.0
-mouse_filter = 2
-script = ExtResource("joystick")
-
-[node name="ActionButton" type="Button" parent="Hud"]
-unique_name_in_owner = true
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(216, 104)
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -272.0
-offset_top = -176.0
-offset_right = -56.0
-offset_bottom = -72.0
-grow_horizontal = 0
-grow_vertical = 0
-focus_mode = 0
-theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 1)
-theme_override_constants/outline_size = 6
-theme_override_constants/h_separation = 14
-theme_override_constants/icon_max_width = 44
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("action_normal")
-theme_override_styles/hover = SubResource("action_normal")
-theme_override_styles/pressed = SubResource("action_pressed")
-text = "Użyj"
-expand_icon = true
-script = ExtResource("action_button")
-
 [node name="Panel" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
@@ -533,14 +374,3 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("panel")
-
-[node name="Transition" type="CanvasLayer" parent="."]
-layer = 10
-
-[node name="Fade" type="ColorRect" parent="Transition"]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 1)
