@@ -120,12 +120,32 @@ func show_exit(player: PlayerState, on_fight: Callable) -> void:
 	_content.add_child(row)
 
 
+## Wybór przy łóżku. [param on_sleep] dostaje porę, do której postać śpi.
+func show_sleep(cycle: DayCycle, on_sleep: Callable) -> void:
+	_open("Łóżko")
+	_close.hide()
+	var message := _label("%s. Do kiedy śpisz?" % DayIndicator.describe(cycle), 22)
+	message.name = "Message"
+	_content.add_child(message)
+	var to_night := ["Śpij do kolejnej nocy" if cycle.is_night() else "Śpij do nocy", "Night", DayCycle.Phase.NIGHT]
+	var to_morning := ["Śpij do rana", "Morning", DayCycle.Phase.DAY]
+	# Najpierw pora, która przyjdzie wcześniej.
+	for option: Array in [to_morning, to_night] if cycle.is_night() else [to_night, to_morning]:
+		var button := _sleep_button(option[0], option[1])
+		button.pressed.connect(func() -> void:
+			close()
+			on_sleep.call(option[2])
+		)
+	_sleep_button("Anuluj", "Cancel").pressed.connect(close)
+
+
 func get_content() -> VBoxContainer:
 	return _content
 
 
 func _open(title: String) -> void:
 	_title.text = title
+	_close.show()
 	for child in _content.get_children():
 		_content.remove_child(child)
 		child.queue_free()
@@ -142,6 +162,15 @@ func _label(text: String, font_size: int) -> Label:
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
 	return label
+
+
+func _sleep_button(text: String, node_name: String) -> Button:
+	var button := _button(text)
+	button.name = node_name
+	button.custom_minimum_size = Vector2(520, 88)
+	button.add_theme_font_size_override("font_size", 28)
+	_content.add_child(button)
+	return button
 
 
 func _button(text: String) -> Button:

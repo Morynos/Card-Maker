@@ -38,3 +38,9 @@ static func circle_to_polygon(radius: float, points := 16) -> PackedVector2Array
 ## Kierunek na podłodze: znosi skrót perspektywy, żeby wybrać jeden z 8 kierunków postaci.
 static func ground_direction(screen_vector: Vector2) -> Vector2:
 	return Vector2(screen_vector.x, screen_vector.y * HALF_TILE.x / HALF_TILE.y)
+
+
+## Normalna ściany na podłodze (w kaflach) dla normalnej [param screen_normal] z ekranu.
+static func to_ground_normal(screen_normal: Vector2) -> Vector2:
+	var n := screen_normal * HALF_TILE
+	return Vector2(n.x + n.y, n.y - n.x).normalized()

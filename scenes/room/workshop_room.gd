@@ -16,6 +16,10 @@ const PATH_MARGIN := RoomAlchemist.RADIUS + 0.06
 const START_TILE := Vector2(6.6, 6.0)
 ## Pusty pas wokół pokoju, do którego dojeżdża kamera (piksele pokoju).
 const CAMERA_MARGIN := 8.0
+## Zasypianie, ciemność i pobudka w sekundach.
+const FADE_OUT_TIME := 0.5
+const DARK_TIME := 0.35
+const FADE_IN_TIME := 0.7
 
 ## Pokazuje joystick i przycisk akcji także bez ekranu dotykowego (podgląd na PC).
 @export var preview_touch_controls := false
@@ -26,6 +30,7 @@ var player: PlayerState
 var start_at: StringName
 var props: Array[RoomProp] = []
 var navigation: RoomNavigation
+var is_sleeping := false
 
 var _target: RoomProp
 var _hovered: RoomProp
@@ -36,11 +41,14 @@ var _hovered: RoomProp
 @onready var _view: SubViewportContainer = %View
 @onready var _world: Node2D = %World
 @onready var _background: Sprite2D = %Background
-@onready var camera: Camera2D = %Camera
+@onready var camera: RoomCamera = %Camera
+@onready var lighting: RoomLighting = %Ambient
+@onready var day_indicator: DayIndicator = %DayIndicator
 @onready var joystick: TouchJoystick = %Joystick
 @onready var action_button: ActionButton = %ActionButton
 @onready var _hud: CanvasLayer = %Hud
 @onready var _prompt: Label = %Prompt
+@onready var _fade: ColorRect = %Fade
 
 
 func _ready() -> void:
@@ -62,14 +70,18 @@ func _ready() -> void:
 	_view.resized.connect(_fit_camera)
 	joystick.moved.connect(func(vector: Vector2) -> void: alchemist.stick = vector)
 	action_button.used.connect(_on_action_button_used)
-	_hud.visible = _has_touch_controls()
-	panel.visibility_changed.connect(_on_panel_visibility_changed)
+	panel.visibility_changed.connect(_refresh_controls)
+	player.day_cycle.changed.connect(_on_day_changed)
+	_on_day_changed()
+	_refresh_controls()
 	_fit_camera()
-	camera.reset_smoothing()
+	camera.snap_to_target()
 	_refresh_highlight()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if is_sleeping:
+		return
 	if panel.visible:
 		if event.is_action_pressed(&"ui_cancel"):
 			panel.close()
@@ -100,6 +112,22 @@ func use_prop(prop: RoomProp) -> void:
 	_set_target(null)
 	alchemist.look_at_tile(prop.get_blocked_rect().get_center())
 	_activate(prop.action)
+
+
+## Ściemnia ekran, w ciemności przestawia porę dnia i rozjaśnia go z powrotem.
+func sleep_until(phase: DayCycle.Phase) -> void:
+	if is_sleeping:
+		return
+	is_sleeping = true
+	_refresh_controls()
+	_fade.modulate.a = 0.0
+	_fade.show()
+	var tween := create_tween()
+	tween.tween_property(_fade, ^"modulate:a", 1.0, FADE_OUT_TIME)
+	tween.tween_callback(player.day_cycle.advance_to.bind(phase))
+	tween.tween_interval(DARK_TIME)
+	tween.tween_property(_fade, ^"modulate:a", 0.0, FADE_IN_TIME)
+	tween.tween_callback(_wake_up)
 
 
 func get_prop(action: StringName) -> RoomProp:
@@ -157,6 +185,8 @@ func _activate(action: StringName) -> void:
 			panel.show_supplies(player)
 		&"exit":
 			panel.show_exit(player, fight_requested.emit)
+		&"bed":
+			panel.show_sleep(player.day_cycle, sleep_until)
 		_:
 			push_error("Nieznana akcja sprzętu: %s" % action)
 
@@ -208,12 +238,22 @@ func _has_touch_controls() -> bool:
 	return preview_touch_controls or TouchJoystick.is_wanted()
 
 
-func _on_panel_visibility_changed() -> void:
-	# Pod otwartym okienkiem postać nie reaguje na klawisze.
-	alchemist.set_physics_process(not panel.visible)
-	_hud.visible = _has_touch_controls() and not panel.visible
-	if panel.visible:
-		alchemist.sprite.play_anim(&"idle")
+func _wake_up() -> void:
+	is_sleeping = false
+	_fade.hide()
+	_refresh_controls()
+
+
+func _on_day_changed() -> void:
+	lighting.apply(player.day_cycle.is_night())
+	day_indicator.show_cycle(player.day_cycle)
+
+
+## Pod otwartym okienkiem i we śnie postać stoi, a joystick znika.
+func _refresh_controls() -> void:
+	var is_free := not panel.visible and not is_sleeping
+	alchemist.set_active(is_free)
+	_hud.visible = _has_touch_controls() and is_free
 
 
 func _place_alchemist() -> void:

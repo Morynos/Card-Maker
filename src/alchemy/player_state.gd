@@ -1,7 +1,7 @@
 class_name PlayerState
 extends RefCounted
-## Stan gracza utrzymywany między Bazą a walkami: talia, zasoby, kocioł
-## i odkryte receptury.
+## Stan gracza utrzymywany między Bazą a walkami: talia, zasoby, kocioł,
+## odkryte receptury i pora dnia.
 
 signal changed
 
@@ -10,6 +10,7 @@ var deck: CardDeck
 var inventory := Inventory.new()
 var cauldron := Cauldron.new()
 var discovered_recipes: Array[AlchemyRecipe] = []
+var day_cycle := DayCycle.new()
 
 var _rng: RandomNumberGenerator
 

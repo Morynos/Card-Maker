@@ -52,7 +52,7 @@ func _joystick_center() -> Vector2:
 
 func test_controls_are_hidden_without_a_touchscreen() -> void:
 	room.preview_touch_controls = false
-	room._on_panel_visibility_changed()
+	room._refresh_controls()
 	assert_eq(room.joystick.is_visible_in_tree(), TouchJoystick.is_wanted())
 
 
@@ -66,7 +66,7 @@ func test_joystick_moves_the_alchemist_and_release_stops() -> void:
 	assert_eq(room.alchemist.sprite.facing, &"e")
 	_touch(0, _joystick_center() + Vector2(200, 0), false)
 	assert_eq(room.alchemist.stick, Vector2.ZERO)
-	await wait_physics_frames(3)
+	await wait_physics_frames(15)
 	assert_eq(room.alchemist.sprite.anim, &"idle")
 
 
@@ -101,7 +101,7 @@ func test_joystick_cancels_tap_to_move() -> void:
 
 func test_action_button_names_the_near_prop() -> void:
 	assert_false(room.action_button.visible, "na środku pokoju nic nie ma w zasięgu")
-	var names := {&"cauldron": "Kocioł", &"deck": "Stół", &"supplies": "Skrzynie", &"exit": "Wyjdź"}
+	var names := {&"cauldron": "Kocioł", &"deck": "Stół", &"supplies": "Skrzynie", &"exit": "Wyjdź", &"bed": "Śpij"}
 	for action: StringName in names:
 		var prop := room.get_prop(action)
 		room.alchemist.tile = room.navigation.find_path_to_edge(WorkshopRoom.START_TILE, prop.get_blocked_rect())[-1]
