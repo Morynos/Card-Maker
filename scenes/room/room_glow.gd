@@ -45,6 +45,8 @@ var _shaft: Polygon2D
 
 
 func _ready() -> void:
+	# Światło miga w `_process`, a nie w kroku fizyki.
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
 	if light_size != Vector2.ZERO:
 		_light = PointLight2D.new()
 		_light.texture = get_soft_texture()

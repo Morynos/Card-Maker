@@ -1,7 +1,7 @@
 class_name JoystickState
 extends RefCounted
-## Logika wirtualnego joysticka: który palec go trzyma, gdzie jest gałka i jaki daje kierunek.
-## Przesunięcia są w pikselach względem środka podstawy.
+## Logika pływającego joysticka: który palec go trzyma, gdzie stoi podstawa i jaki daje kierunek.
+## Podstawa staje dokładnie tam, gdzie palec dotknął ekranu, i zostaje tam aż do puszczenia.
 
 const NO_FINGER := -1
 
@@ -11,6 +11,9 @@ var radius: float
 var deadzone: float
 ## `event.index` palca, który trzyma gałkę.
 var finger := NO_FINGER
+## Środek podstawy.
+var origin := Vector2.ZERO
+## Wychylenie gałki względem [member origin].
 var knob := Vector2.ZERO
 ## Kierunek ruchu o długości 0..1. Rośnie od zera na brzegu martwej strefy, więc ruch nie szarpie.
 var vector: Vector2:
@@ -30,19 +33,21 @@ func is_held() -> bool:
 	return finger != NO_FINGER
 
 
-## Zwraca false, gdy joystick trzyma już inny palec.
-func press(index: int, offset: Vector2) -> bool:
+## Stawia podstawę pod palcem. Zwraca false, gdy joystick trzyma już inny palec.
+func press(index: int, point: Vector2) -> bool:
 	if is_held():
 		return false
 	finger = index
-	return drag(index, offset)
+	origin = point
+	knob = Vector2.ZERO
+	return true
 
 
 ## Zwraca false dla palca, który nie trzyma joysticka.
-func drag(index: int, offset: Vector2) -> bool:
+func drag(index: int, point: Vector2) -> bool:
 	if not is_held() or index != finger:
 		return false
-	knob = offset.limit_length(radius)
+	knob = (point - origin).limit_length(radius)
 	return true
 
 

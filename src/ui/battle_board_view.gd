@@ -9,6 +9,11 @@ var _views: Dictionary[int, UnitView] = {}
 var _attack_lines: Array[Dictionary] = []
 
 
+func _ready() -> void:
+	# Ruch między krokami symulacji wygładza `refresh` w każdej klatce, a nie krok fizyki.
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
+
+
 func clear() -> void:
 	for view: UnitView in _views.values():
 		remove_child(view)

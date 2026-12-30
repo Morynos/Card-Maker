@@ -25,5 +25,6 @@ width = 1.0
 [node name="Collision" type="CollisionPolygon2D" parent="Zone"]
 
 [node name="Icon" type="Sprite2D" parent="."]
+physics_interpolation_mode = 2
 z_index = 5
 material = SubResource("unshaded")

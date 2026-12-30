@@ -20,7 +20,6 @@
 [ext_resource type="Script" path="res://src/ui/room/touch_joystick.gd" id="joystick"]
 [ext_resource type="Script" path="res://src/ui/room/action_button.gd" id="action_button"]
 [ext_resource type="Script" path="res://scenes/room/room_lighting.gd" id="lighting"]
-[ext_resource type="Script" path="res://scenes/room/room_camera.gd" id="camera"]
 [ext_resource type="Script" path="res://src/ui/room/day_indicator.gd" id="day_indicator"]
 [ext_resource type="PackedScene" path="res://assets/spritekiln/bed/bed.tscn" id="bed"]
 [ext_resource type="Texture2D" path="res://assets/room/icon_bed.png" id="icon_bed"]
@@ -92,13 +91,11 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 stretch = true
-stretch_shrink = 2
 
 [node name="Viewport" type="SubViewport" parent="View"]
 handle_input_locally = false
 canvas_item_default_texture_filter = 0
-snap_2d_transforms_to_pixel = true
-size = Vector2i(640, 360)
+size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="SkyLayer" type="CanvasLayer" parent="View/Viewport"]
@@ -348,6 +345,7 @@ button_text = "Wyjdź"
 tile = Vector2(8.4, 0)
 footprint = Rect2(-0.84, 0, 1.68, 0.3)
 casts_shadow = false
+is_solid = false
 icon = ExtResource("icon_exit")
 icon_position = Vector2(0, -86)
 
@@ -372,7 +370,11 @@ unique_name_in_owner = true
 
 [node name="Camera" type="Camera2D" parent="View/Viewport/World/YSort/Alchemist"]
 unique_name_in_owner = true
-script = ExtResource("camera")
+position = Vector2(0, -24)
+zoom = Vector2(2, 2)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
 
 [node name="BackWindowGlow" type="Node2D" parent="View/Viewport/World"]
 position = Vector2(53, -26)
@@ -487,15 +489,10 @@ unique_name_in_owner = true
 
 [node name="Joystick" type="Control" parent="Hud"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 200)
-anchors_preset = 2
-anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 56.0
-offset_top = -248.0
-offset_right = 256.0
-offset_bottom = -48.0
-grow_vertical = 0
+offset_top = 96.0
+mouse_filter = 2
 script = ExtResource("joystick")
 
 [node name="ActionButton" type="Button" parent="Hud"]

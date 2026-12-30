@@ -3,6 +3,8 @@ extends RefCounted
 ## Szuka drogi po podłodze pokoju z omijaniem mebli. Wszystkie punkty są w kaflach.
 
 const CELL := 0.25
+## Ścięcie rogów pokoju w kaflach; takie same mają ściany w [WorkshopRoom].
+const CORNER_CUT := 0.6
 ## Krok sprawdzania, czy odcinek jest wolny.
 const SIGHT_STEP := 0.08
 
@@ -31,6 +33,9 @@ func _init(room_size: Vector2, furniture: Array[Rect2], margin: float) -> void:
 
 func is_walkable(tile: Vector2) -> bool:
 	if not _bounds.has_point(tile):
+		return false
+	var to_edge := (tile - _bounds.position).min(_bounds.end - tile)
+	if to_edge.x + to_edge.y < CORNER_CUT:
 		return false
 	for rect in _blocked:
 		if rect.has_point(tile):
