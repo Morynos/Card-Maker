@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generuje dźwięki tła lasu: wiatr, ptaki w dzień i świerszcze w nocy.
+"""Generuje dźwięki tła lasu: wiatr i ptaki w dzień. Noc ma osobny generate_night_sounds.py.
 
 Pętle nie mają szwu z samej konstrukcji: szum powstaje z widma (odwrotna FFT jest okresowa),
 obwiednie mają całkowitą liczbę okresów w pętli, a dźwięki i pogłos zawijają się na jej początek.
@@ -168,40 +168,6 @@ def forest_birds_day(seconds=40):
     return track + 0.012 * shaped_noise(seconds, band(300, 2500, 0.5)) * gusts(seconds, 1, 4, 0.5, 1)
 
 
-# ---------------------------------------------------------------- noc
-
-
-def cricket(track, pitch, pulses, every, gain, seconds):
-    """Świerszcz: serie krótkich, miękkich impulsów w lekko nierównym rytmie."""
-    count = int(round(seconds / every))
-    for i in range(count):
-        if rng.random() < 0.12:
-            continue
-        start = seconds * i / count + rng.normal(0, 0.02)
-        swell = 0.75 + 0.25 * np.sin(2 * np.pi * i / count * 3 + pitch)
-        for k in range(pulses):
-            n = int(0.017 * RATE)
-            t = np.arange(n) / RATE
-            chirp = np.sin(2 * np.pi * pitch * (1 - 0.6 * t) * t + rng.random() * 6) * np.sin(np.pi * np.arange(n) / n) ** 2
-            add(track, start + k * 0.027, chirp * gain * swell * (0.6 + 0.4 * (k + 1) / pulses))
-
-
-def forest_night(seconds=26):
-    """Świerszcze, daleka cykada i przytłumiony wiatr."""
-    insects = np.zeros(seconds * RATE)
-    cricket(insects, 4150, 3, 0.74, 0.42, seconds)
-    cricket(insects, 3720, 4, 1.05, 0.26, seconds)
-    cricket(insects, 4480, 3, 0.61, 0.12, seconds)
-    insects = 0.6 * insects + 0.5 * reverb(insects, 0.9, 900, 4200)
-    t = np.arange(insects.size) / RATE
-    # Cykada: wąski szum z trzepotem 31 Hz, który powoli narasta i cichnie.
-    cicada = shaped_noise(seconds, lambda f: np.exp(-(((f - 3300) / 260) ** 2)))
-    cicada *= (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t)) * gusts(seconds, 1, 3, 0.0, 1.0)
-    wind = shaped_noise(seconds, band(80, 330, 0.8)) * gusts(seconds, 1, 4, 0.4, 1.0)
-    return insects + 0.022 * cicada + 0.13 * wind
-
-
 if __name__ == "__main__":
     write("forest_wind", forest_wind(), 0.6)
     write("forest_birds_day", forest_birds_day(), 0.6)
-    write("forest_night", forest_night(), 0.55)

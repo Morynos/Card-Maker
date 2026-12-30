@@ -56,12 +56,12 @@ func _ready() -> void:
 		_halo = Sprite2D.new()
 		_halo.texture = get_soft_texture()
 		_halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_halo.material = _get_halo_material()
+		_halo.material = get_halo_material()
 		add_child(_halo)
 	if not shaft.is_empty():
 		_shaft = Polygon2D.new()
 		_shaft.polygon = shaft
-		_shaft.material = _get_halo_material()
+		_shaft.material = get_halo_material()
 		var colors := PackedColorArray()
 		for i in shaft.size():
 			colors.append(Color(1.0, 1.0, 1.0, 1.0 if i < 3 else 0.0))
@@ -106,7 +106,7 @@ static func get_soft_texture() -> GradientTexture2D:
 	return _texture
 
 
-static func _get_halo_material() -> CanvasItemMaterial:
+static func get_halo_material() -> CanvasItemMaterial:
 	if _halo_material == null:
 		_halo_material = CanvasItemMaterial.new()
 		_halo_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

@@ -8,7 +8,7 @@ const WIND := ForestAmbience.WIND
 const BIRDS := ForestAmbience.BIRDS
 const NIGHT := ForestAmbience.NIGHT
 const FILES: Dictionary[StringName, String] = {
-	WIND: "forest_wind", BIRDS: "forest_birds_day", NIGHT: "forest_night",
+	WIND: "forest_wind", BIRDS: "forest_birds_day", NIGHT: "forest_night_eerie",
 }
 
 var forest: ForestBiome
@@ -64,6 +64,13 @@ func test_nightfall_swaps_birds_for_crickets() -> void:
 	assert_eq(_get_playing(), [WIND, BIRDS, NIGHT] as Array[StringName], "warstwy się przenikają")
 	_finish_fades()
 	assert_eq(_get_playing(), [WIND, NIGHT] as Array[StringName])
+
+
+func test_leaves_are_quieter_at_night() -> void:
+	_enter(true)
+	_finish_fades()
+	assert_almost_eq(ambience.get_player(WIND).volume_db, ambience.volumes_db[WIND] + ambience.night_wind_db, 0.1)
+	assert_lt(ambience.night_wind_db, -3.0)
 
 
 func test_returning_to_the_hut_fades_everything_out() -> void:
