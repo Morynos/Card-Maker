@@ -242,13 +242,15 @@ func test_camera_keeps_the_alchemist_still_on_the_screen() -> void:
 	await wait_physics_frames(60)
 	var places: Array[float] = []
 	for i in 40:
-		await get_tree().process_frame
+		# Timer kończy się po `_process` węzłów, czyli gdy kamera ustawiła już kadr tej klatki.
+		# Na sygnale `process_frame` kadr byłby jeszcze z poprzedniej.
+		await get_tree().create_timer(0.0).timeout
 		# Tu silnik rysuje postać: między poprzednim a ostatnim krokiem fizyki.
 		var back := alchemist.velocity * get_physics_process_delta_time()
 		var drawn := alchemist.position - back * (1.0 - Engine.get_physics_interpolation_fraction())
 		places.append((alchemist.get_viewport().canvas_transform * drawn).x)
 	assert_eq(alchemist.velocity.x, RoomAlchemist.SPEED)
-	assert_almost_eq(places.max(), places.min(), 0.1, "postać nie drga względem kadru")
+	assert_almost_eq(places.max(), places.min(), 0.01, "postać nie drga względem kadru")
 
 
 func test_door_does_not_stop_the_alchemist_sliding_along_the_wall() -> void:
