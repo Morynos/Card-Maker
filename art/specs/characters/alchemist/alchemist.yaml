@@ -1,0 +1,276 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: alchemist
+extends: humanoid
+kind: character
+size: 96
+directions: 8
+palette: [gothic, workshop]
+camera: {pitch: 30, scale: 0.0294628, center: [0, 1.0, 0]}
+shadow: {rx: 12, ry: 6, alpha: 110}
+snap: [root, torso_rot]
+
+brief:
+  summary: młody alchemik w grafitowym kapturze ze srebrną lamówką; w prawej dłoni świecąca kolba, w lewej świecąca karta
+  proportions: "głowa ok. 1/5 wysokości, smukła sylwetka, płaszcz do kolan rozcięty z przodu, wysokie buty"
+  head: "rude, potargane włosy wystające spod kaptura (grzywka i pasma przy skroniach), miękka szczęka; gogle na czole; oczy bez nosa"
+  must_keep: [kaptur z jasną lamówką, mosiężne gogle z turkusowym szkłem, rude włosy, świecąca kolba, świecąca karta, brązowa torba na biodrze]
+  simplify: [narzędzia przy fartuchu, klamry butów, hafty na płaszczu]
+  palette_notes: robe + trim (srebro) jako baza, hide na skórze, akcenty teal/amber/violet/brew na fiolkach
+
+remove: [use.sword, parts.coat, parts.belt, animations.attack, parts.smear]
+use:
+  - {kit: head, at: head, with: {width: 0.95, jaw: 0.25, chin: 0.6, nose: 0, ears: 0}}
+  - {kit: hair, at: head, with: {fringe: 0.8, part: 0.45, locks: 1.3, length: 0, volume: 1.4}}
+  - {kit: hood, at: head, with: {size: 1.0, depth: 0.0, tip: 0.04, tilt: -0.42, mantle: false}}
+
+materials:
+  skin:    {ramp: skin, bands: [2, 5], gamma: 0.55}
+  hair:    {ramp: hair, bands: [2, 5], gamma: 0.8}
+  cloth:   {ramp: robe, bands: [1, 3]}
+  hood:    {ramp: robe, bands: [1, 3]}
+  apron:   {ramp: robe, bands: [1, 3], gamma: 0.8}
+  pants:   {ramp: robe, bands: [1, 2]}
+  trim:    {ramp: trim, bands: [2, 4], line: false}
+  leather: {ramp: hide}
+  bag:     {ramp: hide, gamma: 0.8}
+  strap:   {ramp: hide, bands: [2, 4], line: false}
+  brass:   {ramp: brass, finish: metal}
+  lens:    {ramp: teal, emissive: true, band: 3, line: false}
+  glass:   {ramp: teal, emissive: true, band: 3, glow: {color: "#2fa8ac", mix: 0.5, radius: 1}}
+  shine:   {ramp: teal, emissive: true, band: 5, outline: false, line: false}
+  elixir:  {ramp: amber, emissive: true, band: 3}
+  cork:    {ramp: wood, bands: [3, 5]}
+  card:    {ramp: paper, emissive: true, band: 4, glow: {color: "#d47a1c", mix: 0.45, radius: 1}}
+  ink_card: {ramp: paper, emissive: true, band: 2, line: false}
+  vial_a:  {ramp: violet, emissive: true, band: 3, line: false}
+  vial_b:  {ramp: brew, emissive: true, band: 3, line: false}
+  vial_c:  {ramp: teal, emissive: true, band: 3, line: false}
+
+channels:
+  hand_L: [0.46, 0.34, 0.2]
+  hand_R: [0.46, 0.38, 0.18]
+  flask_tilt: 0
+
+bones:
+  head: {scale: 1.12}
+  torso_rot: {pos: "[0, 0.88 + bob, 0]"}
+  # Kolba i karta trzymają pion niezależnie od nachylenia przedramienia.
+  flask: {parent: torso_rot, at: wrist_R, rot: "[0, 0, 0.18 + flask_tilt]"}
+  card:  {parent: torso_rot, at: wrist_L, rot: "[-0.15, 0.25, -0.18 - flask_tilt*0.6]"}
+
+ik:
+  arm_L: {pole: [0.55, -1.0, -0.35]}
+  leg_L: {lengths: [0.44, 0.42]}
+
+parts:
+  torso:
+    prims:
+      - ellipsoid: {c: [0, 0.04, 0], r: [0.165, 0.13, 0.13]}
+      - ellipsoid: {c: [0, 0.25, 0.0], r: [0.16, 0.17, 0.12]}
+      - ellipsoid: {c: [0, 0.45, 0.0], r: [0.22, 0.15, 0.14]}
+  coat:            # rozkloszowany płaszcz do kolan, rozcięty z przodu, ze srebrnym rąbkiem
+    material: cloth
+    space: coatbase
+    prims:
+      - cone: {a: [0, 0.12, -0.01], b: [0, -0.46, -0.05], r: [0.17, 0.27], shell: 0.05}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.48}
+      - plane: {n: [0, 1, 0], at: 0.14}
+      - extrude: {c: [0, -0.2, 0.2], depth: 0.4, profile: {polygon: [[-0.1, 0.36], [0.1, 0.36], [0.2, -0.4], [-0.2, -0.4]]}}
+    paint:
+      - material: trim
+        stripes: {axis: y, at: [-0.455], width: 0.045}
+  apron:           # fartuch między połami
+    material: apron
+    space: coatbase
+    prims:
+      - extrude: {c: [0, -0.13, 0.17], rot: [-0.1, 0, 0], depth: 0.05, round: 0.012,
+                  profile: {polygon: [[-0.11, 0.24], [0.11, 0.24], [0.13, -0.24], [-0.13, -0.24]]}}
+    paint:
+      - material: trim
+        stripes: {axis: y, at: [-0.355], width: 0.036}
+  bib:             # napierśnik ze szwem
+    material: apron
+    space: pelvis
+    prims:
+      - extrude: {c: [0, 0.33, 0.125], rot: [0.05, 0, 0], depth: 0.05, round: 0.012, profile: {rect: [0.12, 0.14], round: 0.02}}
+    paint:
+      - material: trim
+        stripes: {axis: y, at: [0.455], width: 0.036}
+  belt:
+    material: strap
+    space: pelvis
+    prims:
+      - cylinder: {a: [0, 0.115, 0], b: [0, 0.18, 0], r: 0.178}
+  buckle:
+    material: trim
+    space: pelvis
+    priority: 2
+    prims:
+      - box: {c: [0, 0.148, 0.185], half: [0.04, 0.04, 0.02]}
+  strap:           # bandolier z fiolkami
+    material: strap
+    space: pelvis
+    prims:
+      - tube: {pts: [[0.17, 0.56, 0.05], [0.08, 0.42, 0.21], [-0.1, 0.24, 0.2], [-0.19, 0.12, 0.05]], r: 0.022}
+      - tube: {pts: [[0.17, 0.56, -0.03], [0.06, 0.42, -0.19], [-0.12, 0.24, -0.18], [-0.19, 0.12, -0.03]], r: 0.024}
+  vial1: {material: vial_a, space: pelvis, priority: 3, min_cover: 2, prims: [{sphere: {c: [0.085, 0.43, 0.185], r: 0.031}}]}
+  vial2: {material: vial_b, space: pelvis, priority: 3, min_cover: 2, prims: [{sphere: {c: [0.0, 0.345, 0.195], r: 0.031}}]}
+  vial3: {material: vial_c, space: pelvis, priority: 3, min_cover: 2, prims: [{sphere: {c: [-0.08, 0.26, 0.185], r: 0.031}}]}
+  satchel:         # torba na prawym biodrze
+    material: bag
+    space: coatbase
+    prims:
+      - extrude: {c: [-0.27, -0.07, 0.03], rot: [0, 1.75, 0], depth: 0.12, round: 0.03, profile: {rect: [0.115, 0.115], round: 0.035}}
+  satchel_flap:
+    material: strap
+    space: coatbase
+    prims:
+      - extrude: {c: [-0.285, -0.015, 0.03], rot: [0, 1.75, 0], depth: 0.13, round: 0.02, profile: {rect: [0.12, 0.055], round: 0.02}}
+  hip_flask:       # kolba przy pasie
+    material: elixir
+    space: coatbase
+    prims:
+      - sphere: {c: [-0.14, -0.07, 0.24], r: 0.05}
+  card_pouch:      # talia w etui na lewym biodrze
+    material: bag
+    space: coatbase
+    prims:
+      - box: {c: [0.235, -0.02, 0.07], half: [0.05, 0.08, 0.065], rot: [0, 0.3, 0], round: 0.015}
+  pouch_cards:
+    material: ink_card
+    space: coatbase
+    prims:
+      - box: {c: [0.235, 0.08, 0.07], half: [0.032, 0.035, 0.05], rot: [0, 0.3, 0.1]}
+  eye_L:
+    prims:
+      - extrude: {c: [0.056, 0.12, 0.12], rot: [0, 0.45, 0], depth: 0.04, profile: {rect: [0.016, 0.03], round: 0.006}}
+  arm_L:
+    prims:
+      - sphere: {c: "@shoulder_L", r: 0.085}
+      - cone: {a: "@shoulder_L", b: "@elbow_L", r: [0.08, 0.072]}
+      - cone: {a: "@elbow_L", b: {between: ["@elbow_L", "@wrist_L"], t: 0.35}, r: [0.072, 0.07]}
+  glove_L:
+    material: leather
+    prims:
+      - cone: {a: {between: ["@elbow_L", "@wrist_L"], t: 0.4}, b: "@wrist_L", r: [0.052, 0.046]}
+  hand_L:
+    prims:
+      - sphere: {c: [0, 0, 0.03], r: 0.052}
+  leg_L:
+    material: pants
+  boot_L:
+    material: leather
+    blend: 0.02
+    prims:
+      - cone: {a: [0, 0.27, -0.01], b: [0, 0.0, 0.0], r: [0.078, 0.062]}
+      - ellipsoid: {c: [0, -0.04, 0.05], r: [0.065, 0.045, 0.115]}
+  cuff_L:          # wywinięta cholewa
+    material: strap
+    space: sole_L
+    prims:
+      - cylinder: {a: [0, 0.27, -0.01], b: [0, 0.32, -0.01], r: 0.088, round: 0.01}
+  hood_rim:        # srebrna lamówka wokół twarzy
+    material: trim
+    space: hood
+    priority: 2
+    prims:
+      - torus: {c: [0, 0.12, 0.05], R: 0.215, r: 0.018, rot: [1.2, 0, 0]}
+    cut:
+      - plane: {n: [0, -1, 0], at: 0.0}
+  collar:          # luźny komin pod szyją
+    material: hood
+    space: pelvis
+    prims:
+      - torus: {c: [0, 0.57, 0.0], R: 0.12, r: 0.055, rot: [0.3, 0, 0]}
+  mantle_trim_L:   # haftowany naramiennik
+    material: trim
+    space: shoulder_L
+    prims:
+      - torus: {c: [0.055, -0.045, 0], R: 0.088, r: 0.017, rot: [0, 0, 0.75]}
+  goggle_band:
+    material: strap
+    space: head
+    prims:
+      - torus: {c: [0, 0.27, -0.05], R: 0.2, r: 0.022, rot: [-0.35, 0, 0]}
+  goggles_L:
+    material: brass
+    space: head
+    priority: 2
+    prims:
+      - cylinder: {a: [0.062, 0.325, 0.12], b: [0.066, 0.36, 0.165], r: 0.056, round: 0.01}
+  lens_L:
+    material: lens
+    space: head
+    priority: 3
+    prims:
+      - cylinder: {a: [0.066, 0.355, 0.155], b: [0.068, 0.372, 0.18], r: 0.036}
+  flask:           # główny rekwizyt: szklana kolba z eliksirem
+    material: glass
+    space: flask
+    prims:
+      - sphere: {c: [0, 0.12, 0.03], r: 0.1}
+      - cylinder: {a: [0, 0.18, 0.03], b: [0, 0.27, 0.03], r: 0.036}
+    paint:
+      - material: elixir
+        prims: [{box: {c: [0, 0.055, 0.03], half: [0.082, 0.085, 0.2]}}]
+      - material: shine
+        prims: [{sphere: {c: [-0.05, 0.18, 0.1], r: 0.032}}]
+  flask_cork:
+    material: cork
+    space: flask
+    floating: true   # styka się z szyjką kolby (widać na podglądach); ostrzeżenie validate jest tu fałszywe
+    prims:
+      - cylinder: {a: [0, 0.26, 0.03], b: [0, 0.315, 0.03], r: 0.04}
+  card:
+    material: card
+    space: card
+    prims:
+      - box: {c: [0, 0.13, 0.03], half: [0.08, 0.115, 0.02]}
+    paint:
+      - material: ink_card
+        prims: [{box: {c: [0, 0.14, 0.03], half: [0.032, 0.05, 0.1]}}]
+
+# W profilach (pulse(yaw)) dalsza dłoń schodzi niżej, żeby kolba ani karta nie zasłaniały twarzy.
+animations:
+  idle:
+    frames: 8
+    ms: 140
+    channels:
+      bob: "0.03*sin(p)"
+      squash: "1 + 0.012*sin(p)"
+      head_pitch: "-0.04*sin(p - 0.5)"
+      hand_L: "[0.46, 0.34 + 0.03*sin(p - 0.7) - 0.16*pulse(yaw, 90, 45), 0.2]"
+      hand_R: "[0.46, 0.38 + 0.03*sin(p - 1.1) - 0.18*pulse(yaw, -90, 45), 0.18]"
+      flask_tilt: "0.12*sin(p - 0.8)"
+      coat: "0.15*sin(p - 1.0)"
+  walk:
+    frames: 8
+    ms: 80
+    events: {0: step_l, 4: step_r}
+    channels:
+      lean: 0.1
+      bob: "-0.035*cos(2*p) + 0.01"
+      twist: "0.10*cos(p)"
+      foot_L: "[0.12, 0.11*pos(-sin(p)), 0.02 + 0.32*cos(p)]"
+      foot_R: "[0.12, 0.11*pos(sin(p)), 0.02 - 0.32*cos(p)]"
+      pitch_foot_L: "0.4*pos(-sin(p))"
+      pitch_foot_R: "0.4*pos(sin(p))"
+      hand_L: "[0.44, 0.30 + 0.03*cos(2*p) - 0.16*pulse(yaw, 90, 45), 0.24 - 0.09*cos(p)]"
+      hand_R: "[0.44, 0.34 + 0.03*cos(2*p) - 0.18*pulse(yaw, -90, 45), 0.24 + 0.09*cos(p)]"
+      flask_tilt: "0.1*sin(2*p)"
+      head_yaw: "-0.06*cos(p)"
+      coat: "0.6*sin(2*p)"
+
+sockets:
+  flask: {bone: flask, offset: [0, 0.12, 0.03]}
+
+review:
+  keep:
+    kaptur_lamowka: {parts: [hood_rim], min_px: 6, dirs: [s, se, sw, e, w]}
+    gogle: {parts: [goggles_L, goggles_R, lens_L, lens_R], min_px: 6, dirs: [s, se, sw, e, w]}
+    wlosy: {materials: [hair], min_px: 10, dirs: [s, se, sw, e, w]}
+    kolba: {parts: [flask], min_px: 12, dirs: [s, se, sw, e, ne, n]}
+    karta: {parts: [card], min_px: 8, dirs: [s, se, sw, w, nw, n]}
+    torba: {parts: [satchel, satchel_flap], min_px: 6, dirs: [s, se, e, ne, n]}

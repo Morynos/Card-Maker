@@ -1,0 +1,167 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: exit_door
+kind: prop
+size: 192
+directions: [sw]
+palette: workshop
+camera: {pitch: 30, scale: 0.0294628, center: [-1.0, 1.25, 0]}
+shadow: null              # cień na podłodze dodaje scena pokoju (RoomProp)
+
+brief:
+  summary: łukowe, okute drzwi wyjściowe w drewnianej ościeżnicy; obok wieszak z plecakiem, kinkiet i mapa wypraw
+  must_keep: [łukowe drzwi z okuciami, plecak na wieszaku, mapa, świecący kinkiet]
+  palette_notes: wood + iron, brązowy plecak (hide/burlap), mapa w paper + leaf
+
+materials:
+  wood:    {ramp: wood, bands: [1, 4], edge_highlight: true}
+  frame:   {ramp: wood, bands: [2, 5], edge_highlight: true}
+  seam:    {ramp: wood, bands: [1, 1], line: false}
+  iron:    {ramp: iron, bands: [2, 5], finish: metal}
+  stone:   {ramp: stone, bands: [2, 5]}
+  pack:    {ramp: burlap, bands: [1, 4]}
+  pack_flap: {ramp: burlap, bands: [2, 5]}
+  strap:   {ramp: hide, bands: [2, 4]}
+  brass:   {ramp: brass, finish: metal}
+  bedroll: {ramp: cloth_blue, bands: [2, 4]}
+  parchment: {ramp: paper, bands: [2, 4]}
+  land:    {ramp: leaf, bands: [3, 4], line: false}
+  route:   {ramp: cloth_red, bands: [3, 4], line: false}
+  ink:     {ramp: paper, bands: [1, 1], line: false}
+  light:   {ramp: amber, emissive: true, band: 4, line: false, glow: {color: "#fbb03c", mix: 0.5, radius: 1}}
+  light_core: {ramp: amber, emissive: true, band: 5, line: false}
+
+parts:
+  frame:           # łukowa ościeżnica
+    material: frame
+    prims:
+      - box: {c: [0, 0.8, 0.06], half: [0.84, 0.8, 0.1]}
+      - cylinder: {a: [0, 1.58, -0.04], b: [0, 1.58, 0.16], r: 0.84}
+    cut:
+      - box: {c: [0, 0.75, 0.1], half: [0.66, 0.85, 0.3]}
+      - cylinder: {a: [0, 1.58, -0.3], b: [0, 1.58, 0.5], r: 0.66}
+    paint:
+      - material: seam
+        prims:
+          - box: {c: [-0.739, 1.707, 0.1], half: [0.016, 0.14, 0.3], rot: [0, 0, 1.400]}
+          - box: {c: [-0.563, 2.075, 0.1], half: [0.016, 0.14, 0.3], rot: [0, 0, 0.850]}
+          - box: {c: [-0.222, 2.297, 0.1], half: [0.016, 0.14, 0.3], rot: [0, 0, 0.300]}
+          - box: {c: [0.222, 2.297, 0.1], half: [0.016, 0.14, 0.3], rot: [0, 0, -0.300]}
+          - box: {c: [0.563, 2.075, 0.1], half: [0.016, 0.14, 0.3], rot: [0, 0, -0.850]}
+          - box: {c: [0.739, 1.707, 0.1], half: [0.016, 0.14, 0.3], rot: [0, 0, -1.400]}
+  door:
+    material: wood
+    prims:
+      - box: {c: [0, 0.8, 0.02], half: [0.66, 0.8, 0.06]}
+      - cylinder: {a: [0, 1.58, -0.04], b: [0, 1.58, 0.08], r: 0.66}
+    paint:
+      - material: seam
+        stripes: {axis: x, width: 0.032, period: 0.264, offset: 0.132}
+  threshold:
+    material: stone
+    prims: [{box: {c: [0, 0.035, 0.16], half: [0.84, 0.035, 0.16], round: 0.01}}]
+  hinge_low:
+    material: iron
+    prims:
+      - box: {c: [-0.14, 0.45, 0.1], half: [0.5, 0.055, 0.03]}
+      - cone: {a: [0.36, 0.45, 0.1], b: [0.46, 0.45, 0.1], r: [0.085, 0.03]}
+  hinge_high:
+    material: iron
+    prims:
+      - box: {c: [-0.14, 1.5, 0.1], half: [0.5, 0.055, 0.03]}
+      - cone: {a: [0.36, 1.5, 0.1], b: [0.46, 1.5, 0.1], r: [0.085, 0.03]}
+  lock:
+    material: iron
+    prims: [{box: {c: [0.47, 0.98, 0.1], half: [0.08, 0.14, 0.03]}}]
+  ring:
+    material: brass
+    priority: 2
+    prims: [{torus: {c: [0.47, 0.93, 0.16], R: 0.08, r: 0.026, rot: [1.5708, 0, 0]}}]
+  peg_board:
+    material: frame
+    prims: [{box: {c: [-1.42, 1.62, 0.05], half: [0.42, 0.07, 0.05]}}]
+  pegs:
+    material: iron
+    prims:
+      - cone: {a: [-1.7, 1.6, 0.1], b: [-1.7, 1.64, 0.22], r: [0.03, 0.035]}
+      - cone: {a: [-1.42, 1.6, 0.1], b: [-1.42, 1.64, 0.22], r: [0.03, 0.035]}
+      - cone: {a: [-1.12, 1.6, 0.1], b: [-1.12, 1.64, 0.22], r: [0.03, 0.035]}
+  pack:            # plecak na wyprawy
+    material: pack
+    blend: 0.04
+    prims:
+      - box: {c: [-1.42, 0.98, 0.24], half: [0.29, 0.34, 0.15], round: 0.1}
+      - box: {c: [-1.42, 0.85, 0.42], half: [0.19, 0.15, 0.07], round: 0.05}
+  pack_side:
+    material: pack
+    prims:
+      - box: {c: [-1.1, 0.85, 0.24], half: [0.07, 0.16, 0.1], round: 0.05}
+  pack_flap:
+    material: pack_flap
+    prims:
+      - box: {c: [-1.42, 1.22, 0.26], half: [0.3, 0.13, 0.19], round: 0.08}
+  bedroll:
+    material: bedroll
+    prims: [{cylinder: {a: [-1.74, 0.6, 0.26], b: [-1.1, 0.6, 0.26], r: 0.105, round: 0.03}}]
+    paint: [{material: strap, stripes: {axis: x, at: [-1.58, -1.26], width: 0.05}}]
+  pack_straps:
+    material: strap
+    prims:
+      - box: {c: [-1.56, 1.08, 0.44], half: [0.026, 0.14, 0.025]}
+      - box: {c: [-1.28, 1.08, 0.44], half: [0.026, 0.14, 0.025]}
+      - tube: {pts: [[-1.52, 1.3, 0.18], [-1.42, 1.86, 0.2], [-1.32, 1.3, 0.18]], r: 0.03}
+  buckles:
+    material: brass
+    priority: 2
+    prims:
+      - box: {c: [-1.56, 0.99, 0.47], half: [0.034, 0.03, 0.02]}
+      - box: {c: [-1.28, 0.99, 0.47], half: [0.034, 0.03, 0.02]}
+  map:             # mapa wypraw z trasą
+    material: parchment
+    prims:
+      - extrude: {c: [-2.6, 1.72, 0.03], depth: 0.045,
+                  profile: {polygon: [[-0.62, 0.46], [-0.2, 0.43], [0.25, 0.47], [0.62, 0.42], [0.59, 0.02], [0.62, -0.44], [0.12, -0.41], [-0.3, -0.46], [-0.6, -0.42], [-0.64, 0.0]]}}
+    paint:
+      - material: ink
+        prims:
+          - box: {c: [-2.6, 2.08, 0.03], half: [0.52, 0.016, 0.1]}
+          - box: {c: [-2.6, 1.37, 0.03], half: [0.52, 0.016, 0.1]}
+          - box: {c: [-3.11, 1.72, 0.03], half: [0.016, 0.36, 0.1]}
+          - box: {c: [-2.09, 1.72, 0.03], half: [0.016, 0.36, 0.1]}
+      - material: land
+        prims:
+          - ellipsoid: {c: [-2.88, 1.86, 0.03], r: [0.17, 0.13, 0.2]}
+          - ellipsoid: {c: [-2.78, 1.6, 0.03], r: [0.1, 0.14, 0.2]}
+          - ellipsoid: {c: [-2.38, 1.82, 0.03], r: [0.21, 0.14, 0.2]}
+          - ellipsoid: {c: [-2.34, 1.57, 0.03], r: [0.12, 0.12, 0.2]}
+      - material: route
+        prims:
+          - box: {c: [-2.7, 1.72, 0.03], half: [0.045, 0.018, 0.1], rot: [0, 0, 0.5]}
+          - box: {c: [-2.56, 1.78, 0.03], half: [0.045, 0.018, 0.1], rot: [0, 0, 0.3]}
+          - sphere: {c: [-2.4, 1.82, 0.05], r: 0.045}
+  map_pins:
+    material: brass
+    priority: 2
+    prims:
+      - sphere: {c: [-3.14, 2.1, 0.06], r: 0.035}
+      - sphere: {c: [-2.06, 2.08, 0.06], r: 0.035}
+  sconce:          # kinkiet nad wieszakiem
+    material: iron
+    prims:
+      - box: {c: [-1.42, 2.62, 0.05], half: [0.05, 0.16, 0.05]}
+      - tube: {pts: [[-1.42, 2.68, 0.08], [-1.42, 2.78, 0.24], [-1.42, 2.66, 0.36]], r: 0.03}
+      - cone: {a: [-1.42, 2.54, 0.36], b: [-1.42, 2.64, 0.36], r: [0.13, 0.05]}
+      - cylinder: {a: [-1.42, 2.14, 0.36], b: [-1.42, 2.19, 0.36], r: 0.13}
+  sconce_bars:
+    material: iron
+    min_cover: 2
+    prims:
+      - cylinder: {a: [-1.32, 2.16, 0.46], b: [-1.32, 2.52, 0.46], r: 0.019}
+      - cylinder: {a: [-1.52, 2.16, 0.46], b: [-1.52, 2.52, 0.46], r: 0.019}
+  sconce_glass:
+    material: light
+    prims: [{cylinder: {a: [-1.42, 2.18, 0.36], b: [-1.42, 2.5, 0.36], r: 0.115}}]
+    paint: [{material: light_core, prims: [{sphere: {c: [-1.44, 2.32, 0.47], r: 0.07}}]}]
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}

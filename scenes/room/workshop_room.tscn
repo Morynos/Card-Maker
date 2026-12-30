@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/room/workshop_room.gd" id="room"]
+[ext_resource type="Script" path="res://src/ui/room/room_panel.gd" id="panel"]
+[ext_resource type="PackedScene" path="res://scenes/room/room_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://scenes/room/room_alchemist.tscn" id="alchemist"]
+[ext_resource type="Texture2D" path="res://assets/room/room_back.png" id="back"]
+[ext_resource type="Texture2D" path="res://assets/room/room_front.png" id="front"]
+[ext_resource type="PackedScene" path="res://assets/spritekiln/cauldron/cauldron.tscn" id="cauldron"]
+[ext_resource type="Texture2D" path="res://assets/room/icon_cauldron.png" id="icon_cauldron"]
+[ext_resource type="PackedScene" path="res://assets/spritekiln/card_table/card_table.tscn" id="card_table"]
+[ext_resource type="Texture2D" path="res://assets/room/icon_deck.png" id="icon_deck"]
+[ext_resource type="PackedScene" path="res://assets/spritekiln/storage_crates/storage_crates.tscn" id="storage_crates"]
+[ext_resource type="Texture2D" path="res://assets/room/icon_supplies.png" id="icon_supplies"]
+[ext_resource type="PackedScene" path="res://assets/spritekiln/exit_door/exit_door.tscn" id="exit_door"]
+[ext_resource type="Texture2D" path="res://assets/room/icon_exit.png" id="icon_exit"]
+
+[node name="WorkshopRoom" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("room")
+
+[node name="View" type="SubViewportContainer" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+stretch_shrink = 2
+
+[node name="Viewport" type="SubViewport" parent="View"]
+handle_input_locally = false
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Sky" type="ColorRect" parent="View/Viewport"]
+z_index = -10
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.0862745, 0.0941176, 0.14902, 1)
+
+[node name="World" type="Node2D" parent="View/Viewport"]
+unique_name_in_owner = true
+
+[node name="Background" type="Sprite2D" parent="View/Viewport/World"]
+unique_name_in_owner = true
+z_index = -2
+position = Vector2(-230, -104)
+texture = ExtResource("back")
+centered = false
+
+[node name="Walls" type="StaticBody2D" parent="View/Viewport/World"]
+unique_name_in_owner = true
+
+[node name="YSort" type="Node2D" parent="View/Viewport/World"]
+unique_name_in_owner = true
+y_sort_enabled = true
+
+[node name="Cauldron" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
+action = &"cauldron"
+title = "Kocioł – alchemia"
+tile = Vector2(1.1, 5)
+footprint = Rect2(-1.1, -1.16, 2.4, 2.32)
+
+[node name="Sprite" parent="View/Viewport/World/YSort/Cauldron" instance=ExtResource("cauldron")]
+emissive_frames = null
+
+[node name="Icon" parent="View/Viewport/World/YSort/Cauldron" index="5"]
+position = Vector2(9, -74)
+texture = ExtResource("icon_cauldron")
+
+[node name="CardTable" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
+action = &"deck"
+title = "Stół – talia kart"
+tile = Vector2(3.2, 2.3)
+footprint = Rect2(-1.1, -0.8, 2.25, 1.6)
+
+[node name="Sprite" parent="View/Viewport/World/YSort/CardTable" instance=ExtResource("card_table")]
+emissive_frames = null
+
+[node name="Icon" parent="View/Viewport/World/YSort/CardTable" index="5"]
+position = Vector2(6, -66)
+texture = ExtResource("icon_deck")
+
+[node name="StorageCrates" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
+action = &"supplies"
+title = "Skrzynie – składniki i Papier"
+tile = Vector2(1.9, 8.3)
+footprint = Rect2(-1.9, -1, 2.95, 1.7)
+
+[node name="Sprite" parent="View/Viewport/World/YSort/StorageCrates" instance=ExtResource("storage_crates")]
+emissive_frames = null
+
+[node name="Icon" parent="View/Viewport/World/YSort/StorageCrates" index="5"]
+position = Vector2(-8, -56)
+texture = ExtResource("icon_supplies")
+
+[node name="ExitDoor" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
+z_index = -1
+action = &"exit"
+title = "Drzwi – walka i wyprawa"
+tile = Vector2(6.1, 0)
+footprint = Rect2(-0.84, 0, 1.68, 0.3)
+casts_shadow = false
+
+[node name="Sprite" parent="View/Viewport/World/YSort/ExitDoor" instance=ExtResource("exit_door")]
+emissive_frames = null
+
+[node name="Icon" parent="View/Viewport/World/YSort/ExitDoor" index="5"]
+position = Vector2(0, -86)
+texture = ExtResource("icon_exit")
+
+[node name="Alchemist" parent="View/Viewport/World/YSort" instance=ExtResource("alchemist")]
+unique_name_in_owner = true
+
+[node name="Front" type="Sprite2D" parent="View/Viewport/World"]
+z_index = 3
+position = Vector2(-230, -104)
+texture = ExtResource("front")
+centered = false
+
+[node name="MenuButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 68)
+layout_mode = 1
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 106.0
+offset_bottom = 80.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "Menu"
+
+[node name="Prompt" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -52.0
+offset_right = 420.0
+offset_bottom = -16.0
+grow_vertical = 0
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Panel" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("panel")

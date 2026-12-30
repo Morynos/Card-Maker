@@ -52,8 +52,9 @@ func test_defeat_gives_nothing_and_destroys_card_in_player_deck() -> void:
 	assert_eq(player.deck, card_match.deck, "reset nie odłącza talii gracza")
 
 
-func test_full_loop_hub_match_hub() -> void:
+func test_full_loop_room_hub_match_room() -> void:
 	var game: Game = add_child_autofree(GAME.instantiate())
+	(game.screen as WorkshopRoom).alchemy_requested.emit()
 	var hub: AlchemyHub = game.screen
 	assert_true(hub.brew_button.disabled)
 	assert_eq(hub.get_node("%DeckLabel").text, "Talia: 12 kart")
@@ -96,9 +97,14 @@ func test_full_loop_hub_match_hub() -> void:
 	var cards_left := game.player.deck.size()
 	assert_eq(cards_left, 14 - card_match.destroyed.size())
 	match_screen.hub_button.pressed.emit()
+	var room: WorkshopRoom = game.screen
+	assert_eq(room.start_at, &"exit", "po walce gracz staje przy drzwiach")
+	room.alchemy_requested.emit()
 	hub = game.screen
 	assert_eq(game.player.deck.size(), cards_left)
 	assert_eq(hub.recipe_rows.size(), 1, "receptury przetrwały walkę")
+	hub.room_button.pressed.emit()
+	assert_eq((game.screen as WorkshopRoom).start_at, &"cauldron")
 	await wait_process_frames(2)
 	assert_no_new_orphans()
 

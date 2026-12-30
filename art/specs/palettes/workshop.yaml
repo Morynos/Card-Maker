@@ -1,0 +1,27 @@
+# Paleta pokoju alchemika: ciepłe drewno i kamień, akcenty zieleni i turkusu.
+# Indeks 0 = kontur. Tę samą paletę czyta tools/room/generate_room.py.
+ramps:
+  # postać
+  robe:    ["#0b0a10", "#1b1a22", "#2b2a34", "#3f3d4a", "#5a5866", "#7e7c8a"]
+  trim:    ["#1c1c26", "#4c4f5e", "#858a98", "#b9bec8", "#e6eaee"]
+  hair:    ["#200c08", "#4a1f10", "#78361a", "#a45226", "#cc7a3e", "#e8a868"]
+  skin:    ["#2a120e", "#6b3626", "#a5603f", "#d08c60", "#efb588", "#fbd9b0"]
+  hide:    ["#130d0c", "#2c201d", "#44332d", "#614a3f", "#836757", "#a68a74"]
+  # pokój i sprzęty
+  stone:   ["#19151c", "#373138", "#544c4e", "#736963", "#948879", "#b6aa92"]
+  floor:   ["#1c1614", "#3a2f29", "#5b4c40", "#7a6855", "#9b866a", "#bfa782"]
+  wood:    ["#1b0e0a", "#3c2115", "#5e3820", "#83522d", "#a9713f", "#cb9858"]
+  plaster: ["#33241a", "#6e563b", "#9a7d53", "#bfa170", "#dac18f", "#eedfb4"]
+  iron:    ["#0a0b11", "#1a1d27", "#2c313d", "#444b59", "#667080", "#9aa6b2"]
+  brass:   ["#231206", "#5a360f", "#956019", "#cb9530", "#edc65c", "#fff1ad"]
+  burlap:  ["#24180f", "#544028", "#80653d", "#a98a58", "#cfb27c", "#ead7a6"]
+  paper:   ["#3a2a1a", "#8d7449", "#bda370", "#dcc897", "#f1e4bd", "#fdf7dd"]
+  leaf:    ["#0d1a10", "#1f3a1e", "#36602b", "#568a38", "#82b24c", "#b5d673"]
+  cloth_red:  ["#22090c", "#54161c", "#872a2a", "#b5483a", "#d9775a"]
+  cloth_blue: ["#0c1424", "#1c3150", "#2f527a", "#4d7ba3", "#7fabc6"]
+  # magia i światło
+  brew:    ["#0c2f14", "#1c6b2a", "#36ab3a", "#74e04c", "#c6fb82", "#f2ffd0"]
+  teal:    ["#0c2c38", "#1a6472", "#2fa8ac", "#66e0d2", "#b4fbee", "#f0fffb"]
+  violet:  ["#1c0d33", "#45247a", "#7442b4", "#a970e0", "#d6aef8", "#f6e8ff"]
+  amber:   ["#3a1606", "#8c420e", "#d47a1c", "#fbb03c", "#ffdc80", "#fff6cf"]
+  flame:   ["#3a0d04", "#a82a0c", "#f0641a", "#ffa836", "#ffe07a", "#fff8d0"]

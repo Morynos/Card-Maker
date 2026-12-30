@@ -1,0 +1,169 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: card_table
+kind: prop
+size: 128
+directions: [sw]
+palette: workshop
+camera: {pitch: 30, scale: 0.0294628, center: [0, 0.6, 0]}
+shadow: null              # cień na podłodze dodaje scena pokoju (RoomProp)
+
+brief:
+  summary: ciężki drewniany stół z rozłożonymi kartami, talią, zwojem, kryształem i lampionem
+  must_keep: [kolorowe karty na blacie, świecący lampion, turkusowy kryształ, zwój zwisający z blatu]
+  palette_notes: wood, akcenty amber (lampion) i teal (kryształ)
+
+materials:
+  wood:    {ramp: wood, bands: [1, 5], edge_highlight: true}
+  leg:     {ramp: wood, bands: [1, 4]}
+  seam:    {ramp: wood, bands: [1, 2], line: false}
+  paper:   {ramp: paper, bands: [2, 5]}
+  ink:     {ramp: paper, bands: [1, 1], line: false}
+  card_edge: {ramp: paper, bands: [3, 5]}
+  card_blue: {ramp: cloth_blue, bands: [2, 3], line: false}
+  card_red:  {ramp: cloth_red, bands: [2, 3], line: false}
+  card_violet: {ramp: violet, bands: [2, 3], line: false}
+  card_green: {ramp: leaf, bands: [2, 3], line: false}
+  gem:     {ramp: amber, emissive: true, band: 4, line: false}
+  iron:    {ramp: iron, bands: [1, 4], finish: metal}
+  light:   {ramp: amber, emissive: true, band: 4, line: false, glow: {color: "#fbb03c", mix: 0.5, radius: 1}}
+  light_core: {ramp: amber, emissive: true, band: 5, line: false}
+  crystal: {ramp: teal, bands: [2, 5], finish: glossy, edge_highlight: true}
+  wax:     {ramp: cloth_red, bands: [2, 4]}
+  quill:   {ramp: trim, bands: [2, 4]}
+
+bones:
+  top: {parent: root, pos: [0, 0.86, 0]}
+
+parts:
+  board:
+    material: wood
+    space: top
+    prims:
+      - box: {c: [0, -0.06, 0], half: [1.1, 0.06, 0.8], round: 0.015}
+    paint:
+      - material: seam
+        stripes: {axis: z, width: 0.032, period: 0.4, offset: 0.2}
+  apron:
+    material: leg
+    space: top
+    prims:
+      - box: {c: [0, -0.2, 0], half: [0.98, 0.09, 0.68]}
+    cut:
+      - box: {c: [0, -0.24, 0], half: [0.9, 0.12, 0.6]}
+  leg_fr: {material: leg, prims: [{box: {c: [0.94, 0.37, 0.64], half: [0.085, 0.37, 0.085], round: 0.01}}]}
+  leg_fl: {material: leg, prims: [{box: {c: [-0.94, 0.37, 0.64], half: [0.085, 0.37, 0.085], round: 0.01}}]}
+  leg_br: {material: leg, prims: [{box: {c: [0.94, 0.37, -0.64], half: [0.085, 0.37, 0.085], round: 0.01}}]}
+  leg_bl: {material: leg, prims: [{box: {c: [-0.94, 0.37, -0.64], half: [0.085, 0.37, 0.085], round: 0.01}}]}
+  stretcher:
+    material: leg
+    prims:
+      - box: {c: [0.94, 0.2, 0], half: [0.045, 0.05, 0.6]}
+      - box: {c: [-0.94, 0.2, 0], half: [0.045, 0.05, 0.6]}
+      - box: {c: [0, 0.2, 0], half: [0.92, 0.05, 0.045]}
+  card1:
+    material: card_edge
+    space: top
+    prims: [{box: {c: [-0.42, 0.02, 0.42], half: [0.135, 0.018, 0.18], rot: [0, 0.12, 0]}}]
+    paint: [{material: card_blue, prims: [{box: {c: [-0.42, 0.02, 0.42], half: [0.095, 0.1, 0.14], rot: [0, 0.12, 0]}}]},
+            {material: gem, prims: [{sphere: {c: [-0.42, 0.03, 0.42], r: 0.045}}]}]
+  card2:
+    material: card_edge
+    space: top
+    prims: [{box: {c: [-0.08, 0.02, 0.46], half: [0.135, 0.018, 0.18], rot: [0, -0.1, 0]}}]
+    paint: [{material: card_violet, prims: [{box: {c: [-0.08, 0.02, 0.46], half: [0.095, 0.1, 0.14], rot: [0, -0.1, 0]}}]},
+            {material: gem, prims: [{sphere: {c: [-0.08, 0.03, 0.46], r: 0.045}}]}]
+  card3:
+    material: card_edge
+    space: top
+    prims: [{box: {c: [0.26, 0.02, 0.42], half: [0.135, 0.018, 0.18], rot: [0, 0.08, 0]}}]
+    paint: [{material: card_red, prims: [{box: {c: [0.26, 0.02, 0.42], half: [0.095, 0.1, 0.14], rot: [0, 0.08, 0]}}]},
+            {material: gem, prims: [{sphere: {c: [0.26, 0.03, 0.42], r: 0.045}}]}]
+  card4:
+    material: card_edge
+    space: top
+    prims: [{box: {c: [0.6, 0.02, 0.46], half: [0.135, 0.018, 0.18], rot: [0, -0.14, 0]}}]
+    paint: [{material: card_green, prims: [{box: {c: [0.6, 0.02, 0.46], half: [0.095, 0.1, 0.14], rot: [0, -0.14, 0]}}]},
+            {material: gem, prims: [{sphere: {c: [0.6, 0.03, 0.46], r: 0.045}}]}]
+  card5:
+    material: card_edge
+    space: top
+    prims: [{box: {c: [-0.2, 0.02, 0.02], half: [0.135, 0.018, 0.18], rot: [0, -0.22, 0]}}]
+    paint: [{material: card_red, prims: [{box: {c: [-0.2, 0.02, 0.02], half: [0.095, 0.1, 0.14], rot: [0, -0.22, 0]}}]},
+            {material: gem, prims: [{sphere: {c: [-0.2, 0.03, 0.02], r: 0.045}}]}]
+  card6:
+    material: card_edge
+    space: top
+    prims: [{box: {c: [0.16, 0.02, 0.02], half: [0.135, 0.018, 0.18], rot: [0, 0.1, 0]}}]
+    paint: [{material: card_blue, prims: [{box: {c: [0.16, 0.02, 0.02], half: [0.095, 0.1, 0.14], rot: [0, 0.1, 0]}}]},
+            {material: gem, prims: [{sphere: {c: [0.16, 0.03, 0.02], r: 0.045}}]}]
+  deck:            # stos kart
+    material: card_edge
+    space: top
+    prims: [{box: {c: [0.84, 0.09, 0.02], half: [0.14, 0.09, 0.19], rot: [0, 0.15, 0]}}]
+    paint: [{material: card_violet, prims: [{box: {c: [0.84, 0.18, 0.02], half: [0.1, 0.03, 0.15], rot: [0, 0.15, 0]}}]},
+            {material: gem, prims: [{sphere: {c: [0.84, 0.18, 0.02], r: 0.05}}]}]
+  scroll:          # rozwinięty zwój zwisający z krawędzi
+    material: paper
+    space: top
+    prims:
+      - box: {c: [0.72, 0.012, -0.5], half: [0.36, 0.016, 0.2]}
+      - box: {c: [1.115, -0.17, -0.5], half: [0.018, 0.19, 0.2]}
+      - cylinder: {a: [1.13, -0.36, -0.72], b: [1.13, -0.36, -0.28], r: 0.05}
+      - cylinder: {a: [0.36, 0.05, -0.72], b: [0.36, 0.05, -0.28], r: 0.05}
+    paint:
+      - material: ink
+        prims:
+          - box: {c: [0.56, 0.02, -0.5], half: [0.017, 0.05, 0.13]}
+          - box: {c: [0.68, 0.02, -0.52], half: [0.017, 0.05, 0.11]}
+          - box: {c: [0.8, 0.02, -0.5], half: [0.017, 0.05, 0.13]}
+          - box: {c: [0.92, 0.02, -0.53], half: [0.017, 0.05, 0.1]}
+          - box: {c: [1.12, -0.13, -0.5], half: [0.05, 0.017, 0.12]}
+          - box: {c: [1.12, -0.23, -0.52], half: [0.05, 0.017, 0.1]}
+  lantern_base:
+    material: iron
+    space: top
+    prims:
+      - cylinder: {a: [-0.2, 0, -0.5], b: [-0.2, 0.06, -0.5], r: 0.17}
+      - cylinder: {a: [-0.2, 0.44, -0.5], b: [-0.2, 0.49, -0.5], r: 0.17}
+      - cone: {a: [-0.2, 0.5, -0.5], b: [-0.2, 0.6, -0.5], r: [0.11, 0.05]}
+      - torus: {c: [-0.2, 0.7, -0.5], R: 0.07, r: 0.022, rot: [1.5708, 0.7, 0]}
+  lantern_bars:
+    material: iron
+    space: top
+    min_cover: 2
+    prims:
+      - cylinder: {a: [-0.07, 0.05, -0.37], b: [-0.07, 0.45, -0.37], r: 0.019}
+      - cylinder: {a: [-0.33, 0.05, -0.37], b: [-0.33, 0.45, -0.37], r: 0.019}
+      - cylinder: {a: [-0.07, 0.05, -0.63], b: [-0.07, 0.45, -0.63], r: 0.019}
+  lantern_glass:
+    material: light
+    space: top
+    prims:
+      - cylinder: {a: [-0.2, 0.06, -0.5], b: [-0.2, 0.44, -0.5], r: 0.135}
+    paint: [{material: light_core, prims: [{sphere: {c: [-0.22, 0.22, -0.36], r: 0.085}}]}]
+  crystal:
+    material: crystal
+    space: top
+    prims:
+      - cone: {a: [-0.82, 0, -0.38], b: [-0.82, 0.42, -0.38], r: [0.1, 0.025]}
+      - cone: {a: [-0.72, 0, -0.34], b: [-0.6, 0.27, -0.3], r: [0.08, 0.02]}
+      - cone: {a: [-0.92, 0, -0.34], b: [-1.02, 0.25, -0.3], r: [0.08, 0.02]}
+      - cone: {a: [-0.82, 0, -0.25], b: [-0.82, 0.2, -0.16], r: [0.075, 0.02]}
+  inkwell:
+    material: iron
+    space: top
+    prims: [{cylinder: {a: [0.14, 0, -0.42], b: [0.14, 0.12, -0.42], r: 0.075, round: 0.02}}]
+  quill:
+    material: quill
+    space: top
+    min_cover: 2
+    prims: [{tube: {pts: [[0.14, 0.08, -0.42], [0.18, 0.3, -0.44], [0.32, 0.46, -0.46]], r: [0.02, 0.045]}}]
+  wax_scroll:      # zwinięty zwój z czerwoną wstążką
+    material: paper
+    space: top
+    prims: [{cylinder: {a: [-0.94, 0.06, 0.12], b: [-0.62, 0.06, 0.56], r: 0.06}}]
+    paint: [{material: wax, prims: [{sphere: {c: [-0.78, 0.06, 0.34], r: 0.08}}]}]
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}

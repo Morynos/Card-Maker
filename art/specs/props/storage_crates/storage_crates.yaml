@@ -1,0 +1,175 @@
+spritekiln: 1
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasJRamos/spritekiln/main/spritekiln/data/spec.schema.json
+name: storage_crates
+kind: prop
+size: 160
+directions: [sw]
+palette: workshop
+camera: {pitch: 30, scale: 0.0294628, center: [0, 0.65, 0]}
+shadow: null              # cień na podłodze dodaje scena pokoju (RoomProp)
+
+brief:
+  summary: kąt magazynowy - beczka, skrzynia ze słojami, worki ziół, skrzynka fioletowych i turkusowych kryształów, stos papieru
+  must_keep: [beczka z obręczami, skrzynia ze słojami, worki z ziołami, świecące kryształy, stos papieru]
+  palette_notes: wood + burlap + paper, akcenty violet i teal
+
+materials:
+  wood:    {ramp: wood, bands: [1, 5], edge_highlight: true}
+  barrel:  {ramp: wood, bands: [1, 4]}
+  seam:    {ramp: wood, bands: [1, 1], line: false}
+  frame:   {ramp: wood, bands: [2, 5]}
+  iron:    {ramp: iron, bands: [2, 5], finish: metal}
+  burlap:  {ramp: burlap}
+  herb:    {ramp: leaf, bands: [1, 5]}
+  herb2:   {ramp: leaf, bands: [2, 5]}
+  paper:   {ramp: paper, bands: [2, 5]}
+  ink:     {ramp: paper, bands: [1, 1], line: false}
+  violet:  {ramp: violet, bands: [2, 5], finish: glossy, edge_highlight: true}
+  teal:    {ramp: teal, bands: [2, 5], finish: glossy, edge_highlight: true}
+  jar:     {ramp: teal, bands: [3, 5], finish: glossy}
+  spice_a: {ramp: amber, bands: [1, 3], line: false}
+  spice_r: {ramp: cloth_red, bands: [2, 4], line: false}
+  spice_g: {ramp: leaf, bands: [2, 4], line: false}
+  cork:    {ramp: wood, bands: [3, 5]}
+
+# Pivot bliżej przedniego rogu, żeby Y-sort podłużnej grupy zgadzał się z każdej strony.
+channels:
+  root: [-0.3, 0, -0.2]
+
+parts:
+  barrel:
+    material: barrel
+    prims:
+      - revolve: {c: [-1.02, 0, -0.4], profile: {bezier: [[-0.33, 0], [-0.47, 0.55], [-0.33, 1.1], [0, 1.1], [0.33, 1.1], [0.47, 0.55], [0.33, 0], [0, 0]]}}
+    paint:
+      - material: iron
+        stripes: {axis: y, at: [0.2, 0.88], width: 0.075}
+      - material: seam
+        prims:
+          - box: {c: [-1.020, 0.55, 0.000], half: [0.016, 0.7, 0.2], rot: [0, 0.000, 0]}
+          - box: {c: [-0.785, 0.55, -0.076], half: [0.016, 0.7, 0.2], rot: [0, 0.628, 0]}
+          - box: {c: [-0.640, 0.55, -0.276], half: [0.016, 0.7, 0.2], rot: [0, 1.257, 0]}
+          - box: {c: [-0.640, 0.55, -0.524], half: [0.016, 0.7, 0.2], rot: [0, 1.885, 0]}
+          - box: {c: [-0.785, 0.55, -0.724], half: [0.016, 0.7, 0.2], rot: [0, 2.513, 0]}
+          - box: {c: [-1.020, 0.55, -0.800], half: [0.016, 0.7, 0.2], rot: [0, 3.142, 0]}
+          - box: {c: [-1.255, 0.55, -0.724], half: [0.016, 0.7, 0.2], rot: [0, 3.770, 0]}
+          - box: {c: [-1.400, 0.55, -0.524], half: [0.016, 0.7, 0.2], rot: [0, 4.398, 0]}
+          - box: {c: [-1.400, 0.55, -0.276], half: [0.016, 0.7, 0.2], rot: [0, 5.027, 0]}
+          - box: {c: [-1.255, 0.55, -0.076], half: [0.016, 0.7, 0.2], rot: [0, 5.655, 0]}
+  barrel_lid:
+    material: wood
+    prims: [{cylinder: {a: [-1.02, 1.04, -0.4], b: [-1.02, 1.12, -0.4], r: 0.3}}]
+    paint: [{material: seam, stripes: {axis: x, width: 0.03, period: 0.17, offset: 0.05}}]
+  barrel_rim:
+    material: iron
+    prims: [{torus: {c: [-1.02, 1.09, -0.4], R: 0.335, r: 0.035}}]
+  crate:
+    material: wood
+    prims: [{box: {c: [-0.12, 0.35, -0.42], half: [0.42, 0.35, 0.36], round: 0.01}}]
+    paint: [{material: seam, stripes: {axis: y, width: 0.032, period: 0.23, offset: 0.0}}]
+  crate_frame:
+    material: frame
+    prims:
+      - box: {c: [-0.5, 0.35, -0.04], half: [0.06, 0.36, 0.03]}
+      - box: {c: [0.26, 0.35, -0.04], half: [0.06, 0.36, 0.03]}
+      - box: {c: [0.32, 0.35, -0.1], half: [0.03, 0.36, 0.06]}
+      - box: {c: [0.32, 0.35, -0.74], half: [0.03, 0.36, 0.06]}
+      - box: {c: [-0.12, 0.35, -0.045], half: [0.055, 0.43, 0.02], rot: [0, 0, 0.78]}
+      - box: {c: [-0.12, 0.7, -0.42], half: [0.46, 0.03, 0.4]}
+  jar1:
+    material: jar
+    prims: [{cylinder: {a: [-0.32, 0.73, -0.3], b: [-0.32, 1.0, -0.3], r: 0.12, round: 0.03}}]
+    paint: [{material: spice_a, prims: [{box: {c: [-0.32, 0.78, -0.3], half: [0.2, 0.1, 0.2]}}]}]
+  jar2:
+    material: jar
+    prims: [{cylinder: {a: [0.0, 0.73, -0.52], b: [0.0, 1.06, -0.52], r: 0.12, round: 0.03}}]
+    paint: [{material: spice_g, prims: [{box: {c: [0.0, 0.8, -0.52], half: [0.2, 0.13, 0.2]}}]}]
+  jar3:
+    material: jar
+    prims: [{cylinder: {a: [0.12, 0.73, -0.2], b: [0.12, 0.94, -0.2], r: 0.1, round: 0.03}}]
+    paint: [{material: spice_r, prims: [{box: {c: [0.12, 0.77, -0.2], half: [0.2, 0.09, 0.2]}}]}]
+  corks:
+    material: cork
+    prims:
+      - cylinder: {a: [-0.32, 1.0, -0.3], b: [-0.32, 1.07, -0.3], r: 0.085}
+      - cylinder: {a: [0.0, 1.06, -0.52], b: [0.0, 1.13, -0.52], r: 0.085}
+      - cylinder: {a: [0.12, 0.94, -0.2], b: [0.12, 1.0, -0.2], r: 0.075}
+  sack:
+    material: burlap
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [-0.95, 0.27, 0.42], r: [0.35, 0.3, 0.32]}
+      - cylinder: {a: [-0.95, 0.4, 0.42], b: [-0.95, 0.56, 0.42], r: 0.25, round: 0.03}
+  sack_rim: {material: burlap, prims: [{torus: {c: [-0.95, 0.56, 0.42], R: 0.24, r: 0.055}}]}
+  sack_herbs:
+    material: herb
+    prims:
+      - ellipsoid: {c: [-0.95, 0.56, 0.42], r: [0.22, 0.08, 0.22]}
+      - cone: {a: [-0.942, 0.580, 0.487], b: [-0.923, 0.799, 0.643], r: [0.05, 0.022]}
+      - cone: {a: [-0.890, 0.580, 0.459], b: [-0.750, 0.750, 0.549], r: [0.05, 0.022]}
+      - cone: {a: [-0.869, 0.580, 0.434], b: [-0.681, 0.781, 0.466], r: [0.05, 0.022]}
+      - cone: {a: [-0.878, 0.580, 0.366], b: [-0.710, 0.815, 0.241], r: [0.05, 0.022]}
+      - cone: {a: [-0.954, 0.580, 0.356], b: [-0.965, 0.842, 0.207], r: [0.05, 0.022]}
+      - cone: {a: [-0.980, 0.580, 0.354], b: [-1.049, 0.879, 0.202], r: [0.05, 0.022]}
+      - cone: {a: [-1.025, 0.580, 0.400], b: [-1.199, 0.847, 0.353], r: [0.05, 0.022]}
+      - cone: {a: [-1.026, 0.580, 0.436], b: [-1.205, 0.835, 0.473], r: [0.05, 0.022]}
+      - cone: {a: [-0.972, 0.580, 0.456], b: [-1.023, 0.878, 0.540], r: [0.05, 0.022]}
+  sack2:
+    material: burlap
+    blend: 0.05
+    prims:
+      - ellipsoid: {c: [0.72, 0.24, -0.5], r: [0.3, 0.27, 0.28]}
+      - cylinder: {a: [0.72, 0.34, -0.5], b: [0.72, 0.48, -0.5], r: 0.2, round: 0.03}
+  sack2_rim: {material: burlap, prims: [{torus: {c: [0.72, 0.48, -0.5], R: 0.19, r: 0.05}}]}
+  sack2_herbs:
+    material: herb2
+    prims:
+      - ellipsoid: {c: [0.72, 0.48, -0.5], r: [0.18, 0.07, 0.18]}
+      - cone: {a: [0.729, 0.500, -0.424], b: [0.749, 0.680, -0.247], r: [0.05, 0.022]}
+      - cone: {a: [0.755, 0.500, -0.484], b: [0.837, 0.700, -0.446], r: [0.05, 0.022]}
+      - cone: {a: [0.759, 0.500, -0.521], b: [0.849, 0.763, -0.570], r: [0.05, 0.022]}
+      - cone: {a: [0.749, 0.500, -0.546], b: [0.816, 0.739, -0.654], r: [0.05, 0.022]}
+      - cone: {a: [0.713, 0.500, -0.570], b: [0.697, 0.674, -0.735], r: [0.05, 0.022]}
+      - cone: {a: [0.692, 0.500, -0.522], b: [0.626, 0.703, -0.574], r: [0.05, 0.022]}
+      - cone: {a: [0.648, 0.500, -0.485], b: [0.479, 0.721, -0.450], r: [0.05, 0.022]}
+      - cone: {a: [0.689, 0.500, -0.466], b: [0.618, 0.819, -0.385], r: [0.05, 0.022]}
+  paper:           # stos Papieru - składnik bazowy każdej karty
+    material: paper
+    floating: true   # luźne kartki, leżą obok skrzynek
+    prims:
+      - box: {c: [-0.18, 0.07, 0.42], half: [0.3, 0.07, 0.24], rot: [0, 0.1, 0]}
+      - box: {c: [-0.2, 0.19, 0.42], half: [0.3, 0.055, 0.24], rot: [0, -0.12, 0]}
+      - box: {c: [-0.17, 0.3, 0.43], half: [0.3, 0.05, 0.24], rot: [0, 0.18, 0]}
+      - box: {c: [-0.19, 0.38, 0.42], half: [0.3, 0.025, 0.24], rot: [0, -0.05, 0]}
+    paint:
+      - material: ink
+        stripes: {axis: y, at: [0.14, 0.25, 0.35], width: 0.03}
+      - material: ink
+        prims:
+          - box: {c: [-0.28, 0.4, 0.42], half: [0.017, 0.03, 0.17]}
+          - box: {c: [-0.18, 0.4, 0.4], half: [0.017, 0.03, 0.14]}
+          - box: {c: [-0.08, 0.4, 0.42], half: [0.017, 0.03, 0.17]}
+  box_violet:
+    material: wood
+    prims: [{box: {c: [0.5, 0.18, 0.42], half: [0.28, 0.18, 0.26], round: 0.01}}]
+    paint: [{material: seam, stripes: {axis: y, width: 0.03, period: 0.18, offset: 0.0}}]
+  crystals_violet:
+    material: violet
+    prims:
+      - cone: {a: [0.5, 0.3, 0.4], b: [0.5, 0.86, 0.38], r: [0.12, 0.025]}
+      - cone: {a: [0.38, 0.3, 0.46], b: [0.27, 0.66, 0.5], r: [0.1, 0.022]}
+      - cone: {a: [0.62, 0.3, 0.42], b: [0.76, 0.68, 0.42], r: [0.1, 0.022]}
+      - cone: {a: [0.5, 0.3, 0.55], b: [0.52, 0.55, 0.64], r: [0.09, 0.022]}
+  box_teal:
+    material: wood
+    prims: [{box: {c: [1.08, 0.15, 0.36], half: [0.24, 0.15, 0.24], round: 0.01}}]
+    paint: [{material: seam, stripes: {axis: y, width: 0.03, period: 0.15, offset: 0.0}}]
+  crystals_teal:
+    material: teal
+    prims:
+      - cone: {a: [1.08, 0.24, 0.34], b: [1.09, 0.7, 0.32], r: [0.11, 0.025]}
+      - cone: {a: [0.98, 0.24, 0.38], b: [0.88, 0.52, 0.42], r: [0.09, 0.022]}
+      - cone: {a: [1.18, 0.24, 0.36], b: [1.3, 0.54, 0.38], r: [0.09, 0.022]}
+
+animations:
+  idle: {frames: 1, ms: 1000, channels: {}}
