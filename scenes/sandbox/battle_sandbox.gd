@@ -21,9 +21,10 @@ func _ready() -> void:
 func reset_battle() -> void:
 	simulation = BattleSimulation.from_setup(setup)
 	simulation.battle_ended.connect(_on_battle_ended)
-	board.bind(simulation)
 	_result_label.text = "Walka trwa…"
+	# Plansza czyta HP i osłabienia już po naliczeniu synergii.
 	simulation.start()
+	board.bind(simulation)
 	_synergy_label.text = "GRACZ\n%s\n\nPRZECIWNIK\n%s" % [
 		BattleText.describe_synergies(simulation.active_synergies[BattleUnit.Team.PLAYER]),
 		BattleText.describe_synergies(simulation.active_synergies[BattleUnit.Team.ENEMY]),

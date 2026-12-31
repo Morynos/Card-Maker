@@ -19,7 +19,7 @@ func test_full_round_through_the_screen() -> void:
 	assert_eq(card_match.phase, CardMatch.Phase.BATTLE)
 	assert_false(screen.get_node("%EnemyCover").visible)
 	assert_false(screen.results.visible)
-	while card_match.phase == CardMatch.Phase.BATTLE:
+	while not screen.results.visible:
 		screen._process(0.25)
 	assert_true(screen.results.visible)
 

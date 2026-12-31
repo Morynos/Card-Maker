@@ -42,18 +42,33 @@ func _init(
 
 
 ## Dobiera rękę i otwiera fazę ustawiania. Zwraca false w trakcie ustawiania
-## lub walki oraz gdy talia jest pusta.
+## lub walki oraz gdy talia jest pusta. W walce testowej ręka zaczyna się od talii startowej.
 func start_round() -> bool:
-	if phase in [Phase.SETUP, Phase.BATTLE] or deck.size() == 0:
+	if phase in [Phase.SETUP, Phase.BATTLE] or (deck.size() == 0 and not _config.is_test):
 		return false
 	simulation = null
 	survivors.clear()
 	destroyed.clear()
 	reward = {}
-	hand = deck.draw(HAND_SIZE, _rng)
+	hand.clear()
+	if _config.is_test:
+		hand.append_array(_take_starting_cards())
+	hand.append_array(deck.draw(HAND_SIZE - hand.size(), _rng))
 	phase = Phase.SETUP
 	changed.emit()
 	return true
+
+
+## Rezygnuje z walki przed jej rozpoczęciem: karty z ręki i planszy wracają do talii.
+func cancel_round() -> void:
+	if phase != Phase.SETUP:
+		return
+	hand.append_array(board.values())
+	deck.add(hand)
+	hand.clear()
+	board.clear()
+	phase = Phase.IDLE
+	changed.emit()
 
 
 ## Porzuca bieżący stan i zaczyna od nowej talii startowej.
@@ -107,12 +122,21 @@ func get_cell(card: CardInstance) -> Vector2i:
 
 
 func get_active_synergies() -> Array[ActiveSynergy]:
+	return SynergySystem.find_active(get_player_units(), _config.synergies)
+
+
+## Drużyna gracza: w trakcie walki prawdziwa, a przy ustawianiu podgląd z kart na planszy.
+func get_player_units() -> Array[BattleUnit]:
+	if simulation:
+		return simulation.units.filter(
+			func(u: BattleUnit) -> bool: return u.owner_team == BattleUnit.Team.PLAYER
+		)
 	var units: Array[BattleUnit] = []
 	for cell in board:
 		units.append(
 			BattleUnit.new(units.size(), board[cell].definition, BattleUnit.Team.PLAYER, cell)
 		)
-	return SynergySystem.find_active(units, _config.synergies)
+	return units
 
 
 func can_start_battle() -> bool:
@@ -137,6 +161,14 @@ func start_battle() -> BattleSimulation:
 	simulation.start()
 	changed.emit()
 	return simulation
+
+
+func _take_starting_cards() -> Array[CardInstance]:
+	var cards: Array[CardInstance] = []
+	for definition in _config.starting_deck:
+		var card := deck.take(definition)
+		cards.append(card if card else CardInstance.new(definition))
+	return cards
 
 
 func _place_random_enemies() -> void:

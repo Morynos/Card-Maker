@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/cards/succubus_brawler.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/succubi/succubus_brawler.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -18,5 +19,7 @@ defense = 4
 attack_speed = 1.1
 range = 1
 mana = 55
+battle_model = ExtResource("3")
+model_height = 114.0
 shape = 3
 color = Color(0.7, 0.3, 0.3, 1)

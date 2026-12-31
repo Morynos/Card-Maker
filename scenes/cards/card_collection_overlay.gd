@@ -6,6 +6,8 @@ extends Control
 signal closed
 ## Gracz chce zobaczyć swoją talię zamiast kolekcji.
 signal deck_requested
+## Gracz chce od razu rozegrać walkę testową.
+signal test_battle_requested
 
 const CARD_SCENE := preload("res://scenes/cards/card_view.tscn")
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 		close()
 		deck_requested.emit()
 	)
+	%TestButton.pressed.connect(test_battle_requested.emit)
 	for definition in collection.cards:
 		var card: CardView = CARD_SCENE.instantiate()
 		card.definition = definition
@@ -77,3 +80,4 @@ func _set_page(page: Control) -> void:
 	_details.visible = page == _details
 	_back_button.visible = page == _details
 	_deck_button.visible = page == _gallery
+	%TestButton.visible = page == _gallery

@@ -35,6 +35,14 @@ func add(cards: Array[CardInstance]) -> void:
 	_cards.append_array(cards)
 
 
+## Wyjmuje jeden egzemplarz danej karty albo zwraca null, gdy nie ma go w talii.
+func take(definition: UnitDefinition) -> CardInstance:
+	for i in _cards.size():
+		if _cards[i].definition == definition:
+			return _cards.pop_at(i)
+	return null
+
+
 ## Wyjmuje losowe karty; gdy w talii jest ich mniej, zwraca wszystkie.
 func draw(count: int, rng: RandomNumberGenerator) -> Array[CardInstance]:
 	var drawn: Array[CardInstance] = []

@@ -17,6 +17,8 @@ enum Effect {
 @export var source: Source = Source.RACE
 ## Jedyna rasa lub cecha, której dotyczy synergia; pusta = każda.
 @export var only_key: StringName
+## Wspólna nazwa progów tej samej grupy, np. "Sukuby". Synergie z nazwą pokazują postęp (4/6).
+@export var group_name: String
 @export_range(2, 6) var required_count: int = 2
 ## Liczy różne karty, a nie kopie tej samej.
 @export var unique_only: bool = false
