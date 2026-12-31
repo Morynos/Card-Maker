@@ -257,4 +257,5 @@ func test_every_succubus_has_an_animated_model() -> void:
 		# Pivot na środku klatki, więc flip_h nie przesuwa stóp.
 		assert_eq(-sprite.offset.x * 2.0, float(sprite.sprite_frames.get_frame_texture(&"idle", 0).get_width()))
 		assert_eq(definition.projectile == null, definition.id in melee, definition.display_name)
+		assert_eq(definition.range == 1, definition.id in melee, "zasięg zgodny ze stylem walki")
 	assert_true((autofree(BattleBoardView.new()) as BattleBoardView).y_sort_enabled)
