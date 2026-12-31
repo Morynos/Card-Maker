@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/match/monster_card_factory.tscn" id="factory"]
 [ext_resource type="Script" path="res://src/ui/match/match_board.gd" id="board"]
 [ext_resource type="Script" path="res://src/ui/match/match_hand.gd" id="hand"]
+[ext_resource type="Script" path="res://src/ui/match/synergy_panel.gd" id="synergy_panel"]
 
 [sub_resource type="Curve" id="rotation_curve"]
 _limits = [-10.0, 10.0, 0.0, 1.0]
@@ -123,10 +124,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Aktywne synergie"
 
-[node name="SynergyLabel" type="Label" parent="LeftPanel/Margin/Box"]
+[node name="Synergies" type="VBoxContainer" parent="LeftPanel/Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_constants/separation = 8
+script = ExtResource("synergy_panel")
 
 [node name="RightPanel" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -187,6 +189,14 @@ custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Walcz"
+
+[node name="LeaveButton" type="Button" parent="RightPanel/Margin/Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Wróć"
 
 [node name="Overlay" type="CanvasLayer" parent="."]
 

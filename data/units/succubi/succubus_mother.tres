@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/cards/succubus_mother.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/succubi/succubus_mother.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/units/effects/energy.png" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -18,5 +20,9 @@ defense = 10
 attack_speed = 1.0
 range = 2
 mana = 40
+battle_model = ExtResource("3")
+model_height = 132.0
+projectile = ExtResource("4")
+projectile_color = Color(0.72, 0.42, 1, 1)
 shape = 3
 color = Color(0.9, 0.35, 0.55, 1)

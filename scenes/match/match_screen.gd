@@ -4,12 +4,32 @@ extends Control
 
 signal hub_requested
 
+## Przebieg na ekranie; [CardMatch] zna tylko rozliczenie, a nie animacje.
+enum Stage {
+	## Gracz ustawia karty.
+	SETUP,
+	## Karty leżą po obu stronach i zamieniają się w modele; symulacja jeszcze stoi.
+	REVEAL,
+	FIGHT,
+	## Walka rozstrzygnięta, dogrywają się ostatnie ciosy.
+	OUTRO,
+	RESULTS,
+}
+
+const OUTRO_TIME := 1.2
+## W trakcie walki nie ma ręki, więc plansza zjeżdża na środek ekranu.
+const BATTLE_OFFSET := Vector2(0.0, 72.0)
+const BOARD_SLIDE_TIME := 0.25
+
 @export var config: MatchConfig
 
 ## Ustawiany przed dodaniem do drzewa. Bez niego ekran działa samodzielnie,
 ## z talią startową i bez nagród.
 var player: PlayerState
 var card_match: CardMatch
+var stage := Stage.SETUP
+
+var _stage_time_left := 0.0
 
 @onready var hand: MatchHand = %Hand
 @onready var board: MatchBoard = %Board
@@ -21,7 +41,8 @@ var card_match: CardMatch
 @onready var _card_manager: CardManager = %CardManager
 @onready var _battle_view: BattleBoardView = %BattleView
 @onready var _enemy_cover: Control = %EnemyCover
-@onready var _synergy_label: Label = %SynergyLabel
+@onready var _synergies: SynergyPanel = %Synergies
+@onready var _leave_button: Button = %LeaveButton
 @onready var _deployed_label: Label = %DeployedLabel
 @onready var _deck_label: Label = %DeckLabel
 
@@ -36,21 +57,42 @@ func _ready() -> void:
 	hub_button.visible = player != null
 	hub_button.pressed.connect(hub_requested.emit)
 	reset_button.pressed.connect(_on_reset_pressed)
+	_leave_button.pressed.connect(_on_leave_pressed)
+	if config.is_test:
+		next_button.text = "Rewanż"
+		hub_button.text = "Powrót do bazy"
+		# Rewanż i tak uzupełnia karty testowe, a reset skasowałby resztę talii gracza.
+		reset_button.hide()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	card_match.start_round()
 	_show_setup()
 
 
 func _process(delta: float) -> void:
-	if card_match.phase == CardMatch.Phase.BATTLE:
-		_battle_view.refresh(card_match.simulation.advance(delta))
-		if card_match.phase == CardMatch.Phase.RESULTS:
-			_show_results()
+	match stage:
+		Stage.REVEAL:
+			_stage_time_left -= delta
+			if _stage_time_left <= 0.0:
+				_battle_view.finish_reveal()
+				stage = Stage.FIGHT
+		Stage.FIGHT:
+			_battle_view.refresh(card_match.simulation.advance(delta))
+			if card_match.phase == CardMatch.Phase.RESULTS:
+				_stage_time_left = OUTRO_TIME
+				stage = Stage.OUTRO
+		Stage.OUTRO:
+			_battle_view.refresh(0.0)
+			_stage_time_left -= delta
+			if _stage_time_left <= 0.0:
+				_show_results()
 
 
 func _show_setup() -> void:
+	stage = Stage.SETUP
 	results.hide()
 	_battle_view.clear()
+	_battle_view.position = Vector2.ZERO
+	_leave_button.visible = config.is_test and player != null
 	_enemy_cover.show()
 	_clear_cards()
 	hand.show()
@@ -67,7 +109,12 @@ func _on_fight_pressed() -> void:
 	hand.hide()
 	board.hide()
 	_enemy_cover.hide()
+	_leave_button.hide()
 	_battle_view.bind(simulation)
+	_stage_time_left = _battle_view.play_reveal()
+	stage = Stage.REVEAL
+	create_tween().tween_property(_battle_view, ^"position", BATTLE_OFFSET, BOARD_SLIDE_TIME) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _on_next_pressed() -> void:
@@ -80,7 +127,13 @@ func _on_reset_pressed() -> void:
 	_show_setup()
 
 
+func _on_leave_pressed() -> void:
+	card_match.cancel_round()
+	hub_requested.emit()
+
+
 func _show_results() -> void:
+	stage = Stage.RESULTS
 	%OutcomeLabel.text = BattleText.OUTCOMES[card_match.outcome]
 	%SurvivorsLabel.text = _describe_cards(card_match.survivors)
 	%DestroyedLabel.text = _describe_cards(card_match.destroyed)
@@ -96,10 +149,10 @@ func _show_results() -> void:
 
 
 func _refresh_panels() -> void:
-	# W trakcie walki plansza ustawiania jest już pusta; panel pokazuje wtedy
-	# synergie, z którymi drużyna weszła do walki.
+	# W trakcie walki panel pokazuje synergie, z którymi drużyna do niej weszła.
+	if card_match.phase in [CardMatch.Phase.SETUP, CardMatch.Phase.BATTLE]:
+		_synergies.show_team(card_match.get_player_units(), config.synergies)
 	if card_match.phase == CardMatch.Phase.SETUP:
-		_synergy_label.text = BattleText.describe_synergies(card_match.get_active_synergies())
 		_deployed_label.text = "%d/%d" % [card_match.board.size(), CardMatch.MAX_DEPLOYED]
 	_deck_label.text = str(card_match.deck.size())
 	fight_button.disabled = not card_match.can_start_battle()

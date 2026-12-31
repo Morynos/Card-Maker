@@ -367,6 +367,18 @@ position = Vector2(-302, -104)
 texture = ExtResource("front")
 centered = false
 
+[node name="TestBattleButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 68)
+layout_mode = 1
+offset_left = 118.0
+offset_top = 12.0
+offset_right = 248.0
+offset_bottom = 80.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "Testuj walkę"
+
 [node name="Panel" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false

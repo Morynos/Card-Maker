@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/cards/succubus_tavern.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/succubi/succubus_tavern.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -18,5 +19,7 @@ defense = 5
 attack_speed = 0.9
 range = 1
 mana = 50
+battle_model = ExtResource("3")
+model_height = 112.0
 shape = 3
 color = Color(0.75, 0.55, 0.3, 1)

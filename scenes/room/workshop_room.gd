@@ -6,6 +6,7 @@ extends WorldScreen
 signal alchemy_requested
 ## Ekran jest już ciemny.
 signal forest_requested
+signal test_battle_requested
 
 ## Podłoga w kaflach; tak samo w tools/room/generate_room.py (SIZE).
 const ROOM_SIZE := Vector2(12.0, 12.0)
@@ -25,6 +26,8 @@ func _ready() -> void:
 	super()
 	panel.visibility_changed.connect(_refresh_controls)
 	collection.visibility_changed.connect(_refresh_controls)
+	collection.test_battle_requested.connect(test_battle_requested.emit)
+	%TestBattleButton.pressed.connect(test_battle_requested.emit)
 	collection.deck_requested.connect(func() -> void: panel.show_deck(player.deck.get_cards()))
 
 

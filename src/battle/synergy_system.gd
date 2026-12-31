@@ -8,16 +8,31 @@ static func find_active(
 ) -> Array[ActiveSynergy]:
 	var active: Array[ActiveSynergy] = []
 	for synergy in synergies:
-		var groups: Dictionary[StringName, Array] = {}
-		for unit in units:
-			for key in synergy.get_keys(unit.definition):
-				var group: Array = groups.get_or_add(key, [])
-				if not (synergy.unique_only and _has_copy(group, unit.definition)):
-					group.append(unit.definition)
+		var groups := _group(units, synergy)
 		for key in groups:
 			if groups[key].size() >= synergy.required_count:
 				active.append(ActiveSynergy.new(synergy, key, groups[key].size()))
 	return active
+
+
+## Ile jednostek liczy się do synergii jednej rasy lub cechy, także poniżej jej progu.
+static func count_members(units: Array[BattleUnit], synergy: SynergyDefinition) -> int:
+	return _group(units, synergy).get(synergy.only_key, []).size()
+
+
+## Czym synergie drużyny osłabiają przeciwników.
+static func get_enemy_debuffs(active: Array[ActiveSynergy]) -> Array[SynergyDefinition.Stat]:
+	var stats: Array[SynergyDefinition.Stat] = []
+	for synergy in active:
+		var definition := synergy.definition
+		if (
+			definition.target == SynergyDefinition.Target.ENEMIES
+			and definition.effect == SynergyDefinition.Effect.STAT
+			and definition.bonus < 0.0
+			and not stats.has(definition.stat)
+		):
+			stats.append(definition.stat)
+	return stats
 
 
 ## Nalicza jednostkom bonusy ich drużyny i osłabienia narzucone przez przeciwnika.
@@ -47,6 +62,18 @@ static func can_capture(active: Array[ActiveSynergy]) -> bool:
 	return active.any(func(synergy: ActiveSynergy) -> bool:
 		return synergy.definition.effect == SynergyDefinition.Effect.CAPTURE_FIRST_ATTACKED
 	)
+
+
+static func _group(
+	units: Array[BattleUnit], synergy: SynergyDefinition
+) -> Dictionary[StringName, Array]:
+	var groups: Dictionary[StringName, Array] = {}
+	for unit in units:
+		for key in synergy.get_keys(unit.definition):
+			var group: Array = groups.get_or_add(key, [])
+			if not (synergy.unique_only and _has_copy(group, unit.definition)):
+				group.append(unit.definition)
+	return groups
 
 
 static func _add_bonus(

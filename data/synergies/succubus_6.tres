@@ -7,6 +7,7 @@ script = ExtResource("1")
 display_name = "Uwiedzenie"
 source = 0
 only_key = &"Sukub"
+group_name = "Sukuby"
 required_count = 6
 unique_only = true
 effect = 1

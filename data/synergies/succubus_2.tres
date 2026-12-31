@@ -7,6 +7,7 @@ script = ExtResource("1")
 display_name = "Urok"
 source = 0
 only_key = &"Sukub"
+group_name = "Sukuby"
 required_count = 2
 unique_only = true
 target = 1

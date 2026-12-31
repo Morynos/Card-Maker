@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="UnitDefinition" format=3]
 
 [ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/units/effects/spark.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -13,5 +14,7 @@ atk = 13
 attack_speed = 1.1
 range = 2
 mana = 50
+projectile = ExtResource("2")
+projectile_color = Color(0.4, 0.8, 0.95, 1)
 shape = 3
 color = Color(0.4, 0.8, 0.95, 1)

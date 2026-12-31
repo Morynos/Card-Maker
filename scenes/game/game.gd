@@ -9,14 +9,21 @@ const MATCH_SCENE := preload("res://scenes/match/match_screen.tscn")
 
 @export var alchemy_config: AlchemyConfig
 @export var match_config: MatchConfig
+## Walka testowa z przycisku „Testuj walkę”.
+@export var test_match_config: MatchConfig
 
 var player: PlayerState
 var screen: Control
 
 
 func _ready() -> void:
-	player = PlayerState.new(alchemy_config, match_config.starting_deck)
+	player = PlayerState.new(alchemy_config, _get_starting_deck())
 	show_room()
+
+
+## Na czas testów gracz zaczyna też z kompletem kart walki testowej.
+func _get_starting_deck() -> Array[UnitDefinition]:
+	return match_config.starting_deck + test_match_config.starting_deck
 
 
 ## [param start_at] to akcja sprzętu, przy którym staje postać, a [param from_dark] zaczyna
@@ -28,6 +35,7 @@ func show_room(start_at := &"", from_dark := false) -> void:
 	room.starts_dark = from_dark
 	room.alchemy_requested.connect(show_hub)
 	room.forest_requested.connect(show_forest)
+	room.test_battle_requested.connect(show_test_match)
 	_switch_to(room)
 
 
@@ -49,10 +57,19 @@ func show_hub() -> void:
 
 
 func show_match() -> void:
+	_open_match(match_config, &"exit")
+
+
+## Komplet Sukubów przeciwko sześciu Twardym Sukubom; po walce gracz wraca do stołu z kartami.
+func show_test_match() -> void:
+	_open_match(test_match_config, &"deck")
+
+
+func _open_match(config: MatchConfig, return_to: StringName) -> void:
 	var match_screen: MatchScreen = MATCH_SCENE.instantiate()
-	match_screen.config = match_config
+	match_screen.config = config
 	match_screen.player = player
-	match_screen.hub_requested.connect(show_room.bind(&"exit"))
+	match_screen.hub_requested.connect(show_room.bind(return_to))
 	_switch_to(match_screen)
 
 

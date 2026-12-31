@@ -33,6 +33,15 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 ## Mana potrzebna do użycia umiejętności; 0 = brak umiejętności.
 @export_range(0, 999) var mana: int = 50
 
+@export_group("Model na planszy")
+## Scena z [AnimatedSprite2D] i klipami idle, walk, attack; bez niej walczy kolorowy kształt.
+@export var battle_model: PackedScene
+## Wysokość modelu w pikselach planszy, od stóp do czubka głowy.
+@export var model_height: float = 72.0
+## Pocisk lecący do celu, narysowany w prawo. Karta bez pocisku atakuje wypadem.
+@export var projectile: Texture2D
+@export var projectile_color: Color = Color.WHITE
+
 @export_group("Placeholder")
 @export var shape: Shape = Shape.CIRCLE
 @export var color: Color = Color.WHITE
