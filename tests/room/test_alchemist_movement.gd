@@ -67,20 +67,20 @@ func test_direction_change_keeps_the_walk_frame() -> void:
 	sprite.set_process(false)
 	alchemist.stick = Vector2.RIGHT
 	_step(10)
-	assert_eq(sprite.animation, &"walk_e")
-	for frame in sprite.sprite_frames.get_frame_count(&"walk_e"):
-		for facing: StringName in [&"se", &"n", &"e"]:
+	assert_eq(sprite.animation, &"walk_right")
+	for frame in sprite.sprite_frames.get_frame_count(&"walk_right"):
+		for facing: StringName in [&"down", &"left", &"up", &"right"]:
 			sprite.set_frame_and_progress(frame, 0.4)
 			alchemist._set_facing(facing)
 			assert_eq(sprite.animation, StringName("walk_%s" % facing))
 			assert_eq(sprite.frame, frame)
 			assert_almost_eq(sprite.frame_progress, 0.4, 0.001)
 	# To samo przy prawdziwym skręcie gałką.
-	sprite.set_frame_and_progress(5, 0.4)
-	alchemist.stick = Vector2.from_angle(PI / 4.0)
+	sprite.set_frame_and_progress(3, 0.4)
+	alchemist.stick = Vector2.from_angle(PI / 3.0 + 0.1)
 	_step(5)
-	assert_eq(sprite.animation, &"walk_se")
-	assert_eq(sprite.frame, 5)
+	assert_eq(sprite.animation, &"walk_down")
+	assert_eq(sprite.frame, 3)
 	assert_almost_eq(sprite.frame_progress, 0.4, 0.001)
 
 
@@ -118,7 +118,7 @@ func test_walk_animation_keeps_pace_with_the_movement() -> void:
 		alchemist.stick = Vector2.RIGHT * tilt
 		_step(30)
 		assert_eq(alchemist.sprite.anim, &"walk")
-		assert_almost_eq(alchemist.sprite.speed_scale, _get_speed() / RoomAlchemist.ANIMATION_SPEED, 0.01)
+		assert_almost_eq(alchemist.sprite.speed_scale, _get_speed() / RoomAlchemist.SPEED, 0.01)
 		scales.append(alchemist.sprite.speed_scale)
 	assert_gt(scales[1], scales[0] * 1.5)
 
@@ -134,35 +134,48 @@ func test_movement_follows_the_thumb_exactly() -> void:
 
 func test_facing_does_not_flicker_on_the_border() -> void:
 	var border := RoomAlchemist.FACING_STEP / 2.0
-	var facing := &"e"
+	var facing := &"right"
 	# Drżenie kciuka o 12 stopni w obie strony.
 	for i in 40:
 		facing = RoomAlchemist.pick_facing(border + (0.21 if i % 2 else -0.21), facing)
-		assert_eq(facing, &"e")
+		assert_eq(facing, &"right")
 	facing = RoomAlchemist.pick_facing(border + 0.26, facing)
-	assert_eq(facing, &"se")
-	assert_eq(RoomAlchemist.pick_facing(border - 0.21, facing), &"se", "powrót też ma zapas")
+	assert_eq(facing, &"down")
+	assert_eq(RoomAlchemist.pick_facing(border - 0.21, facing), &"down", "powrót też ma zapas")
 
 
-func test_facing_covers_eight_directions() -> void:
-	for i in 8:
-		var angle := wrapf(i * RoomAlchemist.FACING_STEP, -PI, PI)
-		var opposite := RoomAlchemist.FACINGS[(i + 4) % 8]
-		assert_eq(RoomAlchemist.pick_facing(angle, opposite), RoomAlchemist.FACINGS[i])
+func test_facing_covers_four_directions() -> void:
+	for expected: Array in [
+		[Vector2.RIGHT, &"right"], [Vector2.DOWN, &"down"], [Vector2.LEFT, &"left"], [Vector2.UP, &"up"],
+	]:
+		for current in RoomAlchemist.FACINGS:
+			for tilt: float in [-0.5, 0.0, 0.5]:
+				assert_eq(RoomAlchemist.pick_facing(expected[0].angle() + tilt, current), expected[1])
 
 
-func test_turning_back_goes_through_the_directions_between() -> void:
+func test_diagonal_keeps_the_facing_but_moves_diagonally() -> void:
 	await _enter_physics_frame()
-	alchemist.look_at_tile(alchemist.tile + Vector2(1, -1))
-	assert_eq(alchemist.sprite.facing, &"e")
-	alchemist.stick = Vector2.LEFT
-	var seen: Array[StringName] = []
-	for i in 30:
+	for straight: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		alchemist.tile = Vector2(6.0, 6.0)
+		alchemist.stick = straight
 		_step()
-		if not seen.has(alchemist.sprite.facing):
-			seen.append(alchemist.sprite.facing)
-	assert_eq(seen[-1], &"w")
-	assert_gt(seen.size(), 2, str(seen))
+		var facing := alchemist.sprite.facing
+		alchemist.stick = Vector2(1, 1).normalized()
+		for i in 10:
+			_step()
+			assert_eq(alchemist.sprite.facing, facing, "na skosie rysunek się nie przełącza")
+		assert_almost_eq(alchemist.velocity.normalized(), alchemist.stick, Vector2(0.01, 0.01))
+
+
+func test_turning_back_does_not_flash_other_directions() -> void:
+	await _enter_physics_frame()
+	alchemist.stick = Vector2.RIGHT
+	_step(10)
+	assert_eq(alchemist.sprite.facing, &"right")
+	alchemist.stick = Vector2.LEFT
+	for i in 10:
+		_step()
+		assert_eq(alchemist.sprite.facing, &"left")
 
 
 func test_body_is_round_and_slides_along_walls_and_furniture() -> void:

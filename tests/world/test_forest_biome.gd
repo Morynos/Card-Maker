@@ -40,7 +40,7 @@ func _set_night(is_night: bool) -> void:
 
 func test_alchemist_starts_at_the_door_looking_at_the_forest() -> void:
 	assert_almost_eq(alchemist.tile, forest.get_door_tile(), Vector2(0.01, 0.01))
-	assert_eq(alchemist.sprite.facing, &"sw")
+	assert_eq(alchemist.sprite.facing, &"left")
 	assert_true(_is_inside(alchemist.position))
 	assert_false(forest.hut.get_blocked_rect().grow(RoomAlchemist.RADIUS).has_point(alchemist.tile))
 	await wait_physics_frames(3)

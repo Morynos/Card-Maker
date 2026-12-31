@@ -68,7 +68,7 @@ func test_joystick_moves_the_alchemist_and_release_stops() -> void:
 	assert_almost_eq(room.alchemist.stick, Vector2.RIGHT, Vector2(0.001, 0.001))
 	await wait_seconds(0.3)
 	assert_gt(room.alchemist.position.x, before.x + 5.0)
-	assert_eq(room.alchemist.sprite.facing, &"e")
+	assert_eq(room.alchemist.sprite.facing, &"right")
 	_touch(0, _thumb() + Vector2(200, 0), false)
 	assert_eq(room.alchemist.stick, Vector2.ZERO)
 	await wait_physics_frames(15)
