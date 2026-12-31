@@ -23,18 +23,12 @@ const FRICTION := SPEED / 0.05
 const WALK_THRESHOLD := 8.0
 ## Prędkość dojścia do celu, żeby hamowanie nie ciągnęło się w nieskończoność.
 const ARRIVE_SPEED := 20.0
-## Prędkość, przy której stopy z animacji `walk` się nie ślizgają (`info.ground_speed` z QA SpriteKilna).
-const ANIMATION_SPEED := 126.1
 const MIN_ANIMATION_SCALE := 0.35
-## Prosto w górę i w dół kroki musiałyby być szybsze niż bieg; tu tempo się zatrzymuje.
-const MAX_ANIMATION_SCALE := 1.5
-## Obrót postaci w radianach na sekundę; zwrot w tył trwa 0,1 s i przechodzi przez kierunki pośrednie.
-const TURN_SPEED := 30.0
-const FACING_STEP := PI / 4.0
+const FACING_STEP := PI / 2.0
 ## O ile kąt musi minąć granicę między kierunkami, żeby postać się przełączyła (14 stopni).
 const FACING_HYSTERESIS := PI / 13.0
-## Kierunki co 45 stopni, od prawej zgodnie z ruchem wskazówek zegara.
-const FACINGS: Array[StringName] = [&"e", &"se", &"s", &"sw", &"w", &"nw", &"n", &"ne"]
+## Kierunki rysunku co 90 stopni, od prawej zgodnie z ruchem wskazówek zegara. Sam ruch jest płynny w 360 stopniach.
+const FACINGS: Array[StringName] = [&"right", &"down", &"left", &"up"]
 ## Promień kolizji w kaflach; tyle od ściany zajmuje koło u stóp z room_alchemist.tscn.
 const RADIUS := 0.235
 const STUCK_TIME := 0.4
@@ -59,9 +53,8 @@ var stick := Vector2.ZERO
 
 var _path := PackedVector2Array()
 var _stuck := 0.0
-## Kąt, w który postać patrzy, i ten, do którego się obraca.
+## Kąt na ekranie, w który postać idzie albo patrzy.
 var _heading := PI / 2.0
-var _aim := PI / 2.0
 
 @onready var sprite: KilnSprite2D = $Sprite
 
@@ -74,13 +67,13 @@ func _physics_process(delta: float) -> void:
 		if is_walking_path():
 			stop()
 			interrupted.emit()
-		_aim = input.angle()
+		_heading = input.angle()
 		_move(approach_velocity(velocity, get_walk_velocity(input), delta), delta)
 	elif is_walking_path():
 		_follow_path(delta)
 	else:
 		_move(approach_velocity(velocity, Vector2.ZERO, delta), delta)
-	_animate(delta)
+	_animate()
 
 
 ## Prędkość dla wychylenia [param input] o długości 0..1. Kierunek zostaje dokładnie ten sam.
@@ -104,7 +97,7 @@ static func approach_velocity(current: Vector2, target: Vector2, delta: float) -
 	return target.normalized() * move_toward(current.length(), target.length(), ACCELERATION * delta)
 
 
-## Jeden z 8 kierunków dla kąta. Trzyma się [param current] w pobliżu granicy.
+## Jeden z 4 kierunków dla kąta na ekranie. Trzyma się [param current] w pobliżu granicy, czyli na skosach.
 static func pick_facing(angle: float, current: StringName) -> StringName:
 	var center := FACINGS.find(current) * FACING_STEP
 	if absf(angle_difference(center, angle)) <= FACING_STEP / 2.0 + FACING_HYSTERESIS:
@@ -112,11 +105,9 @@ static func pick_facing(angle: float, current: StringName) -> StringName:
 	return FACINGS[posmod(roundi(angle / FACING_STEP), FACINGS.size())]
 
 
-## Tempo animacji `walk` dla prędkości na ekranie. Ruch w pionie jest skrócony rzutem 2:1,
-## więc ta sama liczba pikseli to na podłodze dwa razy dłuższa droga.
+## Tempo animacji `walk` dla prędkości na ekranie; przy [constant SPEED] gra tak, jak jest narysowana.
 static func get_animation_scale(screen_velocity: Vector2) -> float:
-	var ground_speed := IsoGrid.ground_direction(screen_velocity).length()
-	return clampf(ground_speed / ANIMATION_SPEED, MIN_ANIMATION_SCALE, MAX_ANIMATION_SCALE)
+	return maxf(screen_velocity.length() / SPEED, MIN_ANIMATION_SCALE)
 
 
 func walk(path: PackedVector2Array) -> void:
@@ -142,10 +133,9 @@ func set_active(active: bool) -> void:
 		sprite.play_anim(&"idle")
 
 
-## Od razu obraca postać w stronę punktu na podłodze.
+## Obraca postać w stronę punktu na podłodze.
 func look_at_tile(target: Vector2) -> void:
-	_aim = IsoGrid.ground_direction(IsoGrid.to_screen(target - tile)).angle()
-	_heading = _aim
+	_heading = IsoGrid.to_screen(target - tile).angle()
 	_set_facing(pick_facing(_heading, sprite.facing))
 
 
@@ -155,7 +145,7 @@ func _follow_path(delta: float) -> void:
 	var brake := maxf(sqrt(2.0 * FRICTION * _get_distance_left()), ARRIVE_SPEED)
 	var speed := minf(move_toward(velocity.length(), get_top_speed(offset), ACCELERATION * delta), brake)
 	var is_reached := offset.length() <= speed * delta
-	_aim = IsoGrid.ground_direction(offset).angle() if offset else _aim
+	_heading = offset.angle() if offset else _heading
 	var before := position
 	_move(offset / delta if is_reached else offset.normalized() * speed, delta)
 	if is_reached:
@@ -212,8 +202,7 @@ static func get_round_slide(tile_velocity: Vector2, normal: Vector2) -> Vector2:
 	return side * maxf(tile_velocity.dot(side), tile_velocity.length() * ROUND_SLIDE)
 
 
-func _animate(delta: float) -> void:
-	_heading = rotate_toward(_heading, _aim, TURN_SPEED * delta)
+func _animate() -> void:
 	_set_facing(pick_facing(_heading, sprite.facing))
 	var is_walking := velocity.length() > WALK_THRESHOLD
 	sprite.speed_scale = get_animation_scale(velocity) if is_walking else 1.0

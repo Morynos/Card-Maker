@@ -4,7 +4,6 @@ extends GutTest
 const ROOM := preload("res://scenes/room/workshop_room.tscn")
 const ALCHEMY := preload("res://data/alchemy/default_alchemy.tres")
 const MATCH := preload("res://data/match/default_match.tres")
-const DIRECTIONS: Array[String] = ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
 
 var room: WorkshopRoom
 
@@ -30,11 +29,32 @@ func _hold(action: StringName, seconds: float) -> void:
 	Input.action_release(action)
 
 
-func test_alchemist_has_idle_and_walk_in_eight_directions() -> void:
-	var frames := room.alchemist.sprite.sprite_frames
-	for direction in DIRECTIONS:
-		for anim: String in ["idle", "walk"]:
-			assert_eq(frames.get_frame_count("%s_%s" % [anim, direction]), 8)
+func test_alchemist_has_idle_and_walk_in_four_directions() -> void:
+	var sprite := room.alchemist.sprite
+	assert_eq(sprite.sprite_frames.get_animation_names().size(), 8)
+	for facing in RoomAlchemist.FACINGS:
+		assert_true(sprite.direction_names().has(facing), facing)
+		assert_eq(sprite.sprite_frames.get_frame_count("idle_%s" % facing), 2)
+		assert_eq(sprite.sprite_frames.get_frame_count("walk_%s" % facing), 4)
+
+
+func test_alchemist_is_sharp_and_stands_on_its_feet() -> void:
+	var sprite := room.alchemist.sprite
+	assert_eq(sprite.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+	assert_eq(sprite.scale, Vector2(2, 2), "tylko całkowite powiększenie daje równe piksele")
+	for clip in sprite.sprite_frames.get_animation_names():
+		for frame in sprite.sprite_frames.get_frame_count(clip):
+			var image := sprite.sprite_frames.get_frame_texture(clip, frame).get_image()
+			var lowest := 0
+			for y in image.get_height():
+				for x in image.get_width():
+					var alpha := image.get_pixel(x, y).a
+					if alpha == 1.0:
+						lowest = y + 1
+					else:
+						# Poza postacią jest tylko płaski cień, bez wygładzonych krawędzi.
+						assert_true(alpha == 0.0 or is_equal_approx(alpha, 84.0 / 255.0), "%s %d" % [clip, frame])
+			assert_almost_eq(lowest + sprite.offset.y, 0.0, 1.0, "stopy w punkcie Y-sortu: %s %d" % [clip, frame])
 
 
 func test_props_and_alchemist_are_y_sorted_together() -> void:
@@ -119,7 +139,7 @@ func test_floor_click_walks_there() -> void:
 	assert_true(room.alchemist.is_walking_path())
 	await wait_physics_frames(5)
 	assert_eq(room.alchemist.sprite.anim, &"walk")
-	assert_eq(room.alchemist.sprite.facing, &"s")
+	assert_eq(room.alchemist.sprite.facing, &"down")
 	await _walk_until_done()
 	assert_almost_eq(room.alchemist.tile, goal, Vector2(0.1, 0.1))
 
@@ -134,7 +154,7 @@ func test_prop_click_walks_to_its_edge_before_the_action() -> void:
 	assert_signal_emit_count(room, "alchemy_requested", 1)
 	assert_almost_eq(room.alchemist.tile.x, cauldron.get_blocked_rect().end.x + WorkshopRoom.PATH_MARGIN, 0.1)
 	assert_true(cauldron.is_near)
-	assert_eq(room.alchemist.sprite.facing, &"nw")
+	assert_eq(room.alchemist.sprite.facing, &"left")
 
 
 func test_new_destination_cancels_the_action() -> void:
@@ -152,7 +172,7 @@ func test_keys_interrupt_walking_and_move_in_screen_directions() -> void:
 	await _hold(&"move_right", 0.3)
 	assert_gt(room.alchemist.position.x, before.x + 5.0)
 	assert_almost_eq(room.alchemist.position.y, before.y, 1.0)
-	assert_eq(room.alchemist.sprite.facing, &"e")
+	assert_eq(room.alchemist.sprite.facing, &"right")
 	assert_false(room.alchemist.is_walking_path())
 	await wait_physics_frames(15)
 	assert_eq(room.alchemist.sprite.anim, &"idle")
