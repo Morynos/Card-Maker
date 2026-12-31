@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/succubus_frost.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"succubus_frost"
+display_name = "Mroźny Sukub"
+rarity = 1
+races = Array[String](["Sukub", "Lodowy"])
+unit_class = "Wędkarz"
+flavor_text = "Czy ona czasami nie jest zbyt cienko ubrana na ten mróz?"
+portrait = ExtResource("2")
+hp = 120
+atk = 14
+defense = 5
+attack_speed = 0.9
+range = 3
+mana = 45
+shape = 3
+color = Color(0.6, 0.85, 0.95, 1)

@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/world_screen.tscn" id="screen"]
 [ext_resource type="Script" path="res://scenes/room/workshop_room.gd" id="room"]
 [ext_resource type="Script" path="res://src/ui/room/room_panel.gd" id="panel"]
+[ext_resource type="PackedScene" path="res://scenes/cards/card_collection_overlay.tscn" id="collection"]
 [ext_resource type="PackedScene" path="res://scenes/room/room_prop.tscn" id="prop"]
 [ext_resource type="Texture2D" path="res://assets/room/room_back.png" id="back"]
 [ext_resource type="Texture2D" path="res://assets/room/room_front.png" id="front"]
@@ -154,7 +155,7 @@ color_ramp = SubResource("mist_ramp")
 
 [node name="CardTable" parent="View/Viewport/World/YSort" instance=ExtResource("prop")]
 action = &"deck"
-title = "Stół – talia kart"
+title = "Stół – kolekcja kart"
 button_text = "Stół"
 tile = Vector2(4.6, 2.9)
 footprint = Rect2(-1.1, -0.8, 2.25, 1.6)
@@ -374,3 +375,8 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("panel")
+
+[node name="Collection" parent="." instance=ExtResource("collection")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

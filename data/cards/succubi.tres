@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardCollection" format=3]
+
+[ext_resource type="Script" path="res://src/cards/card_collection.gd" id="collection"]
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="unit"]
+[ext_resource type="Script" path="res://src/battle/synergy_definition.gd" id="synergy"]
+[ext_resource type="Resource" path="res://data/units/succubi/succubus_mother.tres" id="mother"]
+[ext_resource type="Resource" path="res://data/units/succubi/succubus_hunter.tres" id="hunter"]
+[ext_resource type="Resource" path="res://data/units/succubi/succubus_frost.tres" id="frost"]
+[ext_resource type="Resource" path="res://data/units/succubi/succubus_tavern.tres" id="tavern"]
+[ext_resource type="Resource" path="res://data/units/succubi/succubus_fire.tres" id="fire"]
+[ext_resource type="Resource" path="res://data/units/succubi/succubus_brawler.tres" id="brawler"]
+[ext_resource type="Resource" path="res://data/synergies/succubus_2.tres" id="tier_2"]
+[ext_resource type="Resource" path="res://data/synergies/succubus_4.tres" id="tier_4"]
+[ext_resource type="Resource" path="res://data/synergies/succubus_6.tres" id="tier_6"]
+
+[resource]
+script = ExtResource("collection")
+title = "Sukuby"
+cards = Array[ExtResource("unit")]([ExtResource("mother"), ExtResource("hunter"), ExtResource("frost"), ExtResource("tavern"), ExtResource("fire"), ExtResource("brawler")])
+synergies = Array[ExtResource("synergy")]([ExtResource("tier_2"), ExtResource("tier_4"), ExtResource("tier_6")])

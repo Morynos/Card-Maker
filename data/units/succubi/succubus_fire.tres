@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/succubus_fire.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"succubus_fire"
+display_name = "Ognisty Sukub"
+rarity = 0
+races = Array[String](["Sukub", "Ognisty"])
+unit_class = "Mag"
+flavor_text = "Ognista sukubica kusi, a następnie podpala."
+portrait = ExtResource("2")
+hp = 85
+atk = 14
+defense = 3
+attack_speed = 0.9
+range = 3
+mana = 50
+shape = 3
+color = Color(0.95, 0.4, 0.15, 1)

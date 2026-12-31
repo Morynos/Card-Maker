@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/succubus_tavern.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"succubus_tavern"
+display_name = "Sukub Barowy"
+rarity = 0
+races = Array[String](["Sukub"])
+unit_class = "Pijak"
+flavor_text = "Udaje pijaną i kusi pijanych."
+portrait = ExtResource("2")
+hp = 125
+atk = 9
+defense = 5
+attack_speed = 0.9
+range = 1
+mana = 50
+shape = 3
+color = Color(0.75, 0.55, 0.3, 1)

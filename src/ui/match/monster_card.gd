@@ -16,7 +16,7 @@ func _ready() -> void:
 	var definition := instance.definition
 	_name_label.text = definition.display_name
 	_stats_label.text = "HP %d  ATK %d\n%s\n%s" % [
-		definition.hp, definition.atk, definition.race, definition.trait_id
+		definition.hp, definition.atk, ", ".join(definition.get_races()), definition.trait_id
 	]
 	set_on_board(false)
 

@@ -190,8 +190,25 @@ func test_walls_and_furniture_stop_the_alchemist() -> void:
 	assert_false(table.has_point(room.alchemist.tile), str(room.alchemist.tile))
 
 
+func test_table_opens_the_card_collection() -> void:
+	room.use_prop(room.get_prop(&"deck"))
+	assert_true(room.collection.visible)
+	assert_false(room.alchemist.is_physics_processing(), "kolekcja wstrzymuje chodzenie")
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	room.collection.show_card(room.collection.collection.cards[0])
+	room._unhandled_key_input(cancel)
+	assert_true(room.collection.visible, "najpierw powrót z podglądu do siatki")
+	room._unhandled_key_input(cancel)
+	assert_false(room.collection.visible)
+	assert_true(room.alchemist.is_physics_processing())
+
+
 func test_deck_and_supplies_open_previews() -> void:
 	room._activate(&"deck")
+	room.collection.get_node("%DeckButton").pressed.emit()
+	assert_false(room.collection.visible)
 	assert_true(room.panel.visible)
 	assert_eq(room.panel.find_children("*", "MonsterCard", true, false).size(), room.player.deck.size())
 	assert_false(room.alchemist.is_physics_processing(), "okienko wstrzymuje chodzenie")

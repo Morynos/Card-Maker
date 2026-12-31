@@ -8,6 +8,8 @@ extends RefCounted
 signal unit_moved(unit: BattleUnit)
 signal unit_attacked(attacker: BattleUnit, target: BattleUnit, damage: int, is_ability: bool)
 signal unit_died(unit: BattleUnit)
+## Jednostka zmieniła stronę; [member BattleUnit.team] jest już nowe.
+signal unit_captured(unit: BattleUnit, captor: BattleUnit)
 signal battle_ended(result: BattleResult)
 
 enum State { SETUP, RUNNING, FINISHED }
@@ -35,6 +37,8 @@ var result: BattleResult
 
 var _synergies: Array[SynergyDefinition] = []
 var _accumulator: float = 0.0
+## Drużyny, które mają jeszcze niewykorzystane przejęcie.
+var _captures: Dictionary[BattleUnit.Team, bool] = {}
 
 
 class Hit:
@@ -80,10 +84,11 @@ func start() -> void:
 	if state != State.SETUP:
 		return
 	for team: BattleUnit.Team in BattleUnit.Team.values():
-		var members := get_team(team)
-		var active := SynergySystem.find_active(members, _synergies)
-		SynergySystem.apply(members, active)
-		active_synergies[team] = active
+		active_synergies[team] = SynergySystem.find_active(get_team(team), _synergies)
+	for team: BattleUnit.Team in BattleUnit.Team.values():
+		var rival := BattleUnit.Team.ENEMY if team == BattleUnit.Team.PLAYER else BattleUnit.Team.PLAYER
+		SynergySystem.apply(get_team(team), active_synergies[team], active_synergies[rival])
+		_captures[team] = SynergySystem.can_capture(active_synergies[team])
 	state = State.RUNNING
 	_check_end()
 
@@ -192,14 +197,29 @@ func _attack(unit: BattleUnit, target: BattleUnit) -> Hit:
 
 
 func _apply_hit(hit: Hit) -> void:
+	# Ktoś mógł zmienić stronę w tym samym kroku, zanim cios doszedł.
+	if hit.attacker.team == hit.target.team:
+		return
 	var was_alive := hit.target.is_alive()
-	hit.target.hp = maxi(hit.target.hp - hit.damage, 0)
-	unit_attacked.emit(hit.attacker, hit.target, hit.damage, hit.is_ability)
+	if was_alive and _captures[hit.attacker.team]:
+		_capture(hit)
+		return
+	var damage := maxi(hit.damage - hit.target.defense, mini(hit.damage, 1))
+	hit.target.hp = maxi(hit.target.hp - damage, 0)
+	unit_attacked.emit(hit.attacker, hit.target, damage, hit.is_ability)
 	if hit.target.is_alive():
 		hit.target.gain_mana(MANA_PER_HIT_TAKEN)
 	elif was_alive:
 		grid.set_occupied(hit.target.cell, false)
 		unit_died.emit(hit.target)
+
+
+## Cios zamiast ranić przeciąga cel na stronę atakującego. Statystyki i bonusy synergii
+## jednostki zostają takie, jakie miała, a karta po walce nadal należy do właściciela.
+func _capture(hit: Hit) -> void:
+	_captures[hit.attacker.team] = false
+	hit.target.team = hit.attacker.team
+	unit_captured.emit(hit.target, hit.attacker)
 
 
 func _check_end() -> void:
@@ -216,7 +236,9 @@ func _check_end() -> void:
 		result.outcome = BattleResult.Outcome.PLAYER_WIN
 	else:
 		result.outcome = BattleResult.Outcome.ENEMY_WIN
-	for unit in get_team(BattleUnit.Team.PLAYER):
+	for unit in units:
+		if unit.owner_team != BattleUnit.Team.PLAYER:
+			continue
 		if unit.is_alive():
 			result.survivors.append(unit)
 		else:
