@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SynergyDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/synergy_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Uwiedzenie"
+source = 0
+only_key = &"Sukub"
+required_count = 6
+unique_only = true
+effect = 1
+target = 1

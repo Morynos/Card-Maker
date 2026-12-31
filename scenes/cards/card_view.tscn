@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/cards/card_view.gd" id="view"]
+[ext_resource type="Texture2D" path="res://assets/cards/card_front.png" id="front"]
+[ext_resource type="Texture2D" path="res://assets/cards/card_back.png" id="back"]
+[ext_resource type="Texture2D" path="res://assets/cards/card_rarity.png" id="rarity"]
+[ext_resource type="FontFile" path="res://assets/fonts/jersey_10.ttf" id="font"]
+
+[sub_resource type="LabelSettings" id="title"]
+font = ExtResource("font")
+font_color = Color(0.282, 0.125, 0.165, 1)
+
+[sub_resource type="LabelSettings" id="value"]
+font = ExtResource("font")
+font_color = Color(0.992, 0.922, 0.741, 1)
+shadow_size = 0
+shadow_color = Color(0.043, 0.071, 0.125, 1)
+shadow_offset = Vector2(1, 1)
+
+[sub_resource type="LabelSettings" id="stat"]
+font = ExtResource("font")
+font_color = Color(0.812, 0.604, 0.353, 1)
+shadow_size = 0
+shadow_color = Color(0.043, 0.071, 0.125, 1)
+shadow_offset = Vector2(1, 1)
+
+[node name="CardView" type="Control"]
+texture_filter = 1
+custom_minimum_size = Vector2(192, 288)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 192.0
+offset_bottom = 288.0
+script = ExtResource("view")
+
+[node name="Body" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 192.0
+offset_bottom = 288.0
+mouse_filter = 2
+
+[node name="Flip" type="Control" parent="Body"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 192.0
+offset_bottom = 288.0
+pivot_offset = Vector2(96, 144)
+mouse_filter = 2
+
+[node name="Front" type="Control" parent="Body/Flip"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 192.0
+offset_bottom = 288.0
+mouse_filter = 2
+
+[node name="Window" type="ColorRect" parent="Body/Flip/Front"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 168.0
+offset_bottom = 156.0
+mouse_filter = 2
+color = Color(0.063, 0.102, 0.176, 1)
+
+[node name="Placeholder" type="Polygon2D" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+position = Vector2(96, 92)
+
+[node name="Portrait" type="TextureRect" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 168.0
+offset_bottom = 156.0
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Body/Flip/Front"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 192.0
+offset_bottom = 288.0
+mouse_filter = 2
+texture = ExtResource("front")
+
+[node name="Rarity" type="TextureRect" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 192.0
+offset_bottom = 288.0
+mouse_filter = 2
+texture = ExtResource("rarity")
+
+[node name="Name" type="Label" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 159.0
+offset_right = 172.0
+offset_bottom = 179.0
+text = "Nazwa"
+label_settings = SubResource("title")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Hp" type="Label" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 193.0
+offset_right = 94.0
+offset_bottom = 213.0
+text = "0"
+label_settings = SubResource("value")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="HpLabel" type="Label" parent="Body/Flip/Front"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 208.0
+offset_right = 94.0
+offset_bottom = 228.0
+text = "HP"
+label_settings = SubResource("stat")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Atk" type="Label" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 132.0
+offset_top = 193.0
+offset_right = 168.0
+offset_bottom = 213.0
+text = "0"
+label_settings = SubResource("value")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="AtkLabel" type="Label" parent="Body/Flip/Front"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 208.0
+offset_right = 168.0
+offset_bottom = 228.0
+text = "ATK"
+label_settings = SubResource("stat")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Def" type="Label" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 229.0
+offset_right = 94.0
+offset_bottom = 249.0
+text = "0"
+label_settings = SubResource("value")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="DefLabel" type="Label" parent="Body/Flip/Front"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 244.0
+offset_right = 94.0
+offset_bottom = 264.0
+text = "DEF"
+label_settings = SubResource("stat")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Mp" type="Label" parent="Body/Flip/Front"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 132.0
+offset_top = 229.0
+offset_right = 168.0
+offset_bottom = 249.0
+text = "0"
+label_settings = SubResource("value")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="MpLabel" type="Label" parent="Body/Flip/Front"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 244.0
+offset_right = 168.0
+offset_bottom = 264.0
+text = "MP"
+label_settings = SubResource("stat")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Back" type="TextureRect" parent="Body/Flip"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 192.0
+offset_bottom = 288.0
+mouse_filter = 2
+texture = ExtResource("back")

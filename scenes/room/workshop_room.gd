@@ -17,18 +17,24 @@ const CAMERA_MARGIN := 8.0
 var start_at: StringName
 
 @onready var panel: RoomPanel = %Panel
+@onready var collection: CardCollectionOverlay = %Collection
 @onready var _background: Sprite2D = %Background
 
 
 func _ready() -> void:
 	super()
 	panel.visibility_changed.connect(_refresh_controls)
+	collection.visibility_changed.connect(_refresh_controls)
+	collection.deck_requested.connect(func() -> void: panel.show_deck(player.deck.get_cards()))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if panel.visible:
 		if event.is_action_pressed(&"ui_cancel"):
 			panel.close()
+	elif collection.visible:
+		if event.is_action_pressed(&"ui_cancel"):
+			collection.go_back()
 	else:
 		super(event)
 
@@ -46,7 +52,7 @@ func _activate(action: StringName) -> void:
 		&"cauldron":
 			alchemy_requested.emit()
 		&"deck":
-			panel.show_deck(player.deck.get_cards())
+			collection.open()
 		&"supplies":
 			panel.show_supplies(player)
 		&"exit":
@@ -57,9 +63,9 @@ func _activate(action: StringName) -> void:
 			super(action)
 
 
-## Pod otwartym okienkiem postać też stoi.
+## Pod otwartym okienkiem albo kolekcją postać też stoi.
 func _is_free() -> bool:
-	return super() and not panel.visible
+	return super() and not panel.visible and not collection.visible
 
 
 func _create_navigation() -> TileNavigation:

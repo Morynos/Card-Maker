@@ -31,6 +31,7 @@ func bind(simulation: BattleSimulation) -> void:
 		_views[unit.id] = view
 	simulation.unit_attacked.connect(_on_unit_attacked)
 	simulation.unit_died.connect(_on_unit_died)
+	simulation.unit_captured.connect(_on_unit_captured)
 	refresh(0.0)
 
 
@@ -82,6 +83,10 @@ func _on_unit_attacked(
 		"width": 14.0 if is_ability else 5.0,
 		"time_left": ATTACK_LINE_TIME,
 	})
+
+
+func _on_unit_captured(unit: BattleUnit, _captor: BattleUnit) -> void:
+	_views[unit.id].flash()
 
 
 func _on_unit_died(unit: BattleUnit) -> void:

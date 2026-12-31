@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/succubus_mother.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"succubus_mother"
+display_name = "Matka Sukubów"
+rarity = 3
+races = Array[String](["Sukub"])
+unit_class = "Królowa"
+flavor_text = "Największa i najseksowniejsza z sukubów."
+portrait = ExtResource("2")
+hp = 180
+atk = 20
+defense = 10
+attack_speed = 1.0
+range = 2
+mana = 40
+shape = 3
+color = Color(0.9, 0.35, 0.55, 1)

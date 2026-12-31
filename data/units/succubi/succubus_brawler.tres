@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/succubus_brawler.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"succubus_brawler"
+display_name = "Twardy Sukub"
+rarity = 0
+races = Array[String](["Sukub"])
+unit_class = "Fighter"
+flavor_text = "Twarda sztuka, lubi się bić."
+portrait = ExtResource("2")
+hp = 120
+atk = 12
+defense = 4
+attack_speed = 1.1
+range = 1
+mana = 55
+shape = 3
+color = Color(0.7, 0.3, 0.3, 1)

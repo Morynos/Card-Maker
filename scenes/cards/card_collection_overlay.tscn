@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/cards/card_collection_overlay.gd" id="overlay"]
+[ext_resource type="Resource" path="res://data/cards/succubi.tres" id="succubi"]
+[ext_resource type="PackedScene" path="res://scenes/cards/card_view.tscn" id="card"]
+[ext_resource type="FontFile" path="res://assets/fonts/jersey_10.ttf" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="button"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.102, 0.145, 0.251, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.698, 0.463, 0.082, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="button_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.169, 0.227, 0.373, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.965, 0.812, 0.369, 1)
+anti_aliasing = false
+
+[sub_resource type="Theme" id="theme"]
+default_font = ExtResource("font")
+default_font_size = 32
+Button/colors/font_color = Color(0.992, 0.922, 0.741, 1)
+Button/styles/hover = SubResource("button_pressed")
+Button/styles/normal = SubResource("button")
+Button/styles/pressed = SubResource("button_pressed")
+Label/colors/font_color = Color(0.992, 0.922, 0.741, 1)
+
+[node name="CardCollectionOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("theme")
+script = ExtResource("overlay")
+collection = ExtResource("succubi")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.031, 0.043, 0.078, 0.97)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 16
+
+[node name="Pages" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Margin/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/Pages/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.965, 0.812, 0.369, 1)
+theme_override_font_sizes/font_size = 48
+text = "Kolekcja"
+
+[node name="DeckButton" type="Button" parent="Margin/Pages/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+text = "Talia"
+
+[node name="BackButton" type="Button" parent="Margin/Pages/Header"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+text = "Wróć"
+
+[node name="CloseButton" type="Button" parent="Margin/Pages/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+text = "Zamknij"
+
+[node name="Gallery" type="CenterContainer" parent="Margin/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Grid" type="GridContainer" parent="Margin/Pages/Gallery"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 48
+theme_override_constants/v_separation = 12
+columns = 3
+
+[node name="Details" type="HBoxContainer" parent="Margin/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 56
+alignment = 1
+
+[node name="Preview" parent="Margin/Pages/Details" instance=ExtResource("card")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(384, 576)
+layout_mode = 2
+size_flags_vertical = 4
+pixel_scale = 2
+
+[node name="Info" type="VBoxContainer" parent="Margin/Pages/Details"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="RarityLabel" type="Label" parent="Margin/Pages/Details/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Rzadkość"
+
+[node name="Races" type="Label" parent="Margin/Pages/Details/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rasy"
+
+[node name="UnitClass" type="Label" parent="Margin/Pages/Details/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Klasa"
+
+[node name="Flavor" type="Label" parent="Margin/Pages/Details/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.604, 0.353, 1)
+text = "Opis"
+autowrap_mode = 2
+
+[node name="SynergyTitle" type="Label" parent="Margin/Pages/Details/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.965, 0.812, 0.369, 1)
+text = "Synergia (różne karty rasy w drużynie)"
+
+[node name="Synergies" type="Label" parent="Margin/Pages/Details/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Progi"
+autowrap_mode = 2
+
+[node name="FlipButton" type="Button" parent="Margin/Pages/Details/Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "Obróć"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/succubus_hunter.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"succubus_hunter"
+display_name = "Sukub Łowca"
+rarity = 2
+races = Array[String](["Sukub"])
+unit_class = "Łowca"
+flavor_text = "Samotna dziewczyna zagubiona w lesie... czyhająca na chcących jej pomóc myśliwych."
+portrait = ExtResource("2")
+hp = 130
+atk = 19
+defense = 6
+attack_speed = 1.1
+range = 1
+mana = 45
+shape = 3
+color = Color(0.45, 0.5, 0.25, 1)

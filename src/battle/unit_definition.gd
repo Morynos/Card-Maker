@@ -3,6 +3,7 @@ extends Resource
 ## Niezmienna definicja karty/jednostki. Stan walki trzyma [BattleUnit].
 
 enum Shape { CIRCLE, SQUARE, TRIANGLE, DIAMOND }
+enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 
 @export var id: StringName
 @export var display_name: String
@@ -10,9 +11,21 @@ enum Shape { CIRCLE, SQUARE, TRIANGLE, DIAMOND }
 ## Cecha (trait). Samo "trait" jest słowem zastrzeżonym w GDScript.
 @export var trait_id: StringName
 
+@export_group("Karta")
+@export var rarity: Rarity = Rarity.COMMON
+## Rasy karty, np. ["Sukub", "Lodowy"]. Starsze karty mają tylko [member race];
+## obie wersje czyta się przez [method get_races].
+@export var races: Array[String] = []
+@export var unit_class: String = ""
+@export_multiline var flavor_text: String = ""
+## 144×132 px, czyli okienko w assets/cards/card_front.png.
+@export var portrait: Texture2D
+
 @export_group("Statystyki")
 @export_range(1, 9999) var hp: int = 100
 @export_range(0, 999) var atk: int = 10
+## Odejmowana od każdego otrzymanego trafienia (zostaje co najmniej 1 obrażenie).
+@export_range(0, 999) var defense: int = 0
 ## Liczba ataków na sekundę.
 @export_range(0.1, 10.0, 0.05) var attack_speed: float = 1.0
 ## Zasięg w polach (metryka Manhattan, bez skosów).
@@ -23,3 +36,12 @@ enum Shape { CIRCLE, SQUARE, TRIANGLE, DIAMOND }
 @export_group("Placeholder")
 @export var shape: Shape = Shape.CIRCLE
 @export var color: Color = Color.WHITE
+
+
+func get_races() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for entry in races:
+		result.append(StringName(entry))
+	if result.is_empty() and race != &"":
+		result.append(race)
+	return result
