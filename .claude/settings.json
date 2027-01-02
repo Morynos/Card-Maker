@@ -1,13 +1,20 @@
 {
   "enabledPlugins": {
     "godot@awesome-gamedev-agent-skills": true,
-    "genres@awesome-gamedev-agent-skills": true
+    "genres@awesome-gamedev-agent-skills": true,
+    "pixel-plugin@pixel-plugin": true
   },
   "extraKnownMarketplaces": {
     "awesome-gamedev-agent-skills": {
       "source": {
         "source": "github",
         "repo": "gamedev-skills/awesome-gamedev-agent-skills"
+      }
+    },
+    "pixel-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "willibrandon/pixel-plugin"
       }
     }
   }
