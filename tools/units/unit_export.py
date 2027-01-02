@@ -4,15 +4,15 @@ from pathlib import Path
 
 from PIL import Image
 
-from pixel_figure import grid
-from succubi_art import POSES
+from fighter import POSES
+from sprite import grid
 
 UNITS = Path(__file__).resolve().parents[2] / "assets/units"
 EFFECTS = UNITS / "effects"
 RES = "res://assets/units"
 SCALE = 3  # powiększenie na planszy, tylko całkowite
-# Czasy klatek w sekundach; drugą klatką ataku jest cios (BattleUnitSprite czeka z trafieniem na nią).
-CLIPS = {"idle": ([0.45, 0.45], True), "walk": ([0.1] * 4, True), "attack": ([0.12, 0.14, 0.12], False)}
+# Czasy klatek w sekundach. Zamach trwa UnitView.WINDUP_TIME, więc cios i wystrzał wypadają w drugiej klatce ataku.
+CLIPS = {"idle": ([0.24] * 4, True), "walk": ([0.1] * 4, True), "attack": ([0.12, 0.12, 0.09, 0.1], False)}
 
 
 def build_effect(text: str, ink: dict[str, str | None]) -> Image.Image:
@@ -31,7 +31,7 @@ def build_atlas(character) -> Image.Image:
     atlas = Image.new("RGBA", (max(map(len, POSES.values())) * w, len(POSES) * h))
     for row, poses in enumerate(POSES.values()):
         for column, pose in enumerate(poses):
-            atlas.paste(character(pose).f.image, (column * w, row * h))
+            atlas.paste(character(pose).s.image(), (column * w, row * h))
     return atlas
 
 
@@ -58,6 +58,7 @@ def build_frames(name: str, folder: str, size: tuple[int, int]) -> str:
 def build_scene(name: str, folder: str, character) -> str:
     return f"""[gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/ui/battle/unit_sprite.gd" id="script"]
 [ext_resource type="SpriteFrames" path="{RES}/{folder}/{name}.tres" id="frames"]
 {character.scene_resources}
 [node name="{name}" type="AnimatedSprite2D"]
@@ -67,6 +68,9 @@ sprite_frames = ExtResource("frames")
 animation = &"idle"
 centered = false
 offset = Vector2({-character.pivot[0]}, {-character.pivot[1]})
+script = ExtResource("script")
+shadow_size = Vector2i{character.shadow}
+hover = {character.hover}
 {character.scene_nodes}"""
 
 

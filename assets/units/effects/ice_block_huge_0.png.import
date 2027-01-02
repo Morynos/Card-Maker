@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ds4sq7c608r3u"
-path="res://.godot/imported/ring.png-c4d71421b30e3a39ced10b1a1a68a0b2.ctex"
+uid="uid://ckf5unngu7hfu"
+path="res://.godot/imported/ice_block_huge_0.png-7fca4aac54e157194847d138c8d7a10a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/units/effects/ring.png"
-dest_files=["res://.godot/imported/ring.png-c4d71421b30e3a39ced10b1a1a68a0b2.ctex"]
+source_file="res://assets/units/effects/ice_block_huge_0.png"
+dest_files=["res://.godot/imported/ice_block_huge_0.png-7fca4aac54e157194847d138c8d7a10a.ctex"]
 
 [params]
 

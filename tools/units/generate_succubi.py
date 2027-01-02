@@ -10,8 +10,6 @@ SpriteFrames i scena z ustawionym pivotem u stóp. Cień i pierścień drużyny 
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 from succubi_art import CHARACTERS
 from unit_export import EFFECTS, build_effect, save_characters, save_preview
 
@@ -112,17 +110,6 @@ EFFECT_ART = {
 }
 
 
-def build_ellipse(size: tuple[int, int], width: int | None) -> Image.Image:
-    """Biała elipsa pod stopami (kolor nadaje gra): pełna albo pierścień o grubości [width]."""
-    image = Image.new("RGBA", size)
-    box = (0, 0, size[0] - 1, size[1] - 1)
-    if width is None:
-        ImageDraw.Draw(image).ellipse(box, fill="white")
-    else:
-        ImageDraw.Draw(image).ellipse(box, outline="white", width=width)
-    return image
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", type=Path, help="zapisz też powiększony arkusz do oceny")
@@ -132,8 +119,6 @@ def main() -> None:
     EFFECTS.mkdir(parents=True, exist_ok=True)
     for name, art in EFFECT_ART.items():
         build_effect(art, EFFECT_INK).save(EFFECTS / f"{name}.png")
-    build_ellipse((20, 8), None).save(EFFECTS / "shadow.png")
-    build_ellipse((30, 12), 2).save(EFFECTS / "ring.png")
     if args.preview:
         save_preview(atlases, args.preview, args.zoom)
 

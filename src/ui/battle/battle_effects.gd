@@ -48,12 +48,12 @@ static func charm(parent: Node, at: Vector2) -> void:
 
 
 ## Pękający lód: odłamki spadają na boki, a nad nimi unosi się szron.
-static func shatter(parent: Node, at: Vector2) -> void:
-	var shards := _create_burst(parent, at, 16, 0.6)
+static func shatter(parent: Node, at: Vector2, extents: Vector2) -> void:
+	var shards := _create_burst(parent, at, roundi(extents.x * 0.4), 0.6)
 	shards.texture = ICE_SHARD
 	shards.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	shards.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	shards.emission_rect_extents = Vector2(42.0, 54.0)
+	shards.emission_rect_extents = extents
 	shards.gravity = Vector2(0.0, 620.0)
 	shards.initial_velocity_min = 90.0
 	shards.initial_velocity_max = 210.0
@@ -66,15 +66,15 @@ static func shatter(parent: Node, at: Vector2) -> void:
 	burst(parent, at, Color("a8ecff"), 12, 1.2)
 
 
-## Drobinki szronu krążące wokół bryły lodu o wysokości [param height].
-static func create_frost(height: float) -> CPUParticles2D:
+## Drobinki szronu krążące wokół bryły lodu o wymiarach [param size].
+static func create_frost(size: Vector2) -> CPUParticles2D:
 	var frost := CPUParticles2D.new()
-	frost.position.y = -height * 0.45
+	frost.position.y = -size.y * 0.45
 	frost.z_index = Z_PARTICLES
 	frost.amount = 10
 	frost.lifetime = 1.2
 	frost.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	frost.emission_rect_extents = Vector2(58.0, height * 0.45)
+	frost.emission_rect_extents = size * Vector2(0.48, 0.45)
 	frost.direction = Vector2.UP
 	frost.spread = 60.0
 	frost.gravity = Vector2(0.0, 14.0)

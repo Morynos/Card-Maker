@@ -1,6 +1,6 @@
 class_name UnitView
 extends Node2D
-## Jednostka na planszy: cień, pierścień drużyny, model i stan nad nim. Początek układu to stopy.
+## Jednostka na planszy: cień i znacznik drużyny, model i stan nad nim. Początek układu to stopy.
 ##
 ## Pokazuje walkę z opóźnieniem potrzebnym na zamach i lot pocisku, dlatego HP i stronę
 ## trzyma osobno od [BattleUnit]: zmieniają się dopiero, gdy cios dotrze.
@@ -11,9 +11,6 @@ const TEAM_COLORS: Dictionary[BattleUnit.Team, Color] = {
 	BattleUnit.Team.PLAYER: Color("35d6e0"),
 	BattleUnit.Team.ENEMY: Color("ff4a43"),
 }
-const RING := preload("res://assets/units/effects/ring.png")
-const SHADOW := preload("res://assets/units/effects/shadow.png")
-const PIXEL := 3.0
 const CHARM_COLOR := Color("ff6fc4")
 const DAMAGE_COLOR := Color("fff3d0")
 const ABILITY_COLOR := Color("ffc531")
@@ -26,9 +23,9 @@ const LUNGE_DISTANCE := 46.0
 const POP_TIME := 0.35
 const POP_HEIGHT := 54.0
 const DEATH_TIME := 0.3
-## Od tej wysokości jednostka jest ogromna: ma szerszy pasek, większy cień i bryłę lodu.
+## Od tej wysokości jednostka jest ogromna: ma szerszy pasek i łagodniejszy błysk trafienia.
 const HUGE_HEIGHT := 200.0
-const HUGE_SCALE := 2.0
+const HUGE_BAR_SCALE := 2.0
 const ABSORB_TURNS := 1.1
 
 var unit: BattleUnit
@@ -37,6 +34,7 @@ var shown_hp: int
 var is_dying := false
 ## Ukryta, dopóki nie wyskoczy z karty albo z wiru fuzji.
 var is_waiting := false
+var ground := GroundMarker.new()
 var model := UnitModel.new()
 var status := UnitStatus.new()
 ## Lód wokół zamrożonej jednostki albo null.
@@ -47,7 +45,6 @@ var _pending_hits := 0
 var _text_side := 1.0
 var _ring_color: Color
 var _move_tween: Tween
-var _base_scale := 1.0
 
 
 func setup(p_unit: BattleUnit) -> void:
@@ -58,12 +55,14 @@ func setup(p_unit: BattleUnit) -> void:
 	_ring_color = TEAM_COLORS[shown_team]
 	model.setup(unit.definition)
 	_face(shown_team == BattleUnit.Team.ENEMY)
+	ground.setup(model)
+	ground.ring_color = _ring_color
+	add_child(ground)
 	add_child(model)
 	status.color = _ring_color
 	status.icon_height = unit.definition.model_height
 	if unit.definition.model_height >= HUGE_HEIGHT:
-		_base_scale = HUGE_SCALE
-		status.bar_width *= HUGE_SCALE
+		status.bar_width *= HUGE_BAR_SCALE
 	# Paski zostają czytelne także pod modelem stojącym niżej.
 	status.z_index = 1
 	add_child(status)
@@ -89,8 +88,7 @@ func is_frozen() -> bool:
 func freeze() -> void:
 	if is_frozen():
 		return
-	ice = IceBlock.new()
-	ice.scale = Vector2.ONE * _base_scale
+	ice = IceBlock.new(ground.shadow_size.x)
 	add_child(ice)
 	# Paski HP zostają na wierzchu bryły.
 	move_child(ice, status.get_index())
@@ -192,7 +190,7 @@ func take_hit(damage: int, is_ability: bool, direction: Vector2, color: Color) -
 	shown_hp = maxi(shown_hp - damage, 0)
 	status.drop_to(float(shown_hp) / unit.max_hp)
 	# Olbrzym obrywa od kilku wrogów naraz; pełny błysk zalewałby bielą pół planszy.
-	model.flash(Color.WHITE, UnitModel.FLASH_TIME, 1.0 if _base_scale < HUGE_SCALE else 0.35)
+	model.flash(Color.WHITE, UnitModel.FLASH_TIME, 1.0 if unit.definition.model_height < HUGE_HEIGHT else 0.35)
 	model.shake(direction)
 	BattleEffects.burst(get_parent(), get_chest(), color, 6)
 	BattleEffects.float_text(
@@ -239,9 +237,6 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var pixel := PIXEL * _base_scale
-	draw_texture_rect(SHADOW, Rect2(-SHADOW.get_size() * pixel / 2.0, SHADOW.get_size() * pixel), false, Color(0, 0, 0, 0.4))
-	draw_texture_rect(RING, Rect2(-RING.get_size() * pixel / 2.0, RING.get_size() * pixel), false, _ring_color)
 	if unit.is_spectral:
 		for i in 3:
 			var glow := Vector2(40.0, unit.definition.model_height * 0.55) * (1.0 - 0.22 * i)
@@ -257,8 +252,8 @@ func _face(is_left: bool) -> void:
 
 func _set_team_color(color: Color) -> void:
 	_ring_color = color
+	ground.ring_color = color
 	status.color = color
-	queue_redraw()
 
 
 func _restart_move_tween() -> void:

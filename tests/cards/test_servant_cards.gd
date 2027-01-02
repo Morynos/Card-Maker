@@ -56,7 +56,7 @@ func test_models_have_all_clips_and_the_right_way_of_fighting() -> void:
 	for unit in _get_models():
 		var sprite: AnimatedSprite2D = autofree(unit.battle_model.instantiate())
 		var frames := sprite.sprite_frames
-		assert_eq([frames.get_frame_count(&"idle"), frames.get_frame_count(&"walk"), frames.get_frame_count(&"attack")], [2, 4, 3])
+		assert_eq([frames.get_frame_count(&"idle"), frames.get_frame_count(&"walk"), frames.get_frame_count(&"attack")], [4, 4, 4])
 		assert_false(frames.get_animation_loop(&"attack"))
 		assert_eq(sprite.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
 		assert_eq(sprite.scale, Vector2.ONE * 3.0, "ten sam rozmiar piksela co u reszty")

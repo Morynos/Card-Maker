@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/ui/battle/unit_sprite.gd" id="script"]
 [ext_resource type="SpriteFrames" path="res://assets/units/succubi/succubus_hunter.tres" id="frames"]
 
 [node name="succubus_hunter" type="AnimatedSprite2D"]
@@ -8,4 +9,7 @@ scale = Vector2(3, 3)
 sprite_frames = ExtResource("frames")
 animation = &"idle"
 centered = false
-offset = Vector2(-36, -55)
+offset = Vector2(-40, -58)
+script = ExtResource("script")
+shadow_size = Vector2i(20, 7)
+hover = 0

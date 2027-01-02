@@ -19,6 +19,6 @@ attack_speed = 1.0
 range = 1
 mana = 55
 battle_model = ExtResource("3")
-model_height = 138.0
+model_height = 144.0
 shape = 1
 color = Color(0.38, 0.55, 0.3, 1)

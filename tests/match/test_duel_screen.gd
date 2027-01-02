@@ -362,9 +362,8 @@ func test_every_succubus_has_an_animated_model() -> void:
 	var melee: Array[StringName] = [&"succubus_brawler", &"succubus_tavern", &"succubus_frost"]
 	for definition in SUCCUBI.cards:
 		var sprite: AnimatedSprite2D = autofree(definition.battle_model.instantiate())
-		assert_between(sprite.sprite_frames.get_frame_count(&"idle"), 2, 4)
-		assert_eq(sprite.sprite_frames.get_frame_count(&"walk"), 4)
-		assert_between(sprite.sprite_frames.get_frame_count(&"attack"), 2, 3)
+		for clip: StringName in [&"idle", &"walk", &"attack"]:
+			assert_eq(sprite.sprite_frames.get_frame_count(clip), 4)
 		assert_false(sprite.sprite_frames.get_animation_loop(&"attack"))
 		assert_eq(sprite.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
 		# Pivot na środku klatki, więc flip_h nie przesuwa stóp.

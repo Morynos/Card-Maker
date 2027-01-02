@@ -1,194 +1,247 @@
-"""Majordomus: wirująca masa czarnej energii, z której sterczą dziesiątki rąk, a w głębi świecą oczy.
+"""Majordomus: kłębiąca się masa czarnej energii o fioletowo-białych krawędziach, z rojem rąk i gronem świecących oczu.
 
-Nie ma sylwetki człowieka. Rysunek jest ponad dwa razy większy od zwykłego Sługusa,
-więc ma własną klatkę, ale tę samą siatkę pikseli i te same pozy co reszta.
+Nie ma sylwetki człowieka. Jest ok. 2,4 raza wyższy od zwykłej jednostki, ale ma tę samą siatkę pikseli i te same pozy.
 """
 
 import math
 
 import numpy as np
+from scipy import ndimage
 
-from succubi_art import Succubus as Posed
-from succubi_art import ramps
+from fighter import Fighter
 
-CENTER = (0, -47)
-TAU = math.tau
+CENTER = (0, -43)
+RADIUS = 25
+REACH = (49, 28, 37)  # zasięg dłoni w bok, w górę i w dół od środka masy
 
-# Ręce: kąt wyjścia z masy, długość, wygięcie, rozmiar dłoni i to, czy są przed masą.
+# Ręce w powietrzu: kąt (0 = w prawo, 90 = w dół), zasięg, grubość, wygięcie, warstwa (0 = z tyłu, 2 = przed masą).
 ARMS = [
-    (-2.75, 30, -0.5, 1.0, False), (-2.25, 31, 0.5, 1.1, False), (-1.75, 27, -0.45, 1.0, False), (-1.3, 28, 0.5, 1.1, False), (-0.8, 31, -0.4, 1.0, False),
-    (-0.3, 33, 0.45, 1.1, False), (0.3, 32, -0.5, 1.0, False), (2.75, 32, 0.5, 1.1, False), (3.3, 34, -0.35, 1.0, False),
-    (-2.45, 20, 0.7, 1.25, True), (-0.55, 22, -0.7, 1.3, True), (0.55, 25, 0.55, 1.35, True), (2.5, 24, -0.6, 1.3, True), (-1.5, 17, 0.6, 1.15, True),
+    (-172, 1.00, 3.4, 0.5, 0), (-154, 1.06, 3.2, -0.5, 0), (-136, 1.00, 3.4, 0.45, 0), (-118, 1.10, 3.2, -0.4, 0), (-102, 0.98, 3.2, 0.4, 0),
+    (-84, 1.08, 3.4, -0.4, 0), (-66, 1.00, 3.2, 0.45, 0), (-48, 1.08, 3.4, -0.45, 0), (-30, 1.02, 3.2, 0.5, 0), (-12, 1.08, 3.4, -0.5, 0),
+    (8, 1.00, 3.4, 0.5, 0), (26, 1.06, 3.2, -0.5, 0), (154, 1.08, 3.2, 0.5, 0), (172, 1.10, 3.4, -0.5, 0),
+    (-150, 0.84, 4.4, -0.7, 2), (-98, 0.86, 4.0, 0.8, 2), (-34, 0.86, 4.6, 0.65, 2), (18, 0.84, 4.6, -0.7, 2), (160, 0.86, 4.6, 0.7, 2),
 ]
-# Oczy w głębi: położenie względem środka, promień i kierunek spojrzenia.
-EYES = [(6, -5, 6.0), (-10, -9, 3.6), (-4, 7, 3.0), (14, 8, 3.2), (17, -11, 2.4), (-16, 3, 2.2), (2, -18, 2.4), (5, 17, 2.0), (-10, 15, 1.8)]
+# Ręce oparte o ziemię: położenie dłoni, grubość, faza kroku i warstwa.
+LEGS = [(-36, 3.6, 0.0, 0), (-9, 3.4, 0.55, 0), (16, 3.4, 0.2, 0), (38, 3.6, 0.7, 0), (-24, 4.8, 0.5, 2), (27, 4.8, 0.0, 2)]
+# Oczy skupione w głębi: położenie, wzór i klatka bezczynności, w której mrugają.
+EYES = [(-3, -3, "big", 9), (9, -6, "mid", 2), (7, 5, "mid", 9), (-12, -8, "mid", 1), (-10, 6, "low", 3), (16, 1, "low", 0), (1, -13, "low", 9), (-1, 9, "low", 2), (-17, 0, "dot", 2), (15, -12, "dot", 9), (-7, 14, "dot", 9), (-7, -15, "dot", 3)]
+SHAPES = {
+    "big": """
+        ..mmmmm..
+        .mpwwwpm.
+        mpwwkwwpm
+        mpwwkwwpm
+        .mpwkwpm.
+        ..mmmmm..
+    """,
+    "mid": """
+        .mmmm.
+        mpwkwm
+        mpwkwm
+        .mmmm.
+    """,
+    "low": """
+        .mm.
+        mwkm
+        .mm.
+    """,
+    "dot": """
+        pw
+    """,
+}
+INK = {"m": ("eye", 1), "p": ("eye", 2), "w": ("eye", 4), "k": ("eye", 0)}
 
 
-class VoidPalette:
-    RAMPS = {
-        "void": "06030c 0e0818 1a0f2c 2a1846 40246c 6236a0 9058d8 c896ff",
-        "arm": "06030c 100a1c 1c122e 2e1c4a 4a2e78 7c50bc",
-        "eye": "30083c 8c1c9c f040e0 ffa0ff fff0ff",
+class Majordomus(Fighter):
+    palette = {
+        "void": "5626a8 07040f 0f081d 1a0f33 2c1958 5228a0 9458f0 d8baff ffffff",
+        "arm": "5626a8 07040f 120a22 211340 3f2280 7c48dc c8a4ff",
+        "back": "3c1c7c 07040f 0d0719 180e30 2c1a5a 5630a4 9468e0",
+        "eye": "2a0648 a030f0 e48cff ffd8ff ffffff",
+        "smear": "5626a8 9650f4 d4b0ff ffffff",
     }
-
-
-class Majordomus(Posed):
-    palette = ramps(VoidPalette)
-    size = (224, 124)
-    pivot = (112, 116)
+    glow = ("smear",)
+    size = (248, 134)
+    pivot = (124, 122)
+    shadow = (64, 15)
+    hover = 3
     scene_resources = """
 [sub_resource type="Gradient" id="void"]
-offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
-colors = PackedColorArray(0.72, 0.45, 1, 0, 0.56, 0.3, 0.92, 1, 0.12, 0.05, 0.22, 0.95, 0.02, 0.01, 0.05, 0)
-
-[sub_resource type="Curve" id="shrink"]
-_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.15, 0.5, 0.85)
+colors = PackedColorArray(0.85, 0.73, 1, 1, 0.58, 0.35, 0.94, 1, 0.34, 0.15, 0.66, 1, 0.1, 0.06, 0.2, 1)
 """
-    # Cząsteczki są w pikselach rysunku, bo cała scena jest już powiększona.
+    # Iskry mają dokładnie jeden piksel rysunku, bo cała scena jest już powiększona.
     scene_nodes = """
 [node name="Particles" type="CPUParticles2D" parent="."]
-position = Vector2(0, -44)
-amount = 64
-lifetime = 1.6
-preprocess = 1.6
+position = Vector2(0, -42)
+amount = 36
+lifetime = 1.5
+preprocess = 1.5
 local_coords = true
 emission_shape = 2
-emission_sphere_radius = 50.0
+emission_sphere_radius = 42.0
 direction = Vector2(0, -1)
 spread = 180.0
-gravity = Vector2(0, -16)
-initial_velocity_min = 6.0
-initial_velocity_max = 18.0
-orbit_velocity_min = 0.06
-orbit_velocity_max = 0.16
-scale_amount_min = 2.0
-scale_amount_max = 4.0
-scale_amount_curve = SubResource("shrink")
+gravity = Vector2(0, -14)
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+orbit_velocity_min = 0.05
+orbit_velocity_max = 0.14
 color_ramp = SubResource("void")
 """
 
-    def __init__(self, pose):
-        self.phase = {"rest": 0.0, "breathe": 0.5, "windup": 0.2, "strike": 0.6, "recover": 0.9}.get(pose.name)
-        if self.phase is None:
-            self.phase = {(5, 0): 0.0, (1, 0): 0.25, (-5, -1): 0.5, (0, -3): 0.75}[pose.near]
-        super().__init__(pose)
-
     def draw(self):
-        strike, windup = self.pose.name == "strike", self.pose.name == "windup"
-        self.cx = CENTER[0] + {"windup": -5, "strike": 9, "recover": 3}.get(self.pose.name, 0)
-        self.cy = CENTER[1] + {"breathe": 1, "windup": -2}.get(self.pose.name, 0) - (1 if self.pose.name == "pass" else 0)
-        self.stretch = 1.16 if strike else 0.94 if windup else 1.0
-        self.roots()
-        for i, arm in enumerate(ARMS):
-            if not arm[4]:
-                self.reach(i, arm)
+        p = self.pose
+        # Przesunięcie masy, jej rozciągnięcie w poziomie i pionie.
+        dx, dy, self.sx, self.sy = self.by_pose(
+            {"idle": [(0, 0, 1, 1), (0, -1, 1.03, 1.03), (0, 0, 1.05, 1), (0, 1, 1.02, 0.97)][p.i % 4],
+             "walk": [(4, 3, 1.14, 0.9), (1, -2, 0.96, 1.06), (4, 3, 1.14, 0.9), (1, -2, 0.96, 1.06)][p.i % 4]}.get(p.clip),
+            windup=(-9, -2, 0.92, 1.06), strike=(13, 2, 1.22, 0.92), follow=(10, 2, 1.12, 0.95), recover=(3, 0, 1.02, 1),
+        )
+        self.cx, self.cy = CENTER[0] + dx, CENTER[1] + dy
+        self.phase = p.turn + {"walk": 0.8, "attack": 1.6}.get(p.clip, 0)
+        self.limbs(0)
         self.mass()
-        for eye in EYES:
-            self.eye(*eye)
-        for i, arm in enumerate(ARMS):
-            if arm[4]:
-                self.reach(i, arm)
-        if strike:
+        self.eyes()
+        self.limbs(2)
+        if p.name in ("strike", "follow"):
             self.slashes()
 
-    def radius(self, angle):
-        """Postrzępiony brzeg masy; faluje z fazą, a w ciosie ciągnie się w stronę wroga."""
-        turn = self.phase * TAU
-        base = 30 + 2.6 * np.sin(3 * angle + turn) + 1.8 * np.sin(5 * angle - turn) + 1.4 * np.sin(8 * angle + turn)
-        return base * (1 + (self.stretch - 1) * np.cos(angle))
+    def limbs(self, layer):
+        for k, leg in enumerate(LEGS):
+            if leg[3] == layer:
+                self.crawl(k, *leg)
+        for k, arm in enumerate(ARMS):
+            if arm[4] == layer:
+                self.reach(k, *arm)
 
-    def roots(self):
-        """Smugi, którymi masa dotyka ziemi: bez nich wisiałaby w powietrzu."""
-        for i, (x, width) in enumerate([(-24, 5), (-13, 7), (0, 9), (12, 7), (23, 5)]):
-            sway = 2.5 * math.sin(self.phase * TAU + i * 1.7)
-            bottom = -1 - (i % 2) * 2
-            self.f.limb([(self.cx + x * 0.7, self.cy + 18), (x * 0.9 + sway, self.cy + 34), (x * 1.15 - sway * 0.6, bottom - 1)], width, "void", 2, end_width=1.6)
-            self.f.line([(self.cx + x * 0.7 - 1, self.cy + 24), (x * 0.9 + sway - 1, self.cy + 34)], "void", 4)
+    # Masa
+
+    def rim(self, a):
+        """Promień masy pod kątem [a]: garby wędrują po brzegu z każdą klatką."""
+        t = self.phase
+        return RADIUS - 2.4 + 5.0 * abs(math.sin(4.5 * a + t / 2)) + 1.6 * math.sin(3 * a - t)
 
     def mass(self):
-        f = self.f
-        ys, xs = np.mgrid[0:f.h, 0:f.w] + 0.5
-        dx, dy = xs - f.pivot[0] - self.cx, ys - f.pivot[1] - self.cy
+        s, t = self.s, self.phase
+        # Strugi spływają z masy ku ziemi i zwężają się jak dym.
+        for k, (x, low) in enumerate(((-19, -9), (-5, -4), (8, -7), (21, -10))):
+            drip = 2.4 * math.sin(t + k * 1.9)
+            s.tube([(self.cx + x * 0.8, self.cy + 14, 13), (self.cx + x * 0.95, self.cy + 24, 9), (x * 1.05 + drip, low - 7, 5), (x * 1.1 - drip, low, 1.4)], "void", (1, 2, 3, 6))
+        # Jęzory energii odrywają się od brzegu i zawijają zgodnie z wirem.
+        for k in range(7):
+            a = k * math.tau / 7 + t / 7
+            points = [(self.cx + math.cos(a + j * 0.2) * (self.rim(a) - 4 + j * j * 0.75) * self.sx, self.cy + math.sin(a + j * 0.2) * (self.rim(a) - 4 + j * j * 0.75) * self.sy, 7.5 - j * 1.6) for j in range(5)]
+            s.tube(points, "void", (1, 2, 3, 6))
+        ring = [(self.cx + math.cos(a) * self.rim(a) * self.sx, self.cy + math.sin(a) * self.rim(a) * self.sy) for a in np.linspace(0, math.tau, 72, endpoint=False)]
+        mask = s.blob(ring, "void", 1)
+        ys, xs = np.mgrid[0:s.h, 0:s.w] + 0.5
+        dx, dy = (xs - s.pivot[0] - self.cx) / self.sx, (ys - s.pivot[1] - self.cy) / self.sy
         angle, distance = np.arctan2(dy, dx), np.hypot(dx, dy)
-        edge = self.radius(angle)
-        mask = distance < edge
-        depth = distance / edge
-        # Ramiona wiru zwijają się do środka; jasność rośnie ku górze po lewej.
-        swirl = np.sin(3 * angle - distance * 0.33 + self.phase * TAU) + 0.5 * np.sin(5 * angle + distance * 0.5 + self.phase * TAU)
-        light = (-dx * 0.55 - dy * 0.83) / 27
-        tones = np.round(2.3 + swirl * (0.6 + depth * 1.6) + light * 1.0 * depth)
-        tones[depth < 0.34] = np.minimum(tones[depth < 0.34], 1)
-        f._paint(mask, "void", np.clip(tones, 1, 6).astype(int), 0)
-        # Strzępy, które wir odrywa od brzegu
-        for arm in range(3):
-            points = []
-            for step in range(9):
-                a = -0.9 + arm * TAU / 3 + step * 0.17 - self.phase * TAU / 3
-                r = self.radius(a) - 3 + step * 1.5
-                points.append((self.cx + math.cos(a) * r, self.cy + math.sin(a) * r))
-            f.limb(points, 5.0, "void", 3, end_width=1.0)
-        # Iskry na grzbietach wiru
-        for i in range(16):
-            a = i * 2.4 + self.phase * TAU / 3
-            r = 9 + (i * 7) % 16
-            f.put(self.cx + math.cos(a) * r, self.cy + math.sin(a) * r, "void", 7 if i % 3 == 0 else 6)
+        depth = ndimage.distance_transform_edt(mask)
+        light = (-dx * 0.55 - dy * 0.83) / RADIUS
+        # Ramiona wiru: dwa czyste tony na czerni, przygaszone w środku, żeby oczy świeciły na ciemnym tle.
+        swirl = np.sin(3 * angle + distance * 0.34 - t)
+        level = np.where(swirl > 0.35, 3, np.where(swirl > -0.25, 2, 1))
+        level = np.where((swirl > 0.8) & (distance > 13), 4, level)
+        level = np.where(distance < 11, np.minimum(level, 2), level)
+        # Brzeg: od fioletu po biel od strony światła.
+        level = np.where(depth <= 3, np.maximum(level, np.where(light > 0.1, 5, 4)), level)
+        level = np.where(depth <= 1.5, np.where(light > 0.55, 8, np.where(light > 0, 7, np.where(light > -0.6, 6, 5))), level)
+        s.level[mask] = s._clean(level, mask)[mask]
 
-    def eye(self, x, y, size):
-        x, y = self.cx + x * self.stretch, self.cy + y
-        self.f.limb([(x - size * 0.45, y), (x + size * 0.45, y)], size * 1.5 + 1.6, "void", 1, None)
-        self.f.limb([(x - size * 0.45, y + size * 0.12), (x + size * 0.45, y - size * 0.12)], size * 1.15, "eye", 2, 1)
-        self.f.limb([(x, y), (x + 0.6, y)], size * 0.66, "eye", 3, None)
-        if size > 2.1:
-            self.f.line([(x + 0.8, y - size * 0.34), (x + 0.8, y + size * 0.34)], "eye", 0 if size > 2.5 else 4)
-            self.f.put(x - size * 0.3, y - size * 0.25, "eye", 4)
+    def eyes(self):
+        p = self.pose
+        look = self.by_pose({"walk": 1}.get(p.clip, (0, 1, 1, 0)[p.i % 4]), windup=-1, strike=2, follow=2)
+        for x, y, shape, blink in EYES:
+            art = [line.strip() for line in SHAPES[shape].strip().splitlines()]
+            x, y = self.cx + x * self.sx + look - len(art[0]) / 2, self.cy + y * self.sy - len(art) / 2
+            if p.clip == "idle" and p.i == blink:
+                self.s.line([(x + 0.5, y + len(art) / 2), (x + len(art[0]) - 0.5, y + len(art) / 2)], "eye", 1)
+            else:
+                self.s.stamp(SHAPES[shape], x, y, INK)
 
-    def reach(self, i, arm):
-        angle, length, bend, scale, front = arm
-        turn = self.phase * TAU + i * 1.9
-        angle += 0.11 * math.sin(turn)
-        length += 2.5 * math.cos(turn)
-        target = (math.cos(angle) * (24 + length), math.sin(angle) * (24 + length) * 0.86)
-        if self.pose.name == "windup":
-            # Wszystkie ręce cofają się i unoszą do ciosu.
-            target = (target[0] * 0.62 - 22, target[1] * 0.8 - 13)
-        elif self.pose.name == "strike":
-            row = i / (len(ARMS) - 1) - 0.5
-            target = (46 + 24 * math.cos(row * 2.6) + (i % 3) * 6, row * 92) if i not in (0, 8, 7) else (target[0] * 0.75, target[1] * 0.75)
-        elif self.pose.name == "recover":
-            target = (target[0] * 0.7 + 21, target[1] * 0.85 + 2)
-        start = (self.cx + math.cos(angle) * (17 if front else 20), self.cy + math.sin(angle) * (17 if front else 20))
-        if self.pose.name == "strike" and i not in (0, 8, 7):
-            start = (self.cx + 19 - abs(row) * 14, self.cy + row * 42)
-        end = (self.cx + target[0], min(self.cy + target[1], -11))
-        mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
-        dx, dy = end[0] - start[0], end[1] - start[1]
-        elbow = (mx - dy * bend, my + dx * bend)
-        if self.pose.name == "strike":
-            elbow = (mx, my + (7 if i % 2 else -7))
-        tone = 3 if front else 2
-        width = 4.6 * scale if front else 4.0 * scale
-        # Gięta ręka bez łokcia: łuk przez punkt zgięcia.
-        curve = [tuple(start[k] * (1 - t) ** 2 + elbow[k] * 2 * t * (1 - t) + end[k] * t * t for k in (0, 1)) for t in np.linspace(0, 1, 9)]
-        self.f.limb(curve, width, "arm", tone, end_width=width * 0.62)
-        self.hand(end, math.atan2(end[1] - elbow[1], end[0] - elbow[0]), scale * 1.15, tone + 1, self.pose.name == "strike")
+    # Ręce
 
-    def hand(self, at, angle, scale, tone, grabbing):
-        """Dłoń z czterema długimi palcami i kciukiem."""
-        x, y = at
-        spread = 0.24 if grabbing else 0.36
-        for finger in range(-2, 2):
-            a = angle + (finger + 0.5) * spread * 1.6
-            knuckle = (x + math.cos(a) * 4.2 * scale, y + math.sin(a) * 4.2 * scale)
-            tip_angle = a + (0.5 if finger < 0 else -0.5) * (0.5 if grabbing else 0.9)
-            tip = (knuckle[0] + math.cos(tip_angle) * 4.4 * scale, knuckle[1] + math.sin(tip_angle) * 4.4 * scale)
-            self.f.limb([(x, y), knuckle, tip], 2.3 * scale, "arm", tone, end_width=1.0)
-        thumb = angle + 1.5
-        self.f.limb([(x, y), (x + math.cos(thumb) * 4.5 * scale, y + math.sin(thumb) * 4.5 * scale)], 2.2 * scale, "arm", tone, end_width=1.0)
-        self.f.limb([(x, y), (x + math.cos(angle) * 1.5, y + math.sin(angle) * 1.5)], 4.6 * scale, "arm", tone, None)
-        self.f.put(x - 1, y - 1, "arm", 5)
+    def reach(self, k, degrees, far, width, bend, layer):
+        """Ręka wijąca się w powietrzu; w ataku rój cofa się, a potem uderza wachlarzem w stronę wroga."""
+        p, a = self.pose, math.radians(degrees)
+        wave = math.sin(self.phase + k * 2.4)
+        a += 0.13 * wave
+        far += 0.06 * math.cos(self.phase + k * 1.7)
+        up = REACH[1] if math.sin(a) < 0 else REACH[2]
+        tip = (math.cos(a) * REACH[0] * far, math.sin(a) * up * far)
+        hold = 0.88 if layer else 0.6
+        root = (math.cos(a) * RADIUS * hold, math.sin(a) * RADIUS * hold)
+        attackers = sorted((math.sin(math.radians(arm[0])), n) for n, arm in enumerate(ARMS) if math.cos(math.radians(arm[0])) > -0.85 or arm[4])
+        rank = [n for _, n in attackers]
+        attacks = k in rank
+        if p.name == "windup":
+            tip = (tip[0] * 0.66 - 14, tip[1] * 0.96 - 5)
+            bend *= 1.5
+        elif p.name in ("strike", "follow") and attacks:
+            spread = (rank.index(k) / (len(rank) - 1) - 0.5) * (1.9 if p.name == "strike" else 2.1)  # miejsce w wachlarzu
+            length = (66 if rank.index(k) % 2 else 54) * (1 if p.name == "strike" else 0.84)
+            tip = (math.cos(spread) * length, math.sin(spread) * length * 0.72 + (0 if p.name == "strike" else 5))
+            root = (math.cos(spread * 1.3) * RADIUS * hold, math.sin(spread * 1.3) * RADIUS * hold)
+            bend *= 0.35 if p.name == "strike" else 0.7
+        elif p.name == "strike":
+            tip = (tip[0] * 0.8, tip[1] * 0.9)
+        elif p.name == "recover":
+            tip = (tip[0] * 0.88 + 7, tip[1] * 0.95)
+        end = (self.cx + tip[0], min(self.cy + tip[1], -7))
+        self.limb((self.cx + root[0], self.cy + root[1]), end, width, bend * (1 + 0.3 * wave), layer, claw=p.name == "strike")
+
+    def crawl(self, k, x, width, offset, layer):
+        """Ręka podpierająca masę: w marszu przekłada się jak odnóże, w bezczynności ugniata ziemię."""
+        p = self.pose
+        cycle = p.turn + offset * math.tau
+        lift = 0.0
+        if p.clip == "walk":
+            x += math.cos(cycle) * 8 + 2
+            lift = max(math.sin(cycle), 0) * 8
+        elif p.clip == "idle":
+            lift = max(math.sin(cycle), 0) * 1.6
+        else:
+            x += self.by_pose(0, windup=-3, strike=4, follow=4, recover=1)
+        root = (self.cx + x * 0.6, self.cy + RADIUS * (0.95 - abs(x) / 90))
+        out = 1 if x > self.cx * 0.3 else -1
+        self.limb(root, (x, -5 - lift), width, -out * 0.24, layer, down=True)
+
+    def limb(self, root, end, width, bend, layer, down=False, claw=False):
+        """Miękkie ramię w kształcie S z dłonią o czterech palcach i kciuku."""
+        s, ramp = self.s, "arm" if layer else "back"
+        dx, dy = end[0] - root[0], end[1] - root[1]
+        first = (root[0] + dx * 0.35 - dy * bend * 0.75, root[1] + dy * 0.35 + dx * bend * 0.75)
+        second = (root[0] + dx * 0.75 - dy * bend * 0.3, root[1] + dy * 0.75 + dx * bend * 0.3)
+        tones = (1, 2, 3, 5) if layer else (1, 1, 2, 4)
+        s.tube([(*root, width + 1.2), (*first, width + 0.3), (*second, width - 0.6), (*end, width - 1.2)], ramp, tones)
+        angle = math.radians(90) if down else math.atan2(end[1] - second[1], end[0] - second[0])
+        size = 0.82 + width * 0.09
+        spread = 0.36 if claw else 0.52
+        fingers = [(-1.6, 6.2), (-0.5, 8.4), (0.5, 8.2), (1.6, 6.0)]
+        if down:  # palce rozłożone płasko na ziemi
+            spread, fingers = 0.8, [(-1.5, 7.6), (-0.6, 4.6), (0.6, 4.6), (1.5, 7.6)]
+        shapes = []
+        for turn, length in fingers:
+            a = angle + turn * spread
+            knuckle = (end[0] + math.cos(a) * length * 0.55 * size, end[1] + math.sin(a) * length * 0.55 * size)
+            curl = a - math.copysign(0.1 if claw else 0.3, turn)
+            shapes.append((knuckle, (knuckle[0] + math.cos(curl) * length * 0.5 * size, knuckle[1] + math.sin(curl) * length * 0.5 * size)))
+        # Najpierw kontur całej dłoni, potem czysty środek, więc palce nie zamieniają się w kratkę.
+        s.ball(*end, 2.0 * size, 1.9 * size, ramp, tones[1])
+        for edge in (0, None):
+            for knuckle, tip in shapes:
+                s.tube([(*end, 1.8), (*knuckle, 1.5), (*tip, 1.0)], ramp, tones[1], smooth=False, edge=edge)
+        s.ball(*end, 1.9 * size, 1.8 * size, ramp, tones[1:], edge=None)
+        for _, tip in shapes:
+            s.dots([tip], ramp, 6 if layer else 5)
 
     def slashes(self):
-        for radius, span, tone in ((84, 0.5, 6), (80, 0.36, 5)):
-            points = [(self.cx + math.cos(a) * radius, self.cy + 2 + math.sin(a) * radius * 0.62) for a in np.linspace(-span, span, 12)]
-            self.f.line(points, "void", tone)
+        """Fioletowo-białe smugi po ciosie roju."""
+        s, strike = self.s, self.pose.name == "strike"
+        for y, r, a, b in ((-64, 62, -34, 8), (-43, 74, -18, 14), (-24, 62, -8, 30)):
+            s.arc(self.cx, y + 2, r, a, b, 7 if strike else 2.4, "smear", (0, 1, 2, 3) if strike else (0, 1), squash=0.8)
+        for x, y in ((66, -88), (76, -68), (80, -44), (76, -20)):
+            s.dots([(self.cx + x - (0 if strike else 4), y)], "smear", 2)
