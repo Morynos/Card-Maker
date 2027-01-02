@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/battle/test_deck_picker.gd" id="picker"]
 [ext_resource type="Resource" path="res://data/cards/all_cards.tres" id="catalog"]
-[ext_resource type="Resource" path="res://data/match/succubus_test_match.tres" id="config"]
+[ext_resource type="Resource" path="res://data/match/test_duel.tres" id="config"]
 [ext_resource type="Theme" path="res://scenes/cards/card_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://src/ui/match/synergy_panel.gd" id="synergy_panel"]
 
@@ -41,32 +41,36 @@ theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Margin/Rows"]
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="Margin/Rows/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.965, 0.812, 0.369, 1)
-theme_override_font_sizes/font_size = 48
-text = "Wybierz drużynę"
+theme_override_constants/separation = 8
 
 [node name="Presets" type="HBoxContainer" parent="Margin/Rows/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FillButton" type="Button" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Dopełnij losowo do 30"
 
 [node name="ClearButton" type="Button" parent="Margin/Rows/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 64)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 focus_mode = 0
+theme_override_font_sizes/font_size = 22
 text = "Wyczyść"
 
 [node name="BackButton" type="Button" parent="Margin/Rows/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 64)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 focus_mode = 0
+theme_override_font_sizes/font_size = 22
 text = "Wróć"
 
 [node name="Columns" type="HBoxContainer" parent="Margin/Rows"]
@@ -87,12 +91,12 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 6
 mouse_filter = 2
-theme_override_constants/h_separation = 12
+theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 12
-columns = 4
+columns = 5
 
 [node name="Side" type="VBoxContainer" parent="Margin/Rows/Columns"]
-custom_minimum_size = Vector2(352, 0)
+custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
@@ -101,7 +105,7 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
-text = "Wybrano: 0/6"
+text = "Talia: 0 / 30"
 
 [node name="SynergyScroll" type="ScrollContainer" parent="Margin/Rows/Columns/Side"]
 layout_mode = 2
@@ -116,7 +120,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 16
 script = ExtResource("synergy_panel")
-text_size = 24
+text_size = 20
 
 [node name="StartButton" type="Button" parent="Margin/Rows/Columns/Side"]
 unique_name_in_owner = true
@@ -124,5 +128,5 @@ custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"FightButton"
-theme_override_font_sizes/font_size = 48
-text = "Rozpocznij walkę"
+theme_override_font_sizes/font_size = 40
+text = "Rozpocznij mecz"

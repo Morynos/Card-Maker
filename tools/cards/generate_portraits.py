@@ -25,6 +25,12 @@ PORTRAITS = {
     "frost_goblin_eskimo": "portrait_goblin_eskimo",
     "frost_witch": "portrait_witch",
     "frost_king": "portrait_king",
+    "goblin_steward": "portrait_steward",
+    "zombie_porter": "portrait_porter",
+    "keen_gardener": "portrait_gardener",
+    "bodyguard": "portrait_bodyguard",
+    "pushover": "portrait_pushover",
+    "diver": "portrait_diver",
 }
 
 if __name__ == "__main__":

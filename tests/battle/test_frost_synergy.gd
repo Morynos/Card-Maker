@@ -174,7 +174,7 @@ func test_five_frost_cards_and_the_frost_succubus_complete_the_set() -> void:
 
 
 func test_every_match_uses_frost_synergies() -> void:
-	for path in ["res://data/match/default_match.tres", "res://data/match/succubus_test_match.tres"]:
-		var config: MatchConfig = load(path)
+	for path in ["res://data/match/default_match.tres", "res://data/match/test_duel.tres"]:
+		var synergies: Array[SynergyDefinition] = load(path).synergies
 		for synergy in FROST.synergies:
-			assert_true(config.synergies.has(synergy), synergy.display_name)
+			assert_true(synergies.has(synergy), synergy.display_name)

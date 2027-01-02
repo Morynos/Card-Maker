@@ -23,6 +23,12 @@ var hp: int
 var atk: int
 var defense: int
 var mana: int = 0
+## Jednostka, z którą ta się połączyła; od tej chwili walczy tylko tamta.
+var fused_into: BattleUnit
+## Powstała z połączenia innych, więc nie stoi za nią żadna karta.
+var is_fusion := false
+## Poległa w poprzedniej rundzie i wróciła jako widmo; tylko wygląd.
+var is_spectral := false
 
 
 func _init(p_id: int, p_definition: UnitDefinition, p_team: Team, p_cell: Vector2i) -> void:
@@ -44,6 +50,29 @@ func apply_bonuses(hp_bonus: float, atk_bonus: float, defense_bonus: float = 0.0
 
 func is_alive() -> bool:
 	return hp > 0
+
+
+## Los karty po walce; połączone dzielą los jednostki, którą stworzyły.
+func has_survived() -> bool:
+	return fused_into.is_alive() if fused_into else is_alive()
+
+
+## Przejmuje zsumowane HP i ATK oraz najwyższy DEF [param members], z premią [param bonus].
+func absorb(members: Array[BattleUnit], bonus: float) -> void:
+	var total_hp := 0
+	var total_atk := 0
+	var best_defense := 0
+	for member in members:
+		total_hp += member.hp
+		total_atk += member.atk
+		best_defense = maxi(best_defense, member.defense)
+		freeze_time_left = maxf(freeze_time_left, member.freeze_time_left)
+		member.fused_into = self
+	max_hp = roundi(total_hp * (1.0 + bonus))
+	hp = max_hp
+	atk = roundi(total_atk * (1.0 + bonus))
+	defense = roundi(best_defense * (1.0 + bonus))
+	is_fusion = true
 
 
 func is_frozen() -> bool:

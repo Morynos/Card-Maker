@@ -6,18 +6,19 @@ const ROOM_SCENE := preload("res://scenes/room/workshop_room.tscn")
 const FOREST_SCENE := preload("res://scenes/biomes/forest_biome.tscn")
 const HUB_SCENE := preload("res://scenes/alchemy/alchemy_hub.tscn")
 const MATCH_SCENE := preload("res://scenes/match/match_screen.tscn")
+const DUEL_SCENE := preload("res://scenes/battle/duel_screen.tscn")
 const PICKER_SCENE := preload("res://scenes/battle/test_deck_picker.tscn")
 
 @export var alchemy_config: AlchemyConfig
 @export var match_config: MatchConfig
-## Walka testowa z przycisku „Testuj walkę”; drużynę gracza wybiera się na ekranie przed nią.
-@export var test_match_config: MatchConfig
+## Mecz testowy z przycisku „Testuj walkę”; talię gracza buduje się na ekranie przed nim.
+@export var test_duel_config: DuelConfig
 @export var catalog: CardCatalog
 
 var player: PlayerState
 var screen: Control
-## Drużyna do walki testowej, pamiętana do końca sesji.
-var test_team := TeamSelection.new()
+## Talia do meczu testowego, pamiętana do końca sesji.
+var test_deck := DeckSelection.new()
 
 
 func _ready() -> void:
@@ -61,34 +62,34 @@ func show_hub() -> void:
 
 
 func show_match() -> void:
-	_open_match(match_config, &"exit")
+	var match_screen: MatchScreen = MATCH_SCENE.instantiate()
+	match_screen.config = match_config
+	match_screen.player = player
+	match_screen.hub_requested.connect(show_room.bind(&"exit"))
+	_switch_to(match_screen)
 
 
-## Wybór drużyny przed walką testową, z ostatnio wybranymi kartami.
+## Budowanie talii przed meczem testowym, z ostatnio wybranymi kartami.
 func show_test_picker() -> void:
 	var picker: TestDeckPicker = PICKER_SCENE.instantiate()
 	picker.catalog = catalog
-	picker.config = test_match_config
-	picker.selection = test_team
-	picker.battle_requested.connect(show_test_match)
+	picker.config = test_duel_config
+	picker.selection = test_deck
+	picker.battle_requested.connect(show_test_duel)
 	picker.back_requested.connect(show_room.bind(&"deck"))
 	_switch_to(picker)
 
 
-## Wybrana drużyna przeciwko sześciu Twardym Sukubom; po walce gracz wraca do stołu z kartami.
-func show_test_match() -> void:
-	var config: MatchConfig = test_match_config.duplicate()
-	config.starting_deck = test_team.cards.duplicate()
-	_open_match(config, &"deck")
-
-
-func _open_match(config: MatchConfig, return_to: StringName) -> void:
-	var match_screen: MatchScreen = MATCH_SCENE.instantiate()
-	match_screen.config = config
-	match_screen.player = player
-	match_screen.hub_requested.connect(show_room.bind(return_to))
-	match_screen.team_change_requested.connect(show_test_picker)
-	_switch_to(match_screen)
+## Mecz trzech rund zbudowaną talią; po nim gracz wraca do stołu z kartami.
+func show_test_duel() -> void:
+	var config: DuelConfig = test_duel_config.duplicate()
+	config.player_deck = test_deck.get_cards()
+	var duel_screen: DuelScreen = DUEL_SCENE.instantiate()
+	duel_screen.config = config
+	duel_screen.player = player
+	duel_screen.hub_requested.connect(show_room.bind(&"deck"))
+	duel_screen.deck_change_requested.connect(show_test_picker)
+	_switch_to(duel_screen)
 
 
 func _switch_to(new_screen: Control) -> void:

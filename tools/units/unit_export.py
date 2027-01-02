@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from pixel_figure import grid
-from succubi_art import PIVOT, POSES, SIZE
+from succubi_art import POSES
 
 UNITS = Path(__file__).resolve().parents[2] / "assets/units"
 EFFECTS = UNITS / "effects"
@@ -27,14 +27,15 @@ def build_effect(text: str, ink: dict[str, str | None]) -> Image.Image:
 
 
 def build_atlas(character) -> Image.Image:
-    atlas = Image.new("RGBA", (max(map(len, POSES.values())) * SIZE[0], len(POSES) * SIZE[1]))
+    w, h = character.size
+    atlas = Image.new("RGBA", (max(map(len, POSES.values())) * w, len(POSES) * h))
     for row, poses in enumerate(POSES.values()):
         for column, pose in enumerate(poses):
-            atlas.paste(character(pose).f.image, (column * SIZE[0], row * SIZE[1]))
+            atlas.paste(character(pose).f.image, (column * w, row * h))
     return atlas
 
 
-def build_frames(name: str, folder: str) -> str:
+def build_frames(name: str, folder: str, size: tuple[int, int]) -> str:
     textures, clips = [], []
     for row, (clip, (times, is_loop)) in enumerate(CLIPS.items()):
         frames = []
@@ -42,7 +43,7 @@ def build_frames(name: str, folder: str) -> str:
             frames.append('{\n"duration": %s,\n"texture": SubResource("frame_%d")\n}' % (time, len(textures)))
             textures.append(
                 '[sub_resource type="AtlasTexture" id="frame_%d"]\natlas = ExtResource("atlas")\nregion = Rect2(%d, %d, %d, %d)\n'
-                % (len(textures), column * SIZE[0], row * SIZE[1], *SIZE)
+                % (len(textures), column * size[0], row * size[1], *size)
             )
         clips.append(
             '{\n"frames": [%s],\n"loop": %s,\n"name": &"%s",\n"speed": 1.0\n}' % (", ".join(frames), str(is_loop).lower(), clip)
@@ -54,31 +55,33 @@ def build_frames(name: str, folder: str) -> str:
     )
 
 
-def build_scene(name: str, folder: str) -> str:
+def build_scene(name: str, folder: str, character) -> str:
     return f"""[gd_scene format=3]
 
 [ext_resource type="SpriteFrames" path="{RES}/{folder}/{name}.tres" id="frames"]
-
+{character.scene_resources}
 [node name="{name}" type="AnimatedSprite2D"]
 texture_filter = 1
 scale = Vector2({SCALE}, {SCALE})
 sprite_frames = ExtResource("frames")
 animation = &"idle"
 centered = false
-offset = Vector2({-PIVOT[0]}, {-PIVOT[1]})
-"""
+offset = Vector2({-character.pivot[0]}, {-character.pivot[1]})
+{character.scene_nodes}"""
 
 
 def save_preview(atlases: dict[str, Image.Image], path: Path, zoom: int) -> None:
     """Postacie w wierszach, wszystkie klatki obok siebie."""
-    count = sum(map(len, POSES.values()))
-    sheet = Image.new("RGBA", (count * SIZE[0], len(atlases) * SIZE[1]), (74, 80, 98, 255))
-    for y, atlas in enumerate(atlases.values()):
+    count, columns = sum(map(len, POSES.values())), max(map(len, POSES.values()))
+    sizes = [(atlas.width // columns, atlas.height // len(POSES)) for atlas in atlases.values()]
+    sheet = Image.new("RGBA", (count * max(w for w, _ in sizes), sum(h for _, h in sizes)), (74, 80, 98, 255))
+    y = 0
+    for atlas, (w, h) in zip(atlases.values(), sizes):
         x = 0
         for row, poses in enumerate(POSES.values()):
-            strip = atlas.crop((0, row * SIZE[1], len(poses) * SIZE[0], (row + 1) * SIZE[1]))
-            sheet.alpha_composite(strip, (x * SIZE[0], y * SIZE[1]))
-            x += len(poses)
+            sheet.alpha_composite(atlas.crop((0, row * h, len(poses) * w, (row + 1) * h)), (x, y))
+            x += len(poses) * w
+        y += h
     sheet.resize((sheet.width * zoom, sheet.height * zoom), Image.Resampling.NEAREST).save(path)
 
 
@@ -89,6 +92,6 @@ def save_characters(characters: dict, folder: str) -> dict[str, Image.Image]:
     atlases = {name: build_atlas(character) for name, character in characters.items()}
     for name, atlas in atlases.items():
         atlas.save(out / f"{name}.png")
-        (out / f"{name}.tres").write_text(build_frames(name, folder))
-        (out / f"{name}.tscn").write_text(build_scene(name, folder))
+        (out / f"{name}.tres").write_text(build_frames(name, folder, characters[name].size))
+        (out / f"{name}.tscn").write_text(build_scene(name, folder, characters[name]))
     return atlases

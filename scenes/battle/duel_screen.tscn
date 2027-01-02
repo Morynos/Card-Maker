@@ -1,0 +1,411 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/battle/duel_screen.gd" id="screen"]
+[ext_resource type="Resource" path="res://data/match/test_duel.tres" id="config"]
+[ext_resource type="Theme" path="res://scenes/cards/card_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://src/ui/battle_board_view.gd" id="battle_view"]
+[ext_resource type="Script" path="res://src/ui/match/deploy_board.gd" id="deploy_board"]
+[ext_resource type="Script" path="res://src/ui/match/synergy_panel.gd" id="synergy_panel"]
+
+[sub_resource type="StyleBoxFlat" id="hud"]
+bg_color = Color(0.071, 0.09, 0.149, 0.96)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.698, 0.463, 0.082, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.055, 0.067, 0.11, 0.92)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.239, 0.251, 0.318, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="message"]
+bg_color = Color(0.16, 0.08, 0.28, 0.95)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.655, 0.545, 1, 1)
+anti_aliasing = false
+
+[node name="DuelScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+script = ExtResource("screen")
+config = ExtResource("config")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.031, 0.043, 0.078, 1)
+
+[node name="Top" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+mouse_filter = 2
+
+[node name="BoardRoot" type="Control" parent="Top"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 780.0
+offset_bottom = 520.0
+mouse_filter = 2
+
+[node name="BattleView" type="Node2D" parent="Top/BoardRoot"]
+unique_name_in_owner = true
+script = ExtResource("battle_view")
+
+[node name="EnemyCover" type="ColorRect" parent="Top/BoardRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 392.0
+offset_top = 2.0
+offset_right = 778.0
+offset_bottom = 518.0
+mouse_filter = 2
+color = Color(0.11, 0.075, 0.11, 0.97)
+
+[node name="Label" type="Label" parent="Top/BoardRoot/EnemyCover"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_right = -24.0
+theme_override_font_sizes/font_size = 30
+text = "?
+Przeciwnik wystawia karty w ciemno
+
+Dotknij karty z ręki, a potem pola. Drugie dotknięcie karty samo wybierze pole.
+
+Dotknięcie karty na planszy cofa ją na rękę."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DeployBoard" type="Control" parent="Top/BoardRoot"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 390.0
+offset_bottom = 520.0
+script = ExtResource("deploy_board")
+
+[node name="Hud" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -324.0
+offset_top = 6.0
+offset_right = 324.0
+offset_bottom = 60.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hud")
+
+[node name="Row" type="HBoxContainer" parent="Hud"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RoundLabel" type="Label" parent="Hud/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Runda 1 / 3"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="Hud/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_colors/font_color = Color(0.965, 0.812, 0.369, 1)
+theme_override_font_sizes/font_size = 36
+text = "Gracz 0 : 0 Wróg"
+horizontal_alignment = 1
+
+[node name="DeckLabel" type="Label" parent="Hud/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Talia: 30"
+horizontal_alignment = 1
+
+[node name="SynergyBox" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 296.0
+offset_bottom = 500.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Margin" type="MarginContainer" parent="SynergyBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="Scroll" type="ScrollContainer" parent="SynergyBox/Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Synergies" type="VBoxContainer" parent="SynergyBox/Margin/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("synergy_panel")
+text_size = 20
+
+[node name="SidePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 6.0
+offset_right = -12.0
+offset_bottom = 500.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Margin" type="MarginContainer" parent="SidePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="Box" type="VBoxContainer" parent="SidePanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="DeployedTitle" type="Label" parent="SidePanel/Margin/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Na planszy"
+horizontal_alignment = 1
+
+[node name="DeployedLabel" type="Label" parent="SidePanel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.965, 0.812, 0.369, 1)
+theme_override_font_sizes/font_size = 64
+text = "0 / 6"
+horizontal_alignment = 1
+
+[node name="HandLabel" type="Label" parent="SidePanel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Ręka: 8"
+horizontal_alignment = 1
+
+[node name="DiscardLabel" type="Label" parent="SidePanel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Odrzucone: 0"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="SidePanel/Margin/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="FightButton" type="Button" parent="SidePanel/Margin/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"FightButton"
+theme_override_font_sizes/font_size = 56
+text = "Walcz!"
+
+[node name="ChangeDeckButton" type="Button" parent="SidePanel/Margin/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Zmień talię"
+
+[node name="HandScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -214.0
+offset_right = -12.0
+offset_bottom = -4.0
+grow_vertical = 0
+vertical_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Hand" type="HBoxContainer" parent="HandScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 6
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Message" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -330.0
+offset_top = 436.0
+offset_right = 330.0
+offset_bottom = 498.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.945, 0.678, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("message")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Banner" type="ColorRect" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -110.0
+offset_bottom = 110.0
+grow_vertical = 2
+theme = ExtResource("theme")
+color = Color(0.031, 0.043, 0.078, 0.93)
+
+[node name="Center" type="CenterContainer" parent="Overlay/Banner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="VBoxContainer" parent="Overlay/Banner/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BannerLabel" type="Label" parent="Overlay/Banner/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 84
+text = "Runda 1 — Wygrana!"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Overlay/Banner/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 76)
+layout_mode = 2
+focus_mode = 0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 36
+text = "Następna runda"
+
+[node name="Summary" type="ColorRect" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+color = Color(0.031, 0.043, 0.078, 0.94)
+
+[node name="Center" type="CenterContainer" parent="Overlay/Summary"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="VBoxContainer" parent="Overlay/Summary/Center"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SummaryTitle" type="Label" parent="Overlay/Summary/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 84
+text = "MECZ: WYGRANA"
+horizontal_alignment = 1
+
+[node name="SummaryScore" type="Label" parent="Overlay/Summary/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Gracz 2 : 1 Wróg"
+horizontal_alignment = 1
+
+[node name="SummaryRounds" type="Label" parent="Overlay/Summary/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Runda 1 — Wygrana!"
+horizontal_alignment = 1
+
+[node name="RewardLabel" type="Label" parent="Overlay/Summary/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.965, 0.812, 0.369, 1)
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Overlay/Summary/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="RematchButton" type="Button" parent="Overlay/Summary/Center/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 88)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"FightButton"
+theme_override_font_sizes/font_size = 36
+text = "Rewanż"
+
+[node name="HubButton" type="Button" parent="Overlay/Summary/Center/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 88)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "Wróć do bazy"

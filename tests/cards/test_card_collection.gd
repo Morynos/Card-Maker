@@ -117,7 +117,7 @@ func test_collection_opens_a_card_and_goes_back() -> void:
 	var overlay: CardCollectionOverlay = add_child_autofree(OVERLAY.instantiate())
 	overlay.open()
 	var cards := overlay.get_node("%Grid").get_children()
-	assert_eq(cards.size(), 11, "6 Sukubów i 5 Lodowych")
+	assert_eq(cards.size(), 17, "6 Sukubów, 5 Lodowych i 6 Sługusów")
 	_tap(cards[2], Vector2(0, -60))
 	assert_false(overlay.get_node("%Details").visible, "przeciągnięcie przewija listę, a nie otwiera kartę")
 	_tap(cards[2], Vector2(3, 2))
@@ -149,7 +149,11 @@ func test_gallery_and_details_fit_the_screen() -> void:
 	overlay.open()
 	await wait_process_frames(3)
 	var screen := frame.get_global_rect()
+	# 17 kart to trzy rzędy: każdy da się przewinąć w całości na ekran.
+	var scroll: ScrollContainer = overlay.get_node("%Gallery")
 	for card: CardView in overlay.get_node("%Grid").get_children():
+		scroll.ensure_control_visible(card)
+		await wait_process_frames(1)
 		assert_true(screen.encloses(card.get_global_rect()), str(card.get_global_rect()))
 	for definition in overlay.catalog.get_cards():
 		overlay.show_card(definition)

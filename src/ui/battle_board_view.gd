@@ -36,12 +36,10 @@ func clear() -> void:
 func bind(simulation: BattleSimulation) -> void:
 	clear()
 	for unit in simulation.units:
-		var view := UnitView.new()
-		view.setup(unit)
-		view.died.connect(func() -> void: _views.erase(unit.id))
-		add_child(view)
-		_views[unit.id] = view
+		_add_view(unit)
 	simulation.unit_attacked.connect(_on_unit_attacked)
+	simulation.unit_splashed.connect(_on_unit_splashed)
+	simulation.units_fused.connect(_on_units_fused.bind(simulation))
 	simulation.unit_died.connect(func(unit: BattleUnit) -> void: _views[unit.id].die())
 	simulation.unit_captured.connect(_on_unit_captured)
 	simulation.unit_thawed.connect(func(unit: BattleUnit) -> void: _views[unit.id].thaw())
@@ -63,7 +61,7 @@ func play_reveal() -> float:
 		)
 		for i in wave.size():
 			var view: UnitView = wave[i]
-			view.hide()
+			view.wait_for_pop_in()
 			var card := CardReveal.new()
 			card.setup(view)
 			card.position = get_cell_center(view.unit.cell)
@@ -140,6 +138,15 @@ func _find_nearest_enemy(view: UnitView) -> UnitView:
 	return nearest
 
 
+func _add_view(unit: BattleUnit) -> UnitView:
+	var view := UnitView.new()
+	view.setup(unit)
+	view.died.connect(func() -> void: _views.erase(unit.id))
+	add_child(view)
+	_views[unit.id] = view
+	return view
+
+
 ## Ikonki osłabień, które na drużynę [param team] nakładają synergie jej przeciwnika.
 func _show_debuffs(simulation: BattleSimulation, team: BattleUnit.Team) -> void:
 	var rival := BattleUnit.Team.ENEMY if team == BattleUnit.Team.PLAYER else BattleUnit.Team.PLAYER
@@ -156,18 +163,46 @@ func _on_unit_attacked(attacker: BattleUnit, target: BattleUnit, damage: int, is
 	)
 
 
+## Odprysk leci razem z głównym ciosem, więc atakujący nie zamachuje się drugi raz.
+func _on_unit_splashed(attacker: BattleUnit, target: BattleUnit, damage: int) -> void:
+	var color := BattleStrike.get_color(attacker.definition)
+	_launch(attacker, target, func(view: UnitView, direction: Vector2) -> void:
+		view.take_hit(damage, false, direction, color)
+	)
+
+
+func _on_units_fused(members: Array[BattleUnit], fused: BattleUnit, simulation: BattleSimulation) -> void:
+	var absorbed: Array[UnitView] = []
+	for member in members:
+		absorbed.append(_views[member.id])
+		_views.erase(member.id)
+	var view := _add_view(fused)
+	view.wait_for_pop_in()
+	_show_debuffs(simulation, fused.team)
+	refresh(0.0)
+	var vortex := FusionVortex.new()
+	vortex.position = view.get_chest()
+	add_child(vortex)
+	vortex.play(absorbed, view)
+
+
 func _on_unit_captured(unit: BattleUnit, captor: BattleUnit) -> void:
 	_strike(captor, unit, func(view: UnitView, _direction: Vector2) -> void: view.charm(captor.team))
 
 
 func _strike(attacker: BattleUnit, target: BattleUnit, on_landed: Callable) -> void:
+	if _launch(attacker, target, on_landed):
+		_views[attacker.id].attack(_views[target.id])
+
+
+func _launch(attacker: BattleUnit, target: BattleUnit, on_landed: Callable) -> bool:
 	# Kilka ciosów w tym samym kroku może trafić jednostkę, która zdążyła już zniknąć.
 	if not _views.has(attacker.id) or not _views.has(target.id):
-		return
+		return false
 	var source := _views[attacker.id]
 	var view := _views[target.id]
 	view.expect_hit()
-	source.attack(view)
 	var strike := BattleStrike.new()
 	add_child(strike)
 	strike.launch(source, view, on_landed)
+	return true

@@ -190,14 +190,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Walcz"
 
-[node name="LeaveButton" type="Button" parent="RightPanel/Margin/Box"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Zmień drużynę"
-
 [node name="Overlay" type="CanvasLayer" parent="."]
 
 [node name="Results" type="ColorRect" parent="Overlay"]
@@ -295,14 +287,6 @@ custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Kolejna walka"
-
-[node name="ChangeTeamButton" type="Button" parent="Overlay/Results/Center/Panel/Margin/Box/Buttons"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(240, 72)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Zmień drużynę"
 
 [node name="HubButton" type="Button" parent="Overlay/Results/Center/Panel/Margin/Box/Buttons"]
 unique_name_in_owner = true

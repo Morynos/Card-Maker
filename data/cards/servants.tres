@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardCollection" format=3]
+
+[ext_resource type="Script" path="res://src/cards/card_collection.gd" id="collection"]
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="unit"]
+[ext_resource type="Script" path="res://src/battle/synergy_definition.gd" id="synergy"]
+[ext_resource type="Resource" path="res://data/units/servants/goblin_steward.tres" id="goblin_steward"]
+[ext_resource type="Resource" path="res://data/units/servants/zombie_porter.tres" id="zombie_porter"]
+[ext_resource type="Resource" path="res://data/units/servants/keen_gardener.tres" id="keen_gardener"]
+[ext_resource type="Resource" path="res://data/units/servants/diver.tres" id="diver"]
+[ext_resource type="Resource" path="res://data/units/servants/bodyguard.tres" id="bodyguard"]
+[ext_resource type="Resource" path="res://data/units/servants/pushover.tres" id="pushover"]
+[ext_resource type="Resource" path="res://data/synergies/servant_2.tres" id="tier_2"]
+[ext_resource type="Resource" path="res://data/synergies/servant_4.tres" id="tier_4"]
+[ext_resource type="Resource" path="res://data/synergies/servant_6.tres" id="tier_6"]
+
+[resource]
+script = ExtResource("collection")
+title = "Sługusy"
+cards = Array[ExtResource("unit")]([ExtResource("goblin_steward"), ExtResource("zombie_porter"), ExtResource("keen_gardener"), ExtResource("diver"), ExtResource("bodyguard"), ExtResource("pushover")])
+synergies = Array[ExtResource("synergy")]([ExtResource("tier_2"), ExtResource("tier_4"), ExtResource("tier_6")])

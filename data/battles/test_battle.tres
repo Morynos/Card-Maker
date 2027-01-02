@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/synergies/frost_2.tres" id="frost_2"]
 [ext_resource type="Resource" path="res://data/synergies/frost_4.tres" id="frost_4"]
 [ext_resource type="Resource" path="res://data/synergies/frost_6.tres" id="frost_6"]
+[ext_resource type="Resource" path="res://data/synergies/servant_6.tres" id="servant_6"]
 
 [sub_resource type="Resource" id="player_0"]
 script = ExtResource("placement")
@@ -60,4 +61,4 @@ cell = Vector2i(5, 1)
 script = ExtResource("setup")
 player_units = Array[ExtResource("placement")]([SubResource("player_0"), SubResource("player_1"), SubResource("player_2"), SubResource("player_3")])
 enemy_units = Array[ExtResource("placement")]([SubResource("enemy_0"), SubResource("enemy_1"), SubResource("enemy_2"), SubResource("enemy_3")])
-synergies = Array[ExtResource("synergy")]([ExtResource("race_bond"), ExtResource("trait_bond"), ExtResource("succubus_2"), ExtResource("succubus_4"), ExtResource("succubus_6"), ExtResource("frost_2"), ExtResource("frost_4"), ExtResource("frost_6")])
+synergies = Array[ExtResource("synergy")]([ExtResource("race_bond"), ExtResource("trait_bond"), ExtResource("succubus_2"), ExtResource("succubus_4"), ExtResource("succubus_6"), ExtResource("frost_2"), ExtResource("frost_4"), ExtResource("frost_6"), ExtResource("servant_6")])

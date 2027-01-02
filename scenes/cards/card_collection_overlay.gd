@@ -69,7 +69,9 @@ func show_card(definition: UnitDefinition) -> void:
 	%RarityLabel.text = CardText.RARITY_NAMES[definition.rarity]
 	%RarityLabel.modulate = CardText.RARITY_COLORS[definition.rarity]
 	%Races.text = "Rasy: %s" % CardText.describe_races(definition)
-	%UnitClass.text = "Klasa: %s" % definition.unit_class
+	%UnitClass.text = "%s: %s" % [
+		"Klasa" if definition.get_unit_classes().size() == 1 else "Klasy", CardText.describe_classes(definition)
+	]
 	_show_synergies(definition)
 	_set_page(_details)
 

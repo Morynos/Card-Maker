@@ -20,6 +20,10 @@ static func describe_races(definition: UnitDefinition) -> String:
 	return ", ".join(definition.get_races())
 
 
+static func describe_classes(definition: UnitDefinition) -> String:
+	return ", ".join(definition.get_unit_classes())
+
+
 ## Próg synergii słowami, np. "(2) Obrona (DEF) wrogów −20%".
 static func describe_tier(synergy: SynergyDefinition) -> String:
 	var text := ""
@@ -27,6 +31,12 @@ static func describe_tier(synergy: SynergyDefinition) -> String:
 		text = "Pierwszy zaatakowany wróg walczy po twojej stronie do końca bitwy"
 	elif synergy.effect == SynergyDefinition.Effect.FREEZE_ENEMIES:
 		text = "Zamraża wszystkich wrogów na pierwsze %d\u00a0s bitwy" % roundi(synergy.duration)
+	elif synergy.effect == SynergyDefinition.Effect.DRAW_FOR_FALLEN:
+		text = "Każdy poległy daje +1\u00a0kartę w następnej rundzie"
+	elif synergy.effect == SynergyDefinition.Effect.KEEP_FALLEN:
+		text = "Zostają na planszy do końca meczu, a polegli wracają jako widma"
+	elif synergy.effect == SynergyDefinition.Effect.FUSE:
+		text = "Na starcie walki łączą się w jednego potwora: %s" % synergy.fusion_unit.display_name
 	else:
 		text = BattleText.describe_effect(synergy)
 	return "(%d) %s" % [synergy.required_count, text]

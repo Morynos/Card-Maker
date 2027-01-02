@@ -1,24 +1,24 @@
 class_name TestDeckPicker
 extends Control
-## Wybór drużyny przed walką testową: karty z całej kolekcji, gotowe zestawy
-## i podgląd synergii liczony po każdym dotknięciu.
+## Budowanie talii 30 kart przed meczem: kopie każdej karty z kolekcji, gotowe talie
+## i podgląd synergii, które talia może złożyć.
 
-## Gracz potwierdził drużynę z [member selection].
+## Gracz potwierdził talię z [member selection].
 signal battle_requested
 signal back_requested
 
-const CARD_SCENE := preload("res://scenes/cards/card_view.tscn")
-## Karty, których nie można już dołożyć do pełnej drużyny.
-const LOCKED_COLOR := Color(0.42, 0.44, 0.52)
+## Nazwy zestawów w dopełniaczu, do przycisków gotowych talii.
+const PRESET_NAMES: Dictionary[String, String] = {
+	"Sługusy": "Sługusów", "Sukuby": "Sukubów", "Lodowi": "Lodowych",
+}
 
 @export var catalog: CardCatalog
-@export var config: MatchConfig
+@export var config: DuelConfig
 
-## Ustawiany przed dodaniem do drzewa, żeby drużyna przetrwała powrót na ten ekran.
-var selection := TeamSelection.new()
+## Ustawiany przed dodaniem do drzewa, żeby talia przetrwała powrót na ten ekran.
+var selection := DeckSelection.new()
 
-var _cards: Dictionary[UnitDefinition, CardView] = {}
-var _marks: Dictionary[UnitDefinition, CardSelectionMark] = {}
+var _tiles: Dictionary[UnitDefinition, DeckCardTile] = {}
 
 @onready var start_button: Button = %StartButton
 @onready var counter: Label = %Counter
@@ -29,84 +29,55 @@ var _marks: Dictionary[UnitDefinition, CardSelectionMark] = {}
 
 
 func _ready() -> void:
-	for definition in _get_sorted_cards():
-		_add_card(definition)
-	for collection in catalog.collections:
+	var collections := catalog.collections.duplicate()
+	# Najnowszy zestaw na górze.
+	collections.reverse()
+	for collection: CardCollection in collections:
 		_add_preset(collection)
+		for definition in collection.cards:
+			_add_tile(definition)
+	%FillButton.pressed.connect(func() -> void: selection.fill_randomly(catalog.get_cards()))
 	%ClearButton.pressed.connect(selection.clear)
 	%BackButton.pressed.connect(back_requested.emit)
 	start_button.pressed.connect(battle_requested.emit)
 	selection.changed.connect(_refresh)
 	_refresh()
-	# Przewijanie działa dopiero po ułożeniu kart.
-	await get_tree().process_frame
-	_scroll_to_selection()
 
 
-func get_card(definition: UnitDefinition) -> CardView:
-	return _cards[definition]
+func get_tile(definition: UnitDefinition) -> DeckCardTile:
+	return _tiles[definition]
 
 
-func is_marked(definition: UnitDefinition) -> bool:
-	return _marks[definition].visible
+func _add_tile(definition: UnitDefinition) -> void:
+	var tile := DeckCardTile.new()
+	tile.setup(definition)
+	tile.add_requested.connect(selection.add.bind(definition))
+	tile.remove_requested.connect(selection.remove.bind(definition))
+	_grid.add_child(tile)
+	_tiles[definition] = tile
 
 
-## Karty zestawami, a należące do dwóch (Mroźny Sukub) na ich styku, więc każdy zestaw
-## tworzy na siatce jeden ciąg.
-func _get_sorted_cards() -> Array[UnitDefinition]:
-	var cards := catalog.get_cards()
-	var places: Dictionary[UnitDefinition, float] = {}
-	for i in cards.size():
-		var sum := 0.0
-		var owners := catalog.get_collections_of(cards[i])
-		for collection in owners:
-			sum += catalog.collections.find(collection)
-		# Ułamek z kolejności w kolekcji rozstrzyga remisy.
-		places[cards[i]] = sum / maxi(owners.size(), 1) + i * 0.001
-	cards.sort_custom(func(a: UnitDefinition, b: UnitDefinition) -> bool: return places[a] < places[b])
-	return cards
-
-
-func _add_card(definition: UnitDefinition) -> void:
-	var card: CardView = CARD_SCENE.instantiate()
-	card.definition = definition
-	card.pressed.connect(selection.toggle.bind(definition))
-	var mark := CardSelectionMark.new()
-	card.add_child(mark)
-	_grid.add_child(card)
-	_cards[definition] = card
-	_marks[definition] = mark
-
-
-## Przycisk gotowej drużyny: wszystkie karty, które liczą się do synergii zestawu.
+## Gotowa talia: po równo kopii kart, które liczą się do synergii zestawu.
 func _add_preset(collection: CardCollection) -> void:
 	var members := catalog.get_members(collection)
 	var button := Button.new()
 	button.name = collection.title
-	button.text = "%d× %s" % [mini(members.size(), TeamSelection.MAX_CARDS), collection.title]
-	button.custom_minimum_size = Vector2(190, 64)
+	button.text = "Talia %s (%d)" % [PRESET_NAMES.get(collection.title, collection.title), Duel.DECK_SIZE]
+	button.custom_minimum_size = Vector2(0, 64)
 	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override(&"font_size", 22)
 	button.pressed.connect(func() -> void:
-		selection.set_cards(members)
-		_scroll_to_selection()
+		selection.fill_evenly(members)
+		_scroll.ensure_control_visible(_tiles[members.back()])
+		_scroll.ensure_control_visible(_tiles[members.front()])
 	)
 	_presets.add_child(button)
 
 
-## Pokazuje wybrane karty, od pierwszej z nich.
-func _scroll_to_selection() -> void:
-	var selected := _grid.get_children().filter(func(card: CardView) -> bool: return selection.has(card.definition))
-	if selected.is_empty():
-		return
-	_scroll.ensure_control_visible(selected.back())
-	_scroll.ensure_control_visible(selected.front())
-
-
 func _refresh() -> void:
-	for definition in _cards:
-		var is_selected := selection.has(definition)
-		_marks[definition].visible = is_selected
-		_cards[definition].modulate = LOCKED_COLOR if selection.is_full() and not is_selected else Color.WHITE
-	counter.text = "Wybrano: %d/%d" % [selection.cards.size(), TeamSelection.MAX_CARDS]
+	for definition in _tiles:
+		_tiles[definition].show_count(selection.get_count(definition), not selection.is_full())
+	counter.text = "Talia: %d / %d" % [selection.size(), Duel.DECK_SIZE]
+	counter.modulate = SynergyPanel.ACTIVE_COLOR if selection.can_start() else Color.WHITE
 	start_button.disabled = not selection.can_start()
 	_synergies.show_team(selection.get_preview_units(), config.synergies)

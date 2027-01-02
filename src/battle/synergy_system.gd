@@ -20,7 +20,7 @@ static func find_active(
 	)
 
 
-## Ile jednostek liczy się do synergii jednej rasy lub cechy, także poniżej jej progu.
+## Ile jednostek liczy się do synergii jednej rasy, cechy lub klasy, także poniżej jej progu.
 static func count_members(units: Array[BattleUnit], synergy: SynergyDefinition) -> int:
 	return _group(units, synergy).get(synergy.only_key, []).size()
 
@@ -77,6 +77,23 @@ static func get_freeze_duration(active: Array[ActiveSynergy]) -> float:
 		if synergy.definition.effect == SynergyDefinition.Effect.FREEZE_ENEMIES:
 			duration = maxf(duration, synergy.definition.duration)
 	return duration
+
+
+## Czy któraś z aktywnych synergii o efekcie [param effect] obejmuje kartę [param definition].
+static func covers(
+	active: Array[ActiveSynergy], effect: SynergyDefinition.Effect, definition: UnitDefinition
+) -> bool:
+	return active.any(func(synergy: ActiveSynergy) -> bool:
+		return synergy.definition.effect == effect and synergy.key in synergy.definition.get_keys(definition)
+	)
+
+
+## Synergia łącząca grupę w jedną jednostkę albo null.
+static func find_fusion(active: Array[ActiveSynergy]) -> ActiveSynergy:
+	for synergy in active:
+		if synergy.definition.effect == SynergyDefinition.Effect.FUSE:
+			return synergy
+	return null
 
 
 static func _group(

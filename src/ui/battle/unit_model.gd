@@ -11,6 +11,7 @@ const FLASH_TIME := 0.16
 const ATTACK := &"attack"
 const ICE_AMOUNT := 0.68
 const ICE_TIME := 0.25
+const SPECTRAL_AMOUNT := 0.5
 
 var sprite: AnimatedSprite2D
 
@@ -65,11 +66,11 @@ func face(is_left: bool) -> void:
 		sprite.flip_h = is_left
 
 
-func flash(color := Color.WHITE, time := FLASH_TIME) -> void:
+func flash(color := Color.WHITE, time := FLASH_TIME, strength := 1.0) -> void:
 	if _flash_tween:
 		_flash_tween.kill()
 	_material.set_shader_parameter(&"flash_color", color)
-	_material.set_shader_parameter(&"amount", 1.0)
+	_material.set_shader_parameter(&"amount", strength)
 	_flash_tween = create_tween()
 	_flash_tween.tween_interval(time * 0.4)
 	_flash_tween.tween_property(_material, ^"shader_parameter/amount", 0.0, time * 0.6)
@@ -85,6 +86,11 @@ func set_frozen(is_frozen: bool) -> void:
 		sprite.pause()
 	else:
 		_play_loop()
+
+
+## Widmo jest bledsze i trochę przezroczyste.
+func set_spectral() -> void:
+	_material.set_shader_parameter(&"spectral", SPECTRAL_AMOUNT)
 
 
 ## Drgnięcie po trafieniu; [param direction] to zwrot ciosu.

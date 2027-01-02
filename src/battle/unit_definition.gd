@@ -16,6 +16,9 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 ## Rasy karty, np. ["Sukub", "Lodowy"]. Starsze karty mają tylko [member race];
 ## obie wersje czyta się przez [method get_races].
 @export var races: Array[String] = []
+## Klasy karty, np. ["Sługus", "Mag"]. Starsze karty mają tylko [member unit_class];
+## obie wersje czyta się przez [method get_unit_classes].
+@export var unit_classes: Array[String] = []
 @export var unit_class: String = ""
 ## 144×132 px, czyli okienko w assets/cards/card_front.png.
 @export var portrait: Texture2D
@@ -31,6 +34,8 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 @export_range(1, 9) var range: int = 1
 ## Mana potrzebna do użycia umiejętności; 0 = brak umiejętności.
 @export_range(0, 999) var mana: int = 50
+## Część obrażeń ciosu, którą dostają też wrogowie na polach obok celu; 0 = tylko cel.
+@export_range(0.0, 1.0, 0.05) var splash: float = 0.0
 
 @export_group("Model na planszy")
 ## Scena z [AnimatedSprite2D] i klipami idle, walk, attack; bez niej walczy kolorowy kształt.
@@ -52,4 +57,13 @@ func get_races() -> Array[StringName]:
 		result.append(StringName(entry))
 	if result.is_empty() and race != &"":
 		result.append(race)
+	return result
+
+
+func get_unit_classes() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for entry in unit_classes:
+		result.append(StringName(entry))
+	if result.is_empty() and unit_class != "":
+		result.append(StringName(unit_class))
 	return result

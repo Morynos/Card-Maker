@@ -73,5 +73,7 @@ func _fly(progress: float) -> void:
 
 
 func _land() -> void:
+	if _source.unit.definition.splash > 0.0:
+		BattleEffects.shadow_hands(get_parent(), _target.position)
 	_on_landed.call(_target, _from.direction_to(_target.get_chest()))
 	queue_free()

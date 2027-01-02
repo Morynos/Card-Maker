@@ -95,7 +95,7 @@ func test_feet_stand_on_the_pivot_and_nothing_touches_the_frame_edge() -> void:
 
 
 func test_catalog_shares_the_frost_succubus_between_both_sets() -> void:
-	assert_eq(CATALOG.get_cards().size(), 11)
+	assert_eq(CATALOG.get_cards().size(), 17)
 	assert_eq(CATALOG.get_members(SUCCUBI), SUCCUBI.cards)
 	var frost := CATALOG.get_members(FROST)
 	assert_eq(frost.size(), 6)
