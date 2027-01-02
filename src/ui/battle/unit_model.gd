@@ -9,6 +9,8 @@ const SHAKE_DISTANCE := 7.0
 const SHAKE_TIME := 0.18
 const FLASH_TIME := 0.16
 const ATTACK := &"attack"
+const ICE_AMOUNT := 0.68
+const ICE_TIME := 0.25
 
 var sprite: AnimatedSprite2D
 
@@ -17,10 +19,12 @@ var _material := ShaderMaterial.new()
 var _is_walking := false
 var _shake_tween: Tween
 var _flash_tween: Tween
+var _ice_tween: Tween
 
 
 func setup(definition: UnitDefinition) -> void:
 	_material.shader = FLASH_SHADER
+	_material.set_shader_parameter(&"ice", 0.0)
 	if definition.battle_model:
 		sprite = definition.battle_model.instantiate()
 		sprite.animation_finished.connect(_play_loop)
@@ -69,6 +73,18 @@ func flash(color := Color.WHITE, time := FLASH_TIME) -> void:
 	_flash_tween = create_tween()
 	_flash_tween.tween_interval(time * 0.4)
 	_flash_tween.tween_property(_material, ^"shader_parameter/amount", 0.0, time * 0.6)
+
+
+## Zamrożony model zastyga w pół kroku i zmienia barwę na lodową.
+func set_frozen(is_frozen: bool) -> void:
+	if _ice_tween:
+		_ice_tween.kill()
+	_ice_tween = create_tween()
+	_ice_tween.tween_property(_material, ^"shader_parameter/ice", ICE_AMOUNT if is_frozen else 0.0, ICE_TIME)
+	if is_frozen and sprite:
+		sprite.pause()
+	else:
+		_play_loop()
 
 
 ## Drgnięcie po trafieniu; [param direction] to zwrot ciosu.

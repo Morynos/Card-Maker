@@ -44,6 +44,7 @@ func bind(simulation: BattleSimulation) -> void:
 	simulation.unit_attacked.connect(_on_unit_attacked)
 	simulation.unit_died.connect(func(unit: BattleUnit) -> void: _views[unit.id].die())
 	simulation.unit_captured.connect(_on_unit_captured)
+	simulation.unit_thawed.connect(func(unit: BattleUnit) -> void: _views[unit.id].thaw())
 	for team: BattleUnit.Team in BattleUnit.Team.values():
 		_show_debuffs(simulation, team)
 	refresh(0.0)
@@ -73,25 +74,32 @@ func play_reveal() -> float:
 	return last_delay + CardReveal.DURATION
 
 
-## Pilnuje, żeby walka zaczęła się z kompletem modeli, nawet gdy animacja nie nadążyła.
+## Pilnuje, żeby walka zaczęła się z kompletem modeli, nawet gdy animacja nie nadążyła,
+## i zamraża tych, których na starcie zatrzymuje synergia przeciwnika.
 func finish_reveal() -> void:
 	for child in get_children():
 		if child is CardReveal:
 			child.queue_free()
 	for view: UnitView in _views.values():
 		view.finish_pop_in()
+		if view.unit.is_frozen():
+			view.freeze()
 
 
 ## [param lead] – czas od ostatniego kroku symulacji, wygładza ruch między krokami.
 func refresh(lead: float) -> void:
 	for view: UnitView in _views.values():
+		# Pokonany zastyga tam, gdzie padł, i czeka na ostatni cios.
+		if view.is_dying:
+			view.set_walking(false)
+			continue
 		var unit := view.unit
 		var time_left := maxf(unit.move_time_left - lead, 0.0)
 		var progress := 1.0 - time_left / BattleSimulation.MOVE_DURATION
 		view.position = FOOT_OFFSET + get_cell_center(unit.move_from).lerp(get_cell_center(unit.cell), progress)
 		view.set_walking(time_left > 0.0)
 	for view: UnitView in _views.values():
-		if view.model.is_attacking():
+		if view.is_frozen() or view.model.is_attacking():
 			continue
 		var enemy := _find_nearest_enemy(view)
 		if enemy:

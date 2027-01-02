@@ -25,6 +25,8 @@ static func describe_tier(synergy: SynergyDefinition) -> String:
 	var text := ""
 	if synergy.effect == SynergyDefinition.Effect.CAPTURE_FIRST_ATTACKED:
 		text = "Pierwszy zaatakowany wróg walczy po twojej stronie do końca bitwy"
+	elif synergy.effect == SynergyDefinition.Effect.FREEZE_ENEMIES:
+		text = "Zamraża wszystkich wrogów na pierwsze %d\u00a0s bitwy" % roundi(synergy.duration)
 	else:
 		text = BattleText.describe_effect(synergy)
 	return "(%d) %s" % [synergy.required_count, text]

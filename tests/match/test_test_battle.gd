@@ -4,6 +4,7 @@ extends GutTest
 const GAME := preload("res://scenes/game/game.tscn")
 const CONFIG := preload("res://data/match/succubus_test_match.tres")
 const SUCCUBI := preload("res://data/cards/succubi.tres")
+const CATALOG := preload("res://data/cards/all_cards.tres")
 const SCREEN := preload("res://scenes/match/match_screen.tscn")
 const BRAWLER := preload("res://data/units/succubi/succubus_brawler.tres")
 const PLAYER := BattleUnit.Team.PLAYER
@@ -37,9 +38,10 @@ func _get_ids(definitions: Array) -> Array:
 	return ids
 
 
-func test_new_game_deck_contains_all_six_succubi() -> void:
+func test_new_game_deck_contains_every_card_from_the_collection() -> void:
 	var game: Game = add_child_autofree(GAME.instantiate())
-	for definition in SUCCUBI.cards:
+	assert_eq(CATALOG.get_cards().size(), 11)
+	for definition in CATALOG.get_cards():
 		var copies := game.player.deck.get_cards().filter(
 			func(c: CardInstance) -> bool: return c.definition == definition
 		)
@@ -72,11 +74,12 @@ func test_full_set_is_in_hand_on_every_rematch() -> void:
 func test_leaving_before_the_battle_returns_all_cards() -> void:
 	var game: Game = add_child_autofree(GAME.instantiate())
 	var before := game.player.deck.size()
+	game.test_team.set_cards(SUCCUBI.cards)
 	game.show_test_match()
 	var screen: MatchScreen = game.screen
 	screen.card_match.deploy(screen.card_match.hand[0], Vector2i(0, 0))
 	screen.get_node("%LeaveButton").pressed.emit()
-	assert_true(game.screen is WorkshopRoom)
+	assert_true(game.screen is TestDeckPicker, "przed walką można jeszcze zmienić drużynę")
 	assert_eq(game.player.deck.size(), before)
 	await wait_process_frames(2)
 
@@ -87,8 +90,12 @@ func test_both_buttons_open_the_test_battle_and_the_way_back_leads_to_the_table(
 		var button: Button = game.screen.get_node(path)
 		assert_gte(button.custom_minimum_size.y, 64.0, "wygodny pod palec")
 		button.pressed.emit()
+		var picker: TestDeckPicker = game.screen
+		picker.get_node("%Presets/Sukuby").pressed.emit()
+		picker.start_button.pressed.emit()
 		var screen: MatchScreen = game.screen
-		assert_eq(screen.config, CONFIG)
+		assert_eq(screen.config.enemy_pool, CONFIG.enemy_pool)
+		assert_eq(_get_ids(screen.config.starting_deck), _get_ids(SUCCUBI.cards))
 		assert_eq(screen.next_button.text, "Rewanż")
 		assert_eq(screen.hub_button.text, "Powrót do bazy")
 		assert_false(screen.reset_button.visible)
@@ -236,12 +243,12 @@ func test_synergy_panel_counts_different_succubi() -> void:
 	add_child_autofree(screen)
 	var card_match := screen.card_match
 	var panel: SynergyPanel = screen.get_node("%Synergies")
-	assert_eq(panel.get_node("Title").text, "Sukuby 0/6")
+	assert_eq(panel.get_node("Sukuby/Title").text, "Sukuby 0/6")
 	for i in 6:
 		card_match.deploy(card_match.hand[0], Vector2i(2 - i / 4, i % 4))
-		assert_eq(panel.get_node("Title").text, "Sukuby %d/6" % (i + 1))
+		assert_eq(panel.get_node("Sukuby/Title").text, "Sukuby %d/6" % (i + 1))
 	screen.fight_button.pressed.emit()
-	assert_eq(panel.get_node("Title").text, "Sukuby 6/6", "także w trakcie walki")
+	assert_eq(panel.get_node("Sukuby/Title").text, "Sukuby 6/6", "także w trakcie walki")
 	await wait_process_frames(2)
 
 

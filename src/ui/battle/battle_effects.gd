@@ -5,6 +5,7 @@ extends RefCounted
 
 const FONT := preload("res://assets/fonts/jersey_10.ttf")
 const HEART := preload("res://assets/units/effects/heart.png")
+const ICE_SHARD := preload("res://assets/units/effects/ice_shard.png")
 const TEXT_COLOR_OUTLINE := Color("180d18")
 const Z_PARTICLES := 2
 const Z_TEXT := 4
@@ -40,6 +41,45 @@ static func charm(parent: Node, at: Vector2) -> void:
 	ring.position = at
 	ring.z_index = Z_PARTICLES
 	parent.add_child(ring)
+
+
+## Pękający lód: odłamki spadają na boki, a nad nimi unosi się szron.
+static func shatter(parent: Node, at: Vector2) -> void:
+	var shards := _create_burst(parent, at, 16, 0.6)
+	shards.texture = ICE_SHARD
+	shards.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shards.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	shards.emission_rect_extents = Vector2(42.0, 54.0)
+	shards.gravity = Vector2(0.0, 620.0)
+	shards.initial_velocity_min = 90.0
+	shards.initial_velocity_max = 210.0
+	shards.angle_max = 360.0
+	shards.angular_velocity_min = -360.0
+	shards.angular_velocity_max = 360.0
+	shards.scale_amount_min = 2.0
+	shards.scale_amount_max = 4.0
+	shards.color_ramp = _create_fade(Color.WHITE, Color.WHITE)
+	burst(parent, at, Color("a8ecff"), 12, 1.2)
+
+
+## Drobinki szronu krążące wokół bryły lodu o wysokości [param height].
+static func create_frost(height: float) -> CPUParticles2D:
+	var frost := CPUParticles2D.new()
+	frost.position.y = -height * 0.45
+	frost.z_index = Z_PARTICLES
+	frost.amount = 10
+	frost.lifetime = 1.2
+	frost.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	frost.emission_rect_extents = Vector2(58.0, height * 0.45)
+	frost.direction = Vector2.UP
+	frost.spread = 60.0
+	frost.gravity = Vector2(0.0, 14.0)
+	frost.initial_velocity_min = 8.0
+	frost.initial_velocity_max = 26.0
+	frost.scale_amount_min = 3.0
+	frost.scale_amount_max = 6.0
+	frost.color_ramp = _create_fade(Color.WHITE, Color("9fe6ff"))
+	return frost
 
 
 ## Stały, rzadki strumień serc nad przejętą jednostką.

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/frost_elemental.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/frost/frost_elemental.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"frost_elemental"
+display_name = "Żywiołak Lodu"
+rarity = 0
+races = Array[String](["Lodowy"])
+unit_class = "Obrońca"
+portrait = ExtResource("2")
+hp = 170
+atk = 9
+defense = 6
+attack_speed = 0.7
+range = 1
+mana = 55
+battle_model = ExtResource("3")
+model_height = 132.0
+shape = 3
+color = Color(0.45, 0.78, 0.92, 1)

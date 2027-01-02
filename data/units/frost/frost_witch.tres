@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/frost_witch.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/frost/frost_witch.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/units/effects/ice_bolt.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"frost_witch"
+display_name = "Wiedźma Mrozu"
+rarity = 2
+races = Array[String](["Lodowy"])
+unit_class = "Mag"
+portrait = ExtResource("2")
+hp = 125
+atk = 24
+defense = 5
+attack_speed = 1.0
+range = 3
+mana = 40
+battle_model = ExtResource("3")
+model_height = 120.0
+projectile = ExtResource("4")
+projectile_color = Color(0.5, 0.9, 1, 1)
+shape = 3
+color = Color(0.42, 0.38, 0.55, 1)

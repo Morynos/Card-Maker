@@ -10,6 +10,19 @@ var room: WorkshopRoom
 var alchemist: RoomAlchemist
 
 
+## Daje znać, gdy wszystkie inne węzły skończyły już swoją klatkę.
+class FrameProbe:
+	extends Node
+
+	signal frame_processed
+
+	func _init() -> void:
+		process_priority = 1000
+
+	func _process(_delta: float) -> void:
+		frame_processed.emit()
+
+
 func before_each() -> void:
 	room = ROOM.instantiate()
 	room.player = PlayerState.new(ALCHEMY, MATCH.starting_deck)
@@ -254,8 +267,12 @@ func test_camera_keeps_the_alchemist_still_on_the_screen() -> void:
 	alchemist.set_physics_process(true)
 	await wait_physics_frames(60)
 	var places: Array[float] = []
+	# Kamera rusza się w trakcie klatki, więc mierzymy po niej: wcześniej kadr byłby
+	# z poprzedniej klatki, a ułamek interpolacji już z bieżącej.
+	var probe := FrameProbe.new()
+	add_child_autoqfree(probe)
 	for i in 40:
-		await get_tree().process_frame
+		await probe.frame_processed
 		# Tu silnik rysuje postać: między poprzednim a ostatnim krokiem fizyki.
 		var back := alchemist.velocity * get_physics_process_delta_time()
 		var drawn := alchemist.position - back * (1.0 - Engine.get_physics_interpolation_fraction())

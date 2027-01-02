@@ -19,9 +19,16 @@ static func describe_synergies(active: Array[ActiveSynergy]) -> String:
 static func describe_effect(definition: SynergyDefinition) -> String:
 	if definition.effect == SynergyDefinition.Effect.CAPTURE_FIRST_ATTACKED:
 		return "pierwszy zaatakowany wróg przechodzi na twoją stronę"
+	if definition.effect == SynergyDefinition.Effect.FREEZE_ENEMIES:
+		return "zamraża wrogów na %d s na starcie walki" % roundi(definition.duration)
 	var stat: String = SynergyDefinition.Stat.keys()[definition.stat]
 	var text := "%+d%% %s" % [roundi(definition.bonus * 100.0), stat]
-	return text + " wrogów" if definition.target == SynergyDefinition.Target.ENEMIES else text
+	match definition.target:
+		SynergyDefinition.Target.ENEMIES:
+			return text + " wrogów"
+		SynergyDefinition.Target.TEAM:
+			return text + " drużyny"
+	return text
 
 
 static func describe_units(definitions: Array[UnitDefinition]) -> String:

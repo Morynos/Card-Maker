@@ -42,7 +42,7 @@ func _init(
 
 
 ## Dobiera rękę i otwiera fazę ustawiania. Zwraca false w trakcie ustawiania
-## lub walki oraz gdy talia jest pusta. W walce testowej ręka zaczyna się od talii startowej.
+## lub walki oraz gdy talia jest pusta. W walce testowej ręka to dokładnie talia startowa.
 func start_round() -> bool:
 	if phase in [Phase.SETUP, Phase.BATTLE] or (deck.size() == 0 and not _config.is_test):
 		return false
@@ -53,7 +53,8 @@ func start_round() -> bool:
 	hand.clear()
 	if _config.is_test:
 		hand.append_array(_take_starting_cards())
-	hand.append_array(deck.draw(HAND_SIZE - hand.size(), _rng))
+	else:
+		hand.append_array(deck.draw(HAND_SIZE, _rng))
 	phase = Phase.SETUP
 	changed.emit()
 	return true

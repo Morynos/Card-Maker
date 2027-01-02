@@ -6,14 +6,18 @@ const ROOM_SCENE := preload("res://scenes/room/workshop_room.tscn")
 const FOREST_SCENE := preload("res://scenes/biomes/forest_biome.tscn")
 const HUB_SCENE := preload("res://scenes/alchemy/alchemy_hub.tscn")
 const MATCH_SCENE := preload("res://scenes/match/match_screen.tscn")
+const PICKER_SCENE := preload("res://scenes/battle/test_deck_picker.tscn")
 
 @export var alchemy_config: AlchemyConfig
 @export var match_config: MatchConfig
-## Walka testowa z przycisku „Testuj walkę”.
+## Walka testowa z przycisku „Testuj walkę”; drużynę gracza wybiera się na ekranie przed nią.
 @export var test_match_config: MatchConfig
+@export var catalog: CardCatalog
 
 var player: PlayerState
 var screen: Control
+## Drużyna do walki testowej, pamiętana do końca sesji.
+var test_team := TeamSelection.new()
 
 
 func _ready() -> void:
@@ -21,9 +25,9 @@ func _ready() -> void:
 	show_room()
 
 
-## Na czas testów gracz zaczyna też z kompletem kart walki testowej.
+## Na czas testów gracz zaczyna też z każdą kartą z kolekcji.
 func _get_starting_deck() -> Array[UnitDefinition]:
-	return match_config.starting_deck + test_match_config.starting_deck
+	return match_config.starting_deck + catalog.get_cards()
 
 
 ## [param start_at] to akcja sprzętu, przy którym staje postać, a [param from_dark] zaczyna
@@ -35,7 +39,7 @@ func show_room(start_at := &"", from_dark := false) -> void:
 	room.starts_dark = from_dark
 	room.alchemy_requested.connect(show_hub)
 	room.forest_requested.connect(show_forest)
-	room.test_battle_requested.connect(show_test_match)
+	room.test_battle_requested.connect(show_test_picker)
 	_switch_to(room)
 
 
@@ -60,9 +64,22 @@ func show_match() -> void:
 	_open_match(match_config, &"exit")
 
 
-## Komplet Sukubów przeciwko sześciu Twardym Sukubom; po walce gracz wraca do stołu z kartami.
+## Wybór drużyny przed walką testową, z ostatnio wybranymi kartami.
+func show_test_picker() -> void:
+	var picker: TestDeckPicker = PICKER_SCENE.instantiate()
+	picker.catalog = catalog
+	picker.config = test_match_config
+	picker.selection = test_team
+	picker.battle_requested.connect(show_test_match)
+	picker.back_requested.connect(show_room.bind(&"deck"))
+	_switch_to(picker)
+
+
+## Wybrana drużyna przeciwko sześciu Twardym Sukubom; po walce gracz wraca do stołu z kartami.
 func show_test_match() -> void:
-	_open_match(test_match_config, &"deck")
+	var config: MatchConfig = test_match_config.duplicate()
+	config.starting_deck = test_team.cards.duplicate()
+	_open_match(config, &"deck")
 
 
 func _open_match(config: MatchConfig, return_to: StringName) -> void:
@@ -70,6 +87,7 @@ func _open_match(config: MatchConfig, return_to: StringName) -> void:
 	match_screen.config = config
 	match_screen.player = player
 	match_screen.hub_requested.connect(show_room.bind(return_to))
+	match_screen.team_change_requested.connect(show_test_picker)
 	_switch_to(match_screen)
 
 

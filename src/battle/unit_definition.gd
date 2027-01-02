@@ -17,7 +17,6 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 ## obie wersje czyta się przez [method get_races].
 @export var races: Array[String] = []
 @export var unit_class: String = ""
-@export_multiline var flavor_text: String = ""
 ## 144×132 px, czyli okienko w assets/cards/card_front.png.
 @export var portrait: Texture2D
 

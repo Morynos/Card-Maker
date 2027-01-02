@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/cards/card_catalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://src/cards/card_collection.gd" id="collection"]
+[ext_resource type="Resource" path="res://data/cards/succubi.tres" id="succubi"]
+[ext_resource type="Resource" path="res://data/cards/frost.tres" id="frost"]
+
+[resource]
+script = ExtResource("catalog")
+collections = Array[ExtResource("collection")]([ExtResource("succubi"), ExtResource("frost")])

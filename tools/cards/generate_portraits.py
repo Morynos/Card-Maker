@@ -12,12 +12,25 @@ from pixel_art import Art
 
 OUT = Path(__file__).resolve().parents[2] / "assets/cards"
 SIZE = (144, 132)
-NAMES = ["mother", "hunter", "frost", "tavern", "fire", "brawler"]
+# Nazwa pliku karty -> moduł z rysunkiem
+PORTRAITS = {
+    "succubus_mother": "portrait_mother",
+    "succubus_hunter": "portrait_hunter",
+    "succubus_frost": "portrait_frost",
+    "succubus_tavern": "portrait_tavern",
+    "succubus_fire": "portrait_fire",
+    "succubus_brawler": "portrait_brawler",
+    "frost_elemental": "portrait_elemental",
+    "frost_wolf": "portrait_wolf",
+    "frost_goblin_eskimo": "portrait_goblin_eskimo",
+    "frost_witch": "portrait_witch",
+    "frost_king": "portrait_king",
+}
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in sys.argv[1:] or NAMES:
-        portrait = importlib.import_module(f"portrait_{name}")
+    for name in sys.argv[1:] or PORTRAITS:
+        portrait = importlib.import_module(PORTRAITS[name])
         art = Art(*SIZE, portrait.RAMPS)
         portrait.draw(art)
-        art.image().save(OUT / f"succubus_{name}.png")
+        art.image().save(OUT / f"{name}.png")

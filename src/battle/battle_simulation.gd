@@ -10,6 +10,8 @@ signal unit_attacked(attacker: BattleUnit, target: BattleUnit, damage: int, is_a
 signal unit_died(unit: BattleUnit)
 ## Jednostka zmieniła stronę; [member BattleUnit.team] jest już nowe.
 signal unit_captured(unit: BattleUnit, captor: BattleUnit)
+## Minął czas zamrożenia; jednostka działa od następnego kroku.
+signal unit_thawed(unit: BattleUnit)
 signal battle_ended(result: BattleResult)
 
 enum State { SETUP, RUNNING, FINISHED }
@@ -89,6 +91,9 @@ func start() -> void:
 		var rival := BattleUnit.Team.ENEMY if team == BattleUnit.Team.PLAYER else BattleUnit.Team.PLAYER
 		SynergySystem.apply(get_team(team), active_synergies[team], active_synergies[rival])
 		_captures[team] = SynergySystem.can_capture(active_synergies[team])
+		var freeze_duration := SynergySystem.get_freeze_duration(active_synergies[rival])
+		for unit in get_team(team):
+			unit.freeze_time_left = freeze_duration
 	state = State.RUNNING
 	_check_end()
 
@@ -127,6 +132,12 @@ func run_to_end() -> BattleResult:
 
 
 func _act(unit: BattleUnit, hits: Array[Hit]) -> void:
+	if unit.is_frozen():
+		unit.freeze_time_left -= TICK
+		if unit.freeze_time_left <= TIME_EPSILON:
+			unit.freeze_time_left = 0.0
+			unit_thawed.emit(unit)
+		return
 	# Ujemna reszta (do jednego kroku) wyrównuje średnie tempo do attack_speed.
 	unit.attack_cooldown = maxf(unit.attack_cooldown - TICK, -TICK)
 	if unit.move_time_left > 0.0:

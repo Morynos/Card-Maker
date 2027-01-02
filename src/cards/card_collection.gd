@@ -6,3 +6,8 @@ extends Resource
 @export var cards: Array[UnitDefinition] = []
 ## Progi synergii zestawu, od najniższego.
 @export var synergies: Array[SynergyDefinition] = []
+
+
+## Czy karta liczy się do synergii tego zestawu.
+func counts(card: UnitDefinition) -> bool:
+	return synergies.any(func(s: SynergyDefinition) -> bool: return not s.get_keys(card).is_empty())

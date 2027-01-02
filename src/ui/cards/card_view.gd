@@ -9,6 +9,8 @@ signal flipped(is_face_up: bool)
 ## Rozmiar card_front.png i card_back.png.
 const CARD_SIZE := Vector2(192, 288)
 const HALF_FLIP_TIME := 0.16
+## Dalsze przesunięcie palca to przewijanie listy, a nie dotknięcie karty.
+const TAP_DISTANCE := 16.0
 
 @export var definition: UnitDefinition:
 	set(value):
@@ -25,6 +27,8 @@ const HALF_FLIP_TIME := 0.16
 var is_face_up := true
 
 var _tween: Tween
+var _is_pressed := false
+var _press_position: Vector2
 
 @onready var _body: Control = $Body
 @onready var _flip: Control = $Body/Flip
@@ -42,9 +46,21 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
-		pressed.emit()
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	# Zdarzenie idzie dalej do przewijanej listy, dlatego karta reaguje dopiero na puszczenie.
+	if event.pressed:
+		_is_pressed = true
+		_press_position = event.global_position
+	elif _is_pressed:
+		_is_pressed = false
+		if event.global_position.distance_to(_press_position) <= TAP_DISTANCE:
+			pressed.emit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN:
+		_is_pressed = false
 
 
 ## Obraca kartę na drugą stronę; w trakcie obrotu zawraca.

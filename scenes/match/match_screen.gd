@@ -3,6 +3,8 @@ extends Control
 ## Główna scena meczu: łączy [CardMatch] z kartami, planszą i panelami.
 
 signal hub_requested
+## W walce testowej: gracz chce wrócić do wyboru drużyny.
+signal team_change_requested
 
 ## Przebieg na ekranie; [CardMatch] zna tylko rozliczenie, a nie animacje.
 enum Stage {
@@ -38,6 +40,7 @@ var _stage_time_left := 0.0
 @onready var next_button: Button = %NextButton
 @onready var hub_button: Button = %HubButton
 @onready var reset_button: Button = %ResetButton
+@onready var change_team_button: Button = %ChangeTeamButton
 @onready var _card_manager: CardManager = %CardManager
 @onready var _battle_view: BattleBoardView = %BattleView
 @onready var _enemy_cover: Control = %EnemyCover
@@ -57,6 +60,8 @@ func _ready() -> void:
 	hub_button.visible = player != null
 	hub_button.pressed.connect(hub_requested.emit)
 	reset_button.pressed.connect(_on_reset_pressed)
+	change_team_button.visible = config.is_test and player != null
+	change_team_button.pressed.connect(team_change_requested.emit)
 	_leave_button.pressed.connect(_on_leave_pressed)
 	if config.is_test:
 		next_button.text = "Rewanż"
@@ -129,7 +134,7 @@ func _on_reset_pressed() -> void:
 
 func _on_leave_pressed() -> void:
 	card_match.cancel_round()
-	hub_requested.emit()
+	team_change_requested.emit()
 
 
 func _show_results() -> void:

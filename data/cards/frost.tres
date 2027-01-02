@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardCollection" format=3]
+
+[ext_resource type="Script" path="res://src/cards/card_collection.gd" id="collection"]
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="unit"]
+[ext_resource type="Script" path="res://src/battle/synergy_definition.gd" id="synergy"]
+[ext_resource type="Resource" path="res://data/units/frost/frost_king.tres" id="king"]
+[ext_resource type="Resource" path="res://data/units/frost/frost_witch.tres" id="witch"]
+[ext_resource type="Resource" path="res://data/units/frost/frost_goblin_eskimo.tres" id="goblin"]
+[ext_resource type="Resource" path="res://data/units/frost/frost_wolf.tres" id="wolf"]
+[ext_resource type="Resource" path="res://data/units/frost/frost_elemental.tres" id="elemental"]
+[ext_resource type="Resource" path="res://data/synergies/frost_2.tres" id="tier_2"]
+[ext_resource type="Resource" path="res://data/synergies/frost_4.tres" id="tier_4"]
+[ext_resource type="Resource" path="res://data/synergies/frost_6.tres" id="tier_6"]
+
+[resource]
+script = ExtResource("collection")
+title = "Lodowi"
+cards = Array[ExtResource("unit")]([ExtResource("king"), ExtResource("witch"), ExtResource("goblin"), ExtResource("wolf"), ExtResource("elemental")])
+synergies = Array[ExtResource("synergy")]([ExtResource("tier_2"), ExtResource("tier_4"), ExtResource("tier_6")])

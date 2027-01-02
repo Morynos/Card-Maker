@@ -57,7 +57,7 @@ func test_full_loop_room_hub_match_room() -> void:
 	(game.screen as WorkshopRoom).alchemy_requested.emit()
 	var hub: AlchemyHub = game.screen
 	assert_true(hub.brew_button.disabled)
-	assert_eq(hub.get_node("%DeckLabel").text, "Talia: 18 kart", "12 kart i komplet Sukubów do testów")
+	assert_eq(hub.get_node("%DeckLabel").text, "Talia: 23 karty", "12 kart i cała kolekcja do testów")
 
 	hub.expedition_button.pressed.emit()
 	assert_gt(game.player.inventory.get_count(ALCHEMY.paper), 0)
@@ -74,19 +74,19 @@ func test_full_loop_room_hub_match_room() -> void:
 	hub.brew_button.pressed.emit()
 	assert_eq(hub.card_preview.get_child_count(), 1)
 	assert_string_contains(hub.message_label.text, "Wilkor")
-	assert_eq(hub.get_node("%DeckLabel").text, "Talia: 19 kart")
+	assert_eq(hub.get_node("%DeckLabel").text, "Talia: 24 karty")
 
 	assert_eq(hub.recipe_rows.size(), 1)
 	var row: RecipeRow = hub.recipe_rows.values()[0]
 	assert_false(row.brew_button.disabled)
 	row.brew_button.pressed.emit()
-	assert_eq(game.player.deck.size(), 20)
+	assert_eq(game.player.deck.size(), 25)
 
 	hub.fight_button.pressed.emit()
 	var match_screen: MatchScreen = game.screen
 	match_screen.set_process(false)
 	var card_match := match_screen.card_match
-	assert_eq(card_match.hand.size() + game.player.deck.size(), 20, "walka używa talii gracza")
+	assert_eq(card_match.hand.size() + game.player.deck.size(), 25, "walka używa talii gracza")
 	card_match.deploy(card_match.hand[0], Vector2i(0, 0))
 	match_screen.fight_button.pressed.emit()
 	while not match_screen.results.visible:
@@ -95,7 +95,7 @@ func test_full_loop_room_hub_match_room() -> void:
 	assert_eq(match_screen.get_node("%RewardLabel").visible, not card_match.reward.is_empty())
 
 	var cards_left := game.player.deck.size()
-	assert_eq(cards_left, 20 - card_match.destroyed.size())
+	assert_eq(cards_left, 25 - card_match.destroyed.size())
 	match_screen.hub_button.pressed.emit()
 	var room: WorkshopRoom = game.screen
 	assert_eq(room.start_at, &"exit", "po walce gracz staje przy drzwiach")

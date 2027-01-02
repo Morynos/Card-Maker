@@ -7,11 +7,14 @@ const OVERLAY := preload("res://scenes/cards/card_collection_overlay.tscn")
 const Rarity := UnitDefinition.Rarity
 
 
-func _click() -> InputEventMouseButton:
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	return event
+## Dotknięcie karty; [param drag] to droga palca przed puszczeniem.
+func _tap(card: CardView, drag := Vector2.ZERO) -> void:
+	for is_press: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = is_press
+		event.global_position = Vector2(50, 50) + (Vector2.ZERO if is_press else drag)
+		card._gui_input(event)
 
 
 func _make_card(definition: UnitDefinition) -> CardView:
@@ -29,7 +32,6 @@ func test_succubi_have_complete_data() -> void:
 		ids[card.id] = true
 		assert_true(card.get_races().has(&"Sukub"), card.display_name)
 		assert_ne(card.unit_class, "")
-		assert_ne(card.flavor_text, "")
 		assert_gt(card.defense, 0)
 		assert_eq(card.portrait.get_size(), Vector2(144, 132), "portret w proporcjach okienka")
 	assert_eq(ids.size(), 6)
@@ -115,15 +117,17 @@ func test_collection_opens_a_card_and_goes_back() -> void:
 	var overlay: CardCollectionOverlay = add_child_autofree(OVERLAY.instantiate())
 	overlay.open()
 	var cards := overlay.get_node("%Grid").get_children()
-	assert_eq(cards.size(), 6)
-	(cards[2] as CardView)._gui_input(_click())
+	assert_eq(cards.size(), 11, "6 Sukubów i 5 Lodowych")
+	_tap(cards[2], Vector2(0, -60))
+	assert_false(overlay.get_node("%Details").visible, "przeciągnięcie przewija listę, a nie otwiera kartę")
+	_tap(cards[2], Vector2(3, 2))
 	assert_true(overlay.get_node("%Details").visible)
 	assert_false(overlay.get_node("%Gallery").visible)
 	assert_eq(overlay.get_node("%Races").text, "Rasy: Sukub, Lodowy")
 	assert_eq(overlay.get_node("%UnitClass").text, "Klasa: Wędkarz")
-	assert_string_contains(overlay.get_node("%Flavor").text, COLLECTION.cards[2].flavor_text)
-	for tier in ["(2)", "(4)", "(6)"]:
-		assert_string_contains(overlay.get_node("%Synergies").text, tier)
+	for group in ["Sukuby", "Lodowi"]:
+		for tier in ["(2)", "(4)", "(6)"]:
+			assert_string_contains(overlay.get_node("%Synergies/" + group).text, tier)
 	var preview: CardView = overlay.get_node("%Preview")
 	overlay.get_node("%FlipButton").pressed.emit()
 	assert_false(preview.is_face_up)
@@ -147,9 +151,21 @@ func test_gallery_and_details_fit_the_screen() -> void:
 	var screen := frame.get_global_rect()
 	for card: CardView in overlay.get_node("%Grid").get_children():
 		assert_true(screen.encloses(card.get_global_rect()), str(card.get_global_rect()))
-	for definition in COLLECTION.cards:
+	for definition in overlay.catalog.get_cards():
 		overlay.show_card(definition)
 		await wait_process_frames(2)
-		for path in ["%Preview", "%Synergies", "%FlipButton"]:
+		for path in ["%Title", "%Preview", "%RarityLabel", "%Synergies", "%FlipButton"]:
 			var rect: Rect2 = overlay.get_node(path).get_global_rect()
 			assert_true(screen.encloses(rect), "%s %s %s" % [definition.display_name, path, rect])
+
+
+func test_preview_has_no_empty_row_after_the_removed_description() -> void:
+	var overlay: CardCollectionOverlay = add_child_autofree(OVERLAY.instantiate())
+	overlay.open()
+	for definition in overlay.catalog.get_cards():
+		overlay.show_card(definition)
+		var info: Control = overlay.get_node("%RarityLabel").get_parent()
+		assert_eq(info.get_children().map(func(n: Node) -> String: return n.name),
+			["RarityLabel", "Races", "UnitClass", "Synergies", "FlipButton"])
+		for label: Label in info.find_children("*", "Label", true, false):
+			assert_ne(label.text.strip_edges(), "", definition.display_name)

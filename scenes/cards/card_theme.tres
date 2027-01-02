@@ -1,0 +1,85 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/jersey_10.ttf" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="button_disabled"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.071, 0.082, 0.122, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.239, 0.251, 0.318, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="button"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.102, 0.145, 0.251, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.698, 0.463, 0.082, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="button_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.169, 0.227, 0.373, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.965, 0.812, 0.369, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fight_button"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.522, 0.141, 0.275, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.965, 0.812, 0.369, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="fight_button_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.722, 0.227, 0.384, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.945, 0.678, 1)
+anti_aliasing = false
+
+[resource]
+default_font = ExtResource("font")
+default_font_size = 32
+Button/colors/font_color = Color(0.992, 0.922, 0.741, 1)
+Button/colors/font_disabled_color = Color(0.482, 0.498, 0.573, 1)
+Button/styles/disabled = SubResource("button_disabled")
+Button/styles/hover = SubResource("button_pressed")
+Button/styles/normal = SubResource("button")
+Button/styles/pressed = SubResource("button_pressed")
+FightButton/base_type = &"Button"
+FightButton/styles/disabled = SubResource("button_disabled")
+FightButton/styles/hover = SubResource("fight_button_pressed")
+FightButton/styles/normal = SubResource("fight_button")
+FightButton/styles/pressed = SubResource("fight_button_pressed")
+Label/colors/font_color = Color(0.992, 0.922, 0.741, 1)
+Label/constants/line_spacing = -4

@@ -16,6 +16,8 @@ var cell: Vector2i
 var move_from: Vector2i
 var move_time_left: float = 0.0
 var attack_cooldown: float = 0.0
+## Zamrożona jednostka nie chodzi i nie atakuje, a odliczanie do ciosu stoi.
+var freeze_time_left: float = 0.0
 var max_hp: int
 var hp: int
 var atk: int
@@ -42,6 +44,10 @@ func apply_bonuses(hp_bonus: float, atk_bonus: float, defense_bonus: float = 0.0
 
 func is_alive() -> bool:
 	return hp > 0
+
+
+func is_frozen() -> bool:
+	return freeze_time_left > 0.0
 
 
 func is_ability_ready() -> bool:

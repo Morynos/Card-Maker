@@ -33,6 +33,8 @@ var shown_hp: int
 var is_dying := false
 var model := UnitModel.new()
 var status := UnitStatus.new()
+## Lód wokół zamrożonej jednostki albo null.
+var ice: IceBlock
 
 ## Ciosy, które już padły w symulacji, ale jeszcze nie dotarły.
 var _pending_hits := 0
@@ -63,7 +65,31 @@ func get_chest() -> Vector2:
 
 
 func set_walking(is_walking: bool) -> void:
-	model.set_walking(is_walking and not is_dying)
+	if not is_frozen():
+		model.set_walking(is_walking and not is_dying)
+
+
+func is_frozen() -> bool:
+	return ice != null
+
+
+func freeze() -> void:
+	if is_frozen():
+		return
+	ice = IceBlock.new()
+	add_child(ice)
+	# Paski HP zostają na wierzchu bryły.
+	move_child(ice, status.get_index())
+	model.set_frozen(true)
+	BattleEffects.burst(get_parent(), get_chest(), Color("a8ecff"), 10, 1.2)
+
+
+func thaw() -> void:
+	if not is_frozen():
+		return
+	ice.shatter(get_parent(), position)
+	ice = null
+	model.set_frozen(false)
 
 
 func look_at_point(point: Vector2) -> void:
@@ -167,6 +193,8 @@ func die() -> void:
 
 
 func _process(_delta: float) -> void:
+	if is_frozen():
+		ice.set_time_left(unit.freeze_time_left)
 	status.mana_ratio = float(unit.mana) / unit.definition.mana if unit.definition.mana > 0 else 0.0
 
 
@@ -193,6 +221,7 @@ func _restart_move_tween() -> void:
 
 
 func _fade_away() -> void:
+	thaw()
 	BattleEffects.burst(get_parent(), get_chest(), unit.definition.color, 18, 1.6)
 	_restart_move_tween()
 	_move_tween.set_parallel()

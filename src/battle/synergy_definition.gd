@@ -5,12 +5,20 @@ extends Resource
 
 enum Source { RACE, TRAIT }
 enum Stat { HP, ATK, DEF }
-enum Target { MEMBERS, ENEMIES }
+enum Target {
+	## Jednostki z grupy.
+	MEMBERS,
+	ENEMIES,
+	## Cała drużyna, także jednostki spoza grupy.
+	TEAM,
+}
 enum Effect {
 	## Zmienia [member stat] o [member bonus].
 	STAT,
 	## Pierwszy zaatakowany przeciwnik przechodzi na stronę grupy do końca walki.
 	CAPTURE_FIRST_ATTACKED,
+	## Zamraża wszystkich przeciwników na początku walki na [member duration] sekund.
+	FREEZE_ENEMIES,
 }
 
 @export var display_name: String
@@ -18,7 +26,9 @@ enum Effect {
 ## Jedyna rasa lub cecha, której dotyczy synergia; pusta = każda.
 @export var only_key: StringName
 ## Wspólna nazwa progów tej samej grupy, np. "Sukuby". Synergie z nazwą pokazują postęp (4/6).
+## Wyższy próg grupy zastępuje niższy, jeśli zmieniają tę samą statystykę tych samych jednostek.
 @export var group_name: String
+@export var group_color: Color = Color("ff6fc4")
 @export_range(2, 6) var required_count: int = 2
 ## Liczy różne karty, a nie kopie tej samej.
 @export var unique_only: bool = false
@@ -27,6 +37,21 @@ enum Effect {
 @export var stat: Stat = Stat.HP
 ## Ułamek wartości bazowej, np. 0.25 = +25%.
 @export var bonus: float = 0.25
+## Czas działania w sekundach; używa go [constant Effect.FREEZE_ENEMIES].
+@export var duration: float = 0.0
+
+
+## Czy ten próg działa zamiast progu [param other] tej samej grupy.
+func replaces(other: SynergyDefinition) -> bool:
+	return (
+		group_name != ""
+		and group_name == other.group_name
+		and required_count > other.required_count
+		and effect == Effect.STAT
+		and other.effect == Effect.STAT
+		and target == other.target
+		and stat == other.stat
+	)
 
 
 ## Grupy, do których należy karta. Synergie ogólne patrzą na pole [member UnitDefinition.race],
