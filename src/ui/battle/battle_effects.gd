@@ -5,7 +5,12 @@ extends RefCounted
 
 const FONT := preload("res://assets/fonts/jersey_10.ttf")
 const HEART := preload("res://assets/units/effects/heart.png")
+const ICE_SHARD := preload("res://assets/units/effects/ice_shard.png")
+const SHADOW_HAND := preload("res://assets/units/effects/shadow_hand.png")
 const TEXT_COLOR_OUTLINE := Color("180d18")
+const SPECTRAL_COLOR := Color("a78bff")
+## Skąd wyrastają czarne ręce względem stóp celu.
+const HANDS: Array[Vector2] = [Vector2(-44, 10), Vector2(40, 12), Vector2(-18, 16), Vector2(20, 4), Vector2(2, 20)]
 const Z_PARTICLES := 2
 const Z_TEXT := 4
 
@@ -18,7 +23,7 @@ static func burst(parent: Node, at: Vector2, color: Color, amount: int, power :=
 	particles.initial_velocity_max = 170.0 * power
 	particles.scale_amount_min = 3.0
 	particles.scale_amount_max = 8.0
-	particles.color_ramp = _create_fade(color.lightened(0.5), color)
+	particles.color_ramp = create_fade(color.lightened(0.5), color)
 	return particles
 
 
@@ -35,11 +40,93 @@ static func charm(parent: Node, at: Vector2) -> void:
 	hearts.damping_max = 90.0
 	hearts.scale_amount_min = 2.0
 	hearts.scale_amount_max = 3.0
-	hearts.color_ramp = _create_fade(Color.WHITE, Color.WHITE)
+	hearts.color_ramp = create_fade(Color.WHITE, Color.WHITE)
 	var ring := FlashRing.new()
 	ring.position = at
 	ring.z_index = Z_PARTICLES
 	parent.add_child(ring)
+
+
+## Pękający lód: odłamki spadają na boki, a nad nimi unosi się szron.
+static func shatter(parent: Node, at: Vector2) -> void:
+	var shards := _create_burst(parent, at, 16, 0.6)
+	shards.texture = ICE_SHARD
+	shards.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shards.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	shards.emission_rect_extents = Vector2(42.0, 54.0)
+	shards.gravity = Vector2(0.0, 620.0)
+	shards.initial_velocity_min = 90.0
+	shards.initial_velocity_max = 210.0
+	shards.angle_max = 360.0
+	shards.angular_velocity_min = -360.0
+	shards.angular_velocity_max = 360.0
+	shards.scale_amount_min = 2.0
+	shards.scale_amount_max = 4.0
+	shards.color_ramp = create_fade(Color.WHITE, Color.WHITE)
+	burst(parent, at, Color("a8ecff"), 12, 1.2)
+
+
+## Drobinki szronu krążące wokół bryły lodu o wysokości [param height].
+static func create_frost(height: float) -> CPUParticles2D:
+	var frost := CPUParticles2D.new()
+	frost.position.y = -height * 0.45
+	frost.z_index = Z_PARTICLES
+	frost.amount = 10
+	frost.lifetime = 1.2
+	frost.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	frost.emission_rect_extents = Vector2(58.0, height * 0.45)
+	frost.direction = Vector2.UP
+	frost.spread = 60.0
+	frost.gravity = Vector2(0.0, 14.0)
+	frost.initial_velocity_min = 8.0
+	frost.initial_velocity_max = 26.0
+	frost.scale_amount_min = 3.0
+	frost.scale_amount_max = 6.0
+	frost.color_ramp = create_fade(Color.WHITE, Color("9fe6ff"))
+	return frost
+
+
+## Czarne ręce, które wystrzeliwują spod stóp trafionego i zaciskają się na nim.
+static func shadow_hands(parent: Node, feet: Vector2) -> void:
+	for i in HANDS.size():
+		var hand := Sprite2D.new()
+		hand.texture = SHADOW_HAND
+		hand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		hand.centered = false
+		hand.offset = Vector2(-SHADOW_HAND.get_width() / 2.0, -SHADOW_HAND.get_height())
+		hand.position = feet + Vector2(HANDS[i].x, HANDS[i].y)
+		hand.rotation = -HANDS[i].x * 0.011
+		hand.flip_h = HANDS[i].x > 0.0
+		hand.scale = Vector2(3.0, 0.0)
+		hand.z_index = Z_PARTICLES
+		parent.add_child(hand)
+		var tween := hand.create_tween()
+		tween.tween_interval(0.03 * i)
+		tween.tween_property(hand, ^"scale:y", 3.0, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_interval(0.12)
+		tween.tween_property(hand, ^"scale:y", 0.0, 0.16).set_ease(Tween.EASE_IN)
+		tween.tween_callback(hand.queue_free)
+	burst(parent, feet + Vector2(0.0, -40.0), Color("5a2496"), 12, 1.6)
+
+
+## Blade ogniki unoszące się z widma o wysokości [param height].
+static func create_wisps(height: float) -> CPUParticles2D:
+	var wisps := CPUParticles2D.new()
+	wisps.position.y = -height * 0.35
+	wisps.z_index = Z_PARTICLES
+	wisps.amount = 7
+	wisps.lifetime = 1.3
+	wisps.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	wisps.emission_rect_extents = Vector2(34.0, height * 0.35)
+	wisps.direction = Vector2.UP
+	wisps.spread = 12.0
+	wisps.gravity = Vector2.ZERO
+	wisps.initial_velocity_min = 18.0
+	wisps.initial_velocity_max = 38.0
+	wisps.scale_amount_min = 3.0
+	wisps.scale_amount_max = 6.0
+	wisps.color_ramp = create_fade(Color("f0e8ff"), SPECTRAL_COLOR)
+	return wisps
 
 
 ## Stały, rzadki strumień serc nad przejętą jednostką.
@@ -59,7 +146,7 @@ static func create_hearts(height: float) -> CPUParticles2D:
 	hearts.initial_velocity_max = 40.0
 	hearts.scale_amount_min = 1.0
 	hearts.scale_amount_max = 2.0
-	hearts.color_ramp = _create_fade(Color.WHITE, Color.WHITE)
+	hearts.color_ramp = create_fade(Color.WHITE, Color.WHITE)
 	return hearts
 
 
@@ -102,7 +189,7 @@ static func _create_burst(parent: Node, at: Vector2, amount: int, lifetime: floa
 	return particles
 
 
-static func _create_fade(from: Color, to: Color) -> Gradient:
+static func create_fade(from: Color, to: Color) -> Gradient:
 	var gradient := Gradient.new()
 	gradient.set_color(0, from)
 	gradient.set_color(1, Color(to, 0.0))

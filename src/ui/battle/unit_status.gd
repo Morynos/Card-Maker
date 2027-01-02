@@ -2,7 +2,7 @@ class_name UnitStatus
 extends Node2D
 ## Pasek HP w kolorze drużyny i mana pod stopami, a przy głowie ikonki osłabień albo serce uroku.
 
-const BAR_SIZE := Vector2(78, 12)
+const BAR_HEIGHT := 12.0
 const BAR_TOP := 9.0
 const MANA_HEIGHT := 3.0
 const PIXEL := 3.0
@@ -20,6 +20,8 @@ const ICON_SCALE := 2.0
 const ICON_DISTANCE := 46.0
 
 var color := Color.WHITE
+## Szersza u ogromnych jednostek.
+var bar_width := 78.0
 ## Pokazywana część HP; dogania prawdziwą płynnie.
 var ratio := 1.0
 var mana_ratio := 0.0
@@ -49,7 +51,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var bar := Rect2(-BAR_SIZE.x / 2.0, BAR_TOP, BAR_SIZE.x, BAR_SIZE.y)
+	var bar := Rect2(-bar_width / 2.0, BAR_TOP, bar_width, BAR_HEIGHT)
 	draw_rect(bar.grow(PIXEL), BACK_COLOR)
 	_draw_part(bar, _lost_ratio, LOST_COLOR)
 	_draw_part(bar, ratio, color)

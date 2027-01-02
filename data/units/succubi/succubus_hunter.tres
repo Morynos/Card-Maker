@@ -12,7 +12,6 @@ display_name = "Sukub Łowca"
 rarity = 2
 races = Array[String](["Sukub"])
 unit_class = "Łowca"
-flavor_text = "Samotna dziewczyna zagubiona w lesie... czyhająca na chcących jej pomóc myśliwych."
 portrait = ExtResource("2")
 hp = 130
 atk = 19

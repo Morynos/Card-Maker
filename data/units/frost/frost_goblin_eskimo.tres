@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/frost_goblin_eskimo.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/frost/frost_goblin_eskimo.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/units/effects/flame_shot.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"frost_goblin_eskimo"
+display_name = "Goblin Eskimos"
+rarity = 1
+races = Array[String](["Lodowy", "Goblin"])
+unit_class = "Konstruktor"
+portrait = ExtResource("2")
+hp = 105
+atk = 16
+defense = 5
+attack_speed = 1.0
+range = 3
+mana = 45
+battle_model = ExtResource("3")
+model_height = 108.0
+projectile = ExtResource("4")
+projectile_color = Color(1, 0.6, 0.15, 1)
+shape = 3
+color = Color(0.5, 0.72, 0.3, 1)

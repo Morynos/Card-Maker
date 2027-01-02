@@ -5,10 +5,14 @@ Karcianka + Autochess (czas rzeczywisty) + Roguelite (alchemia).
 
 Pętla gry:
 1. **Alchemia** – gracz warzy karty z `race` i `trait` w kotle; odkryte receptury trafiają do szybkiej produkcji.
-2. **Dobór** – gracz dobiera 8 kart z talii (12–15 kart).
-3. **Wystawienie** – w ciemno, do 6 kart bez kosztu, na lewą stronę siatki kwadratowej 6×4.
-4. **Walka** – 100% automatyczna: ruch przez `AStarGrid2D`, ataki, synergie. Gracz tylko ogląda.
-5. **Rozliczenie** – pokonane karty są trwale niszczone, ocalałe wracają do talii z **pełnym HP**.
+2. **Talia** – na mecz gracz buduje talię dokładnie 30 kart (kopie dozwolone); przeciwnik też ma 30.
+3. **Mecz** – zawsze 3 rundy, za wygraną rundę jest punkt. W każdej rundzie:
+   - **Dobór** – obie strony dobierają 8 kart (plus premie synergii); karty niezagrane zostają na ręce.
+   - **Wystawienie** – w ciemno, do 6 kart bez kosztu, na lewą stronę siatki kwadratowej 6×4.
+   - **Walka** – 100% automatyczna: ruch przez `AStarGrid2D`, ataki, synergie. Gracz tylko ogląda.
+   - **Rozliczenie** – karty użyte i pokonane idą na stos odrzuconych (wyjątek: Sługusy od progu 4 zostają na planszy).
+4. **Wyprawa** (wyjście przez drzwi) gra jeszcze starymi zasadami: jedna walka talią z bazy, pokonane karty są trwale
+   niszczone, ocalałe wracają do talii z **pełnym HP**.
 
 ## Alchemia
 - Do warzenia karty potrzebny jest zawsze **1× Papier** (osobny slot bazowy) oraz **od 2 do 4 składników** (kolejność nie ma znaczenia).
@@ -20,6 +24,7 @@ Pętla gry:
 - Dane w zasobach `.tres`.
 - Nowe mechaniki prototypuj w osobnych scenach testowych.
 - Pole cechy nazywa się `trait_id` (samo `trait` jest zastrzeżone w GDScript).
+- Klasy karty są w `unit_classes` (kilka naraz); starsze karty mają jedną w `unit_class`. Czytaj przez `get_unit_classes()`.
 
 ## Zasady pracy
 - Przed większym zadaniem podaj 1–2 zdania planu i dawaj krótkie statusy przy zmianie etapu.

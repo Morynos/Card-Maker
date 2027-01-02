@@ -1,7 +1,7 @@
 class_name CardCollectionOverlay
 extends Control
 ## Kolekcja otwierana przy stole z kartami: siatka kart, a po dotknięciu karty jej
-## powiększony podgląd z opisem, progami synergii i obracaniem.
+## powiększony podgląd z rasami, klasą, progami synergii i obracaniem.
 
 signal closed
 ## Gracz chce zobaczyć swoją talię zamiast kolekcji.
@@ -11,7 +11,7 @@ signal test_battle_requested
 
 const CARD_SCENE := preload("res://scenes/cards/card_view.tscn")
 
-@export var collection: CardCollection
+@export var catalog: CardCatalog
 
 @onready var _title: Label = %Title
 @onready var _grid: GridContainer = %Grid
@@ -32,7 +32,7 @@ func _ready() -> void:
 		deck_requested.emit()
 	)
 	%TestButton.pressed.connect(test_battle_requested.emit)
-	for definition in collection.cards:
+	for definition in catalog.get_cards():
 		var card: CardView = CARD_SCENE.instantiate()
 		card.definition = definition
 		card.pressed.connect(show_card.bind(definition))
@@ -58,7 +58,7 @@ func go_back() -> void:
 
 
 func show_gallery() -> void:
-	_title.text = "Kolekcja: %s" % collection.title
+	_title.text = "Kolekcja: %d kart" % catalog.get_cards().size()
 	_set_page(_gallery)
 
 
@@ -69,10 +69,28 @@ func show_card(definition: UnitDefinition) -> void:
 	%RarityLabel.text = CardText.RARITY_NAMES[definition.rarity]
 	%RarityLabel.modulate = CardText.RARITY_COLORS[definition.rarity]
 	%Races.text = "Rasy: %s" % CardText.describe_races(definition)
-	%UnitClass.text = "Klasa: %s" % definition.unit_class
-	%Flavor.text = "„%s”" % definition.flavor_text
-	%Synergies.text = "\n".join(collection.synergies.map(CardText.describe_tier))
+	%UnitClass.text = "%s: %s" % [
+		"Klasa" if definition.get_unit_classes().size() == 1 else "Klasy", CardText.describe_classes(definition)
+	]
+	_show_synergies(definition)
 	_set_page(_details)
+
+
+## Progi każdej synergii, do której liczy się karta; Mroźny Sukub pokazuje dwie.
+func _show_synergies(definition: UnitDefinition) -> void:
+	for child in %Synergies.get_children():
+		%Synergies.remove_child(child)
+		child.queue_free()
+	for collection in catalog.get_collections_of(definition):
+		var title := Label.new()
+		title.text = "Synergia: %s" % collection.title
+		title.add_theme_color_override(&"font_color", collection.synergies[0].group_color)
+		%Synergies.add_child(title)
+		var tiers := Label.new()
+		tiers.name = collection.title
+		tiers.text = "\n".join(collection.synergies.map(CardText.describe_tier))
+		tiers.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		%Synergies.add_child(tiers)
 
 
 func _set_page(page: Control) -> void:

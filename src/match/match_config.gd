@@ -3,9 +3,6 @@ extends Resource
 ## Dane meczu: talia startowa, synergie i zasady losowania przeciwnika.
 
 @export var starting_deck: Array[UnitDefinition] = []
-## Walka testowa: na rękę zawsze trafia komplet kart z [member starting_deck], a tych,
-## których brakuje w talii (np. zniszczonych w poprzedniej walce), dokłada się nowe egzemplarze.
-@export var is_test: bool = false
 @export var synergies: Array[SynergyDefinition] = []
 
 @export_group("Przeciwnik")

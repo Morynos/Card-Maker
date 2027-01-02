@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/battle/test_deck_picker.gd" id="picker"]
+[ext_resource type="Resource" path="res://data/cards/all_cards.tres" id="catalog"]
+[ext_resource type="Resource" path="res://data/match/test_duel.tres" id="config"]
+[ext_resource type="Theme" path="res://scenes/cards/card_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://src/ui/match/synergy_panel.gd" id="synergy_panel"]
+
+[node name="TestDeckPicker" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+script = ExtResource("picker")
+catalog = ExtResource("catalog")
+config = ExtResource("config")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.031, 0.043, 0.078, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Presets" type="HBoxContainer" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FillButton" type="Button" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Dopełnij losowo do 30"
+
+[node name="ClearButton" type="Button" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Wyczyść"
+
+[node name="BackButton" type="Button" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Wróć"
+
+[node name="Columns" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Rows/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Grid" type="GridContainer" parent="Margin/Rows/Columns/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 6
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="Side" type="VBoxContainer" parent="Margin/Rows/Columns"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Counter" type="Label" parent="Margin/Rows/Columns/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Talia: 0 / 30"
+
+[node name="SynergyScroll" type="ScrollContainer" parent="Margin/Rows/Columns/Side"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Synergies" type="VBoxContainer" parent="Margin/Rows/Columns/Side/SynergyScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("synergy_panel")
+text_size = 20
+
+[node name="StartButton" type="Button" parent="Margin/Rows/Columns/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"FightButton"
+theme_override_font_sizes/font_size = 40
+text = "Rozpocznij mecz"

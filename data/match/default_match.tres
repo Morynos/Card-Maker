@@ -12,11 +12,15 @@
 [ext_resource type="Resource" path="res://data/synergies/succubus_2.tres" id="succubus_2"]
 [ext_resource type="Resource" path="res://data/synergies/succubus_4.tres" id="succubus_4"]
 [ext_resource type="Resource" path="res://data/synergies/succubus_6.tres" id="succubus_6"]
+[ext_resource type="Resource" path="res://data/synergies/frost_2.tres" id="frost_2"]
+[ext_resource type="Resource" path="res://data/synergies/frost_4.tres" id="frost_4"]
+[ext_resource type="Resource" path="res://data/synergies/frost_6.tres" id="frost_6"]
+[ext_resource type="Resource" path="res://data/synergies/servant_6.tres" id="servant_6"]
 
 [resource]
 script = ExtResource("config")
 starting_deck = Array[ExtResource("unit")]([ExtResource("clay_golem"), ExtResource("clay_golem"), ExtResource("clay_golem"), ExtResource("crossbow_automaton"), ExtResource("crossbow_automaton"), ExtResource("crossbow_automaton"), ExtResource("dire_wolf"), ExtResource("dire_wolf"), ExtResource("dire_wolf"), ExtResource("spitting_toad"), ExtResource("spitting_toad"), ExtResource("spitting_toad")])
-synergies = Array[ExtResource("synergy")]([ExtResource("race_bond"), ExtResource("trait_bond"), ExtResource("succubus_2"), ExtResource("succubus_4"), ExtResource("succubus_6")])
+synergies = Array[ExtResource("synergy")]([ExtResource("race_bond"), ExtResource("trait_bond"), ExtResource("succubus_2"), ExtResource("succubus_4"), ExtResource("succubus_6"), ExtResource("frost_2"), ExtResource("frost_4"), ExtResource("frost_6"), ExtResource("servant_6")])
 enemy_pool = Array[ExtResource("unit")]([ExtResource("clay_golem"), ExtResource("crossbow_automaton"), ExtResource("dire_wolf"), ExtResource("spitting_toad")])
 enemy_count_min = 3
 enemy_count_max = 5

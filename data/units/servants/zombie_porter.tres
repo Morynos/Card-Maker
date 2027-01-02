@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/zombie_porter.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/servants/zombie_porter.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"zombie_porter"
+display_name = "Tragarz Zombie"
+rarity = 1
+races = Array[String](["Nieumarły"])
+unit_classes = Array[String](["Sługus", "Obrońca"])
+portrait = ExtResource("2")
+hp = 215
+atk = 13
+defense = 9
+attack_speed = 0.7
+range = 1
+mana = 55
+battle_model = ExtResource("3")
+model_height = 156.0
+shape = 1
+color = Color(0.5, 0.6, 0.42, 1)

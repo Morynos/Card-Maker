@@ -197,7 +197,7 @@ func test_table_opens_the_card_collection() -> void:
 	var cancel := InputEventAction.new()
 	cancel.action = &"ui_cancel"
 	cancel.pressed = true
-	room.collection.show_card(room.collection.collection.cards[0])
+	room.collection.show_card(room.collection.catalog.get_cards()[0])
 	room._unhandled_key_input(cancel)
 	assert_true(room.collection.visible, "najpierw powrót z podglądu do siatki")
 	room._unhandled_key_input(cancel)

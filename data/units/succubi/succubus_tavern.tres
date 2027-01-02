@@ -11,7 +11,6 @@ display_name = "Sukub Barowy"
 rarity = 0
 races = Array[String](["Sukub"])
 unit_class = "Pijak"
-flavor_text = "Udaje pijaną i kusi pijanych."
 portrait = ExtResource("2")
 hp = 125
 atk = 9

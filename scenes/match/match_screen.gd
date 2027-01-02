@@ -4,19 +4,6 @@ extends Control
 
 signal hub_requested
 
-## Przebieg na ekranie; [CardMatch] zna tylko rozliczenie, a nie animacje.
-enum Stage {
-	## Gracz ustawia karty.
-	SETUP,
-	## Karty leżą po obu stronach i zamieniają się w modele; symulacja jeszcze stoi.
-	REVEAL,
-	FIGHT,
-	## Walka rozstrzygnięta, dogrywają się ostatnie ciosy.
-	OUTRO,
-	RESULTS,
-}
-
-const OUTRO_TIME := 1.2
 ## W trakcie walki nie ma ręki, więc plansza zjeżdża na środek ekranu.
 const BATTLE_OFFSET := Vector2(0.0, 72.0)
 const BOARD_SLIDE_TIME := 0.25
@@ -27,9 +14,7 @@ const BOARD_SLIDE_TIME := 0.25
 ## z talią startową i bez nagród.
 var player: PlayerState
 var card_match: CardMatch
-var stage := Stage.SETUP
-
-var _stage_time_left := 0.0
+var playback: BattlePlayback
 
 @onready var hand: MatchHand = %Hand
 @onready var board: MatchBoard = %Board
@@ -42,12 +27,13 @@ var _stage_time_left := 0.0
 @onready var _battle_view: BattleBoardView = %BattleView
 @onready var _enemy_cover: Control = %EnemyCover
 @onready var _synergies: SynergyPanel = %Synergies
-@onready var _leave_button: Button = %LeaveButton
 @onready var _deployed_label: Label = %DeployedLabel
 @onready var _deck_label: Label = %DeckLabel
 
 
 func _ready() -> void:
+	playback = BattlePlayback.new(_battle_view)
+	playback.finished.connect(_show_results)
 	card_match = CardMatch.new(config, RandomNumberGenerator.new(), player)
 	hand.card_match = card_match
 	board.card_match = card_match
@@ -57,42 +43,19 @@ func _ready() -> void:
 	hub_button.visible = player != null
 	hub_button.pressed.connect(hub_requested.emit)
 	reset_button.pressed.connect(_on_reset_pressed)
-	_leave_button.pressed.connect(_on_leave_pressed)
-	if config.is_test:
-		next_button.text = "Rewanż"
-		hub_button.text = "Powrót do bazy"
-		# Rewanż i tak uzupełnia karty testowe, a reset skasowałby resztę talii gracza.
-		reset_button.hide()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	card_match.start_round()
 	_show_setup()
 
 
 func _process(delta: float) -> void:
-	match stage:
-		Stage.REVEAL:
-			_stage_time_left -= delta
-			if _stage_time_left <= 0.0:
-				_battle_view.finish_reveal()
-				stage = Stage.FIGHT
-		Stage.FIGHT:
-			_battle_view.refresh(card_match.simulation.advance(delta))
-			if card_match.phase == CardMatch.Phase.RESULTS:
-				_stage_time_left = OUTRO_TIME
-				stage = Stage.OUTRO
-		Stage.OUTRO:
-			_battle_view.refresh(0.0)
-			_stage_time_left -= delta
-			if _stage_time_left <= 0.0:
-				_show_results()
+	playback.advance(delta)
 
 
 func _show_setup() -> void:
-	stage = Stage.SETUP
 	results.hide()
 	_battle_view.clear()
 	_battle_view.position = Vector2.ZERO
-	_leave_button.visible = config.is_test and player != null
 	_enemy_cover.show()
 	_clear_cards()
 	hand.show()
@@ -109,10 +72,7 @@ func _on_fight_pressed() -> void:
 	hand.hide()
 	board.hide()
 	_enemy_cover.hide()
-	_leave_button.hide()
-	_battle_view.bind(simulation)
-	_stage_time_left = _battle_view.play_reveal()
-	stage = Stage.REVEAL
+	playback.start(simulation)
 	create_tween().tween_property(_battle_view, ^"position", BATTLE_OFFSET, BOARD_SLIDE_TIME) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
@@ -127,13 +87,7 @@ func _on_reset_pressed() -> void:
 	_show_setup()
 
 
-func _on_leave_pressed() -> void:
-	card_match.cancel_round()
-	hub_requested.emit()
-
-
 func _show_results() -> void:
-	stage = Stage.RESULTS
 	%OutcomeLabel.text = BattleText.OUTCOMES[card_match.outcome]
 	%SurvivorsLabel.text = _describe_cards(card_match.survivors)
 	%DestroyedLabel.text = _describe_cards(card_match.destroyed)

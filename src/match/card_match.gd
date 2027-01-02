@@ -42,33 +42,19 @@ func _init(
 
 
 ## Dobiera rękę i otwiera fazę ustawiania. Zwraca false w trakcie ustawiania
-## lub walki oraz gdy talia jest pusta. W walce testowej ręka zaczyna się od talii startowej.
+## lub walki oraz gdy talia jest pusta.
 func start_round() -> bool:
-	if phase in [Phase.SETUP, Phase.BATTLE] or (deck.size() == 0 and not _config.is_test):
+	if phase in [Phase.SETUP, Phase.BATTLE] or deck.size() == 0:
 		return false
 	simulation = null
 	survivors.clear()
 	destroyed.clear()
 	reward = {}
 	hand.clear()
-	if _config.is_test:
-		hand.append_array(_take_starting_cards())
-	hand.append_array(deck.draw(HAND_SIZE - hand.size(), _rng))
+	hand.append_array(deck.draw(HAND_SIZE, _rng))
 	phase = Phase.SETUP
 	changed.emit()
 	return true
-
-
-## Rezygnuje z walki przed jej rozpoczęciem: karty z ręki i planszy wracają do talii.
-func cancel_round() -> void:
-	if phase != Phase.SETUP:
-		return
-	hand.append_array(board.values())
-	deck.add(hand)
-	hand.clear()
-	board.clear()
-	phase = Phase.IDLE
-	changed.emit()
 
 
 ## Porzuca bieżący stan i zaczyna od nowej talii startowej.
@@ -128,9 +114,7 @@ func get_active_synergies() -> Array[ActiveSynergy]:
 ## Drużyna gracza: w trakcie walki prawdziwa, a przy ustawianiu podgląd z kart na planszy.
 func get_player_units() -> Array[BattleUnit]:
 	if simulation:
-		return simulation.units.filter(
-			func(u: BattleUnit) -> bool: return u.owner_team == BattleUnit.Team.PLAYER
-		)
+		return simulation.get_fielded(BattleUnit.Team.PLAYER)
 	var units: Array[BattleUnit] = []
 	for cell in board:
 		units.append(
@@ -161,14 +145,6 @@ func start_battle() -> BattleSimulation:
 	simulation.start()
 	changed.emit()
 	return simulation
-
-
-func _take_starting_cards() -> Array[CardInstance]:
-	var cards: Array[CardInstance] = []
-	for definition in _config.starting_deck:
-		var card := deck.take(definition)
-		cards.append(card if card else CardInstance.new(definition))
-	return cards
 
 
 func _place_random_enemies() -> void:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/diver.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/servants/diver.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/units/effects/harpoon.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"diver"
+display_name = "Nurek"
+rarity = 1
+races = Array[String](["Bestia"])
+unit_classes = Array[String](["Sługus", "Wędkarz"])
+portrait = ExtResource("2")
+hp = 150
+atk = 18
+defense = 6
+attack_speed = 0.95
+range = 2
+mana = 50
+battle_model = ExtResource("3")
+model_height = 120.0
+projectile = ExtResource("4")
+projectile_color = Color(0.85, 0.8, 0.55, 1)
+shape = 2
+color = Color(0.75, 0.55, 0.25, 1)

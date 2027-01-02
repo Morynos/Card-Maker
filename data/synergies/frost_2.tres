@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SynergyDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/synergy_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Szron"
+source = 0
+only_key = &"Lodowy"
+group_name = "Lodowi"
+group_color = Color(0.431, 0.863, 0.961, 1)
+required_count = 2
+unique_only = true
+target = 2
+stat = 2
+bonus = 0.2

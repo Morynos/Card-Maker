@@ -12,7 +12,6 @@ display_name = "Matka Sukubów"
 rarity = 3
 races = Array[String](["Sukub"])
 unit_class = "Królowa"
-flavor_text = "Największa i najseksowniejsza z sukubów."
 portrait = ExtResource("2")
 hp = 180
 atk = 20

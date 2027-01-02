@@ -8,8 +8,14 @@ extends RefCounted
 signal unit_moved(unit: BattleUnit)
 signal unit_attacked(attacker: BattleUnit, target: BattleUnit, damage: int, is_ability: bool)
 signal unit_died(unit: BattleUnit)
+## Odprysk ciosu w jednostkę obok celu (patrz [member UnitDefinition.splash]).
+signal unit_splashed(attacker: BattleUnit, target: BattleUnit, damage: int)
+## [param members] zniknęli z planszy, a walczy za nich [param fused].
+signal units_fused(members: Array[BattleUnit], fused: BattleUnit)
 ## Jednostka zmieniła stronę; [member BattleUnit.team] jest już nowe.
 signal unit_captured(unit: BattleUnit, captor: BattleUnit)
+## Minął czas zamrożenia; jednostka działa od następnego kroku.
+signal unit_thawed(unit: BattleUnit)
 signal battle_ended(result: BattleResult)
 
 enum State { SETUP, RUNNING, FINISHED }
@@ -24,13 +30,19 @@ const ABILITY_DAMAGE_MULTIPLIER := 2
 ## Bezpiecznik na walki bez rozstrzygnięcia (np. jednostki z ATK 0) – remis.
 const MAX_DURATION := 60.0
 const TIME_EPSILON := 0.0001
+## Zasięg odprysków wokół celu, w polach.
+const SPLASH_RANGE := 1
+## Środek połowy gracza; u przeciwnika jest to pole lustrzane.
+const FUSION_CELL := Vector2i(1, 2)
 ## Po przycięciu gry walka nie nadrabia więcej niż tyle na klatkę.
 const MAX_FRAME_DELTA := 0.25
 
 var state: State = State.SETUP
 var grid := BattleGrid.new()
-## Wszystkie wystawione jednostki, także pokonane.
+## Wszystkie walczące jednostki, także pokonane.
 var units: Array[BattleUnit] = []
+## Wystawione jednostki, które połączyły się w inną i same już nie walczą.
+var fused_units: Array[BattleUnit] = []
 var active_synergies: Dictionary[BattleUnit.Team, Array] = {}
 var elapsed: float = 0.0
 var result: BattleResult
@@ -39,6 +51,9 @@ var _synergies: Array[SynergyDefinition] = []
 var _accumulator: float = 0.0
 ## Drużyny, które mają jeszcze niewykorzystane przejęcie.
 var _captures: Dictionary[BattleUnit.Team, bool] = {}
+## Fuzje, które czekają na pierwszy krok walki albo na [method fuse].
+var _fusions: Dictionary[BattleUnit.Team, ActiveSynergy] = {}
+var _next_id := 0
 
 
 class Hit:
@@ -46,6 +61,7 @@ class Hit:
 	var target: BattleUnit
 	var damage: int
 	var is_ability: bool
+	var is_splash := false
 
 
 func _init(synergies: Array[SynergyDefinition] = []) -> void:
@@ -70,14 +86,18 @@ func place_unit(
 		return null
 	if grid.is_occupied(cell) or get_team(team).size() >= MAX_UNITS_PER_TEAM:
 		return null
-	var unit := BattleUnit.new(units.size(), definition, team, cell)
-	units.append(unit)
-	grid.set_occupied(cell, true)
-	return unit
+	return _add_unit(definition, team, cell)
 
 
 func get_team(team: BattleUnit.Team) -> Array[BattleUnit]:
 	return units.filter(func(u: BattleUnit) -> bool: return u.team == team)
+
+
+## Karty wystawione przez [param team], bez jednostek powstałych z fuzji.
+func get_fielded(team: BattleUnit.Team) -> Array[BattleUnit]:
+	return (units + fused_units).filter(
+		func(u: BattleUnit) -> bool: return u.owner_team == team and not u.is_fusion
+	)
 
 
 func start() -> void:
@@ -89,13 +109,32 @@ func start() -> void:
 		var rival := BattleUnit.Team.ENEMY if team == BattleUnit.Team.PLAYER else BattleUnit.Team.PLAYER
 		SynergySystem.apply(get_team(team), active_synergies[team], active_synergies[rival])
 		_captures[team] = SynergySystem.can_capture(active_synergies[team])
+		var freeze_duration := SynergySystem.get_freeze_duration(active_synergies[rival])
+		for unit in get_team(team):
+			unit.freeze_time_left = freeze_duration
+		var fusion := SynergySystem.find_fusion(active_synergies[team])
+		if fusion:
+			_fusions[team] = fusion
 	state = State.RUNNING
 	_check_end()
+
+
+func has_pending_fusion() -> bool:
+	return state == State.RUNNING and not _fusions.is_empty()
+
+
+## Łączy grupy, które osiągnęły próg fuzji. Walka robi to sama w pierwszym kroku; widok woła
+## to wcześniej, żeby odegrać fuzję przed startem.
+func fuse() -> void:
+	for team in _fusions:
+		_fuse_team(team, _fusions[team])
+	_fusions.clear()
 
 
 func tick() -> void:
 	if state != State.RUNNING:
 		return
+	fuse()
 	elapsed += TICK
 	# Obrażenia wchodzą dopiero po decyzjach wszystkich jednostek, więc kolejność
 	# na liście nie decyduje o tym, kto zdąży oddać cios.
@@ -127,6 +166,12 @@ func run_to_end() -> BattleResult:
 
 
 func _act(unit: BattleUnit, hits: Array[Hit]) -> void:
+	if unit.is_frozen():
+		unit.freeze_time_left -= TICK
+		if unit.freeze_time_left <= TIME_EPSILON:
+			unit.freeze_time_left = 0.0
+			unit_thawed.emit(unit)
+		return
 	# Ujemna reszta (do jednego kroku) wyrównuje średnie tempo do attack_speed.
 	unit.attack_cooldown = maxf(unit.attack_cooldown - TICK, -TICK)
 	if unit.move_time_left > 0.0:
@@ -139,7 +184,47 @@ func _act(unit: BattleUnit, hits: Array[Hit]) -> void:
 	if target == null:
 		_step_towards(unit, enemies)
 	elif unit.attack_cooldown <= TIME_EPSILON:
-		hits.append(_attack(unit, target))
+		var hit := _attack(unit, target)
+		hits.append(hit)
+		hits.append_array(_create_splash(hit, enemies))
+
+
+func _add_unit(definition: UnitDefinition, team: BattleUnit.Team, cell: Vector2i) -> BattleUnit:
+	var unit := BattleUnit.new(_next_id, definition, team, cell)
+	_next_id += 1
+	units.append(unit)
+	grid.set_occupied(cell, true)
+	return unit
+
+
+func _fuse_team(team: BattleUnit.Team, synergy: ActiveSynergy) -> void:
+	var members := get_team(team).filter(
+		func(u: BattleUnit) -> bool: return synergy.key in synergy.definition.get_keys(u.definition)
+	)
+	for member in members:
+		grid.set_occupied(member.cell, false)
+		units.erase(member)
+	fused_units.append_array(members)
+	var fused := _add_unit(synergy.definition.fusion_unit, team, _find_fusion_cell(team))
+	fused.absorb(members, synergy.definition.bonus)
+	units_fused.emit(members, fused)
+
+
+## Wolne pole połowy [param team] najbliżej jej środka.
+func _find_fusion_cell(team: BattleUnit.Team) -> Vector2i:
+	var center := FUSION_CELL
+	if team == BattleUnit.Team.ENEMY:
+		center.x = BattleGrid.COLUMNS - 1 - center.x
+	var best := center
+	var best_distance := BattleGrid.COLUMNS + BattleGrid.ROWS
+	for x in BattleGrid.COLUMNS:
+		for y in BattleGrid.ROWS:
+			var cell := Vector2i(x, y)
+			var cell_distance := BattleGrid.distance(cell, center)
+			if BattleGrid.is_deploy_cell(cell, team) and not grid.is_occupied(cell) and cell_distance < best_distance:
+				best = cell
+				best_distance = cell_distance
+	return best
 
 
 func _get_living_enemies(unit: BattleUnit) -> Array[BattleUnit]:
@@ -196,17 +281,37 @@ func _attack(unit: BattleUnit, target: BattleUnit) -> Hit:
 	return hit
 
 
+func _create_splash(hit: Hit, enemies: Array[BattleUnit]) -> Array[Hit]:
+	var splash: Array[Hit] = []
+	var ratio := hit.attacker.definition.splash
+	if ratio <= 0.0:
+		return splash
+	for enemy in enemies:
+		if enemy == hit.target or BattleGrid.distance(enemy.cell, hit.target.cell) > SPLASH_RANGE:
+			continue
+		var extra := Hit.new()
+		extra.attacker = hit.attacker
+		extra.target = enemy
+		extra.damage = roundi(hit.damage * ratio)
+		extra.is_splash = true
+		splash.append(extra)
+	return splash
+
+
 func _apply_hit(hit: Hit) -> void:
 	# Ktoś mógł zmienić stronę w tym samym kroku, zanim cios doszedł.
 	if hit.attacker.team == hit.target.team:
 		return
 	var was_alive := hit.target.is_alive()
-	if was_alive and _captures[hit.attacker.team]:
+	if was_alive and not hit.is_splash and _captures[hit.attacker.team]:
 		_capture(hit)
 		return
 	var damage := maxi(hit.damage - hit.target.defense, mini(hit.damage, 1))
 	hit.target.hp = maxi(hit.target.hp - damage, 0)
-	unit_attacked.emit(hit.attacker, hit.target, damage, hit.is_ability)
+	if hit.is_splash:
+		unit_splashed.emit(hit.attacker, hit.target, damage)
+	else:
+		unit_attacked.emit(hit.attacker, hit.target, damage, hit.is_ability)
 	if hit.target.is_alive():
 		hit.target.gain_mana(MANA_PER_HIT_TAKEN)
 	elif was_alive:
@@ -236,10 +341,8 @@ func _check_end() -> void:
 		result.outcome = BattleResult.Outcome.PLAYER_WIN
 	else:
 		result.outcome = BattleResult.Outcome.ENEMY_WIN
-	for unit in units:
-		if unit.owner_team != BattleUnit.Team.PLAYER:
-			continue
-		if unit.is_alive():
+	for unit in get_fielded(BattleUnit.Team.PLAYER):
+		if unit.has_survived():
 			result.survivors.append(unit)
 		else:
 			result.destroyed.append(unit)

@@ -25,6 +25,7 @@ const HALF_FLIP_TIME := 0.16
 var is_face_up := true
 
 var _tween: Tween
+var _tap := TapArea.new()
 
 @onready var _body: Control = $Body
 @onready var _flip: Control = $Body/Flip
@@ -42,9 +43,13 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
+	if _tap.is_tap(event):
 		pressed.emit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN:
+		_tap.cancel()
 
 
 ## Obraca kartę na drugą stronę; w trakcie obrotu zawraca.

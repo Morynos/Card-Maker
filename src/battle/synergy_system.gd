@@ -3,6 +3,7 @@ extends RefCounted
 ## Wykrywa synergie w drużynie i nalicza ich bonusy.
 
 
+## Synergie, które osiągnęły próg, bez progów zastąpionych przez wyższe.
 static func find_active(
 	units: Array[BattleUnit], synergies: Array[SynergyDefinition]
 ) -> Array[ActiveSynergy]:
@@ -12,10 +13,14 @@ static func find_active(
 		for key in groups:
 			if groups[key].size() >= synergy.required_count:
 				active.append(ActiveSynergy.new(synergy, key, groups[key].size()))
-	return active
+	return active.filter(func(synergy: ActiveSynergy) -> bool:
+		return not active.any(func(other: ActiveSynergy) -> bool:
+			return other.definition.replaces(synergy.definition)
+		)
+	)
 
 
-## Ile jednostek liczy się do synergii jednej rasy lub cechy, także poniżej jej progu.
+## Ile jednostek liczy się do synergii jednej rasy, cechy lub klasy, także poniżej jej progu.
 static func count_members(units: Array[BattleUnit], synergy: SynergyDefinition) -> int:
 	return _group(units, synergy).get(synergy.only_key, []).size()
 
@@ -43,8 +48,9 @@ static func apply(
 	for unit in units:
 		var bonuses: Dictionary[SynergyDefinition.Stat, float] = {}
 		for synergy in active:
-			if (
-				synergy.definition.target == SynergyDefinition.Target.MEMBERS
+			var target := synergy.definition.target
+			if target == SynergyDefinition.Target.TEAM or (
+				target == SynergyDefinition.Target.MEMBERS
 				and synergy.key in synergy.definition.get_keys(unit.definition)
 			):
 				_add_bonus(bonuses, synergy.definition)
@@ -62,6 +68,32 @@ static func can_capture(active: Array[ActiveSynergy]) -> bool:
 	return active.any(func(synergy: ActiveSynergy) -> bool:
 		return synergy.definition.effect == SynergyDefinition.Effect.CAPTURE_FIRST_ATTACKED
 	)
+
+
+## Na ile sekund synergie drużyny zamrażają przeciwników na starcie; 0 = wcale.
+static func get_freeze_duration(active: Array[ActiveSynergy]) -> float:
+	var duration := 0.0
+	for synergy in active:
+		if synergy.definition.effect == SynergyDefinition.Effect.FREEZE_ENEMIES:
+			duration = maxf(duration, synergy.definition.duration)
+	return duration
+
+
+## Czy któraś z aktywnych synergii o efekcie [param effect] obejmuje kartę [param definition].
+static func covers(
+	active: Array[ActiveSynergy], effect: SynergyDefinition.Effect, definition: UnitDefinition
+) -> bool:
+	return active.any(func(synergy: ActiveSynergy) -> bool:
+		return synergy.definition.effect == effect and synergy.key in synergy.definition.get_keys(definition)
+	)
+
+
+## Synergia łącząca grupę w jedną jednostkę albo null.
+static func find_fusion(active: Array[ActiveSynergy]) -> ActiveSynergy:
+	for synergy in active:
+		if synergy.definition.effect == SynergyDefinition.Effect.FUSE:
+			return synergy
+	return null
 
 
 static func _group(

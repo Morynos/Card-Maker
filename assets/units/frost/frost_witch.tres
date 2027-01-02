@@ -1,0 +1,84 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/units/frost/frost_witch.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("atlas")
+region = Rect2(72, 0, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_2"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 60, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_3"]
+atlas = ExtResource("atlas")
+region = Rect2(72, 60, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_4"]
+atlas = ExtResource("atlas")
+region = Rect2(144, 60, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_5"]
+atlas = ExtResource("atlas")
+region = Rect2(216, 60, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_6"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 120, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_7"]
+atlas = ExtResource("atlas")
+region = Rect2(72, 120, 72, 60)
+
+[sub_resource type="AtlasTexture" id="frame_8"]
+atlas = ExtResource("atlas")
+region = Rect2(144, 120, 72, 60)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.45,
+"texture": SubResource("frame_0")
+}, {
+"duration": 0.45,
+"texture": SubResource("frame_1")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.1,
+"texture": SubResource("frame_2")
+}, {
+"duration": 0.1,
+"texture": SubResource("frame_3")
+}, {
+"duration": 0.1,
+"texture": SubResource("frame_4")
+}, {
+"duration": 0.1,
+"texture": SubResource("frame_5")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.12,
+"texture": SubResource("frame_6")
+}, {
+"duration": 0.14,
+"texture": SubResource("frame_7")
+}, {
+"duration": 0.12,
+"texture": SubResource("frame_8")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 1.0
+}]

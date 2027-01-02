@@ -25,6 +25,8 @@ func reset_battle() -> void:
 	# Plansza czyta HP i osłabienia już po naliczeniu synergii.
 	simulation.start()
 	board.bind(simulation)
+	# Bez kart i ich odkrywania: od razu stan z początku walki.
+	board.finish_reveal()
 	_synergy_label.text = "GRACZ\n%s\n\nPRZECIWNIK\n%s" % [
 		BattleText.describe_synergies(simulation.active_synergies[BattleUnit.Team.PLAYER]),
 		BattleText.describe_synergies(simulation.active_synergies[BattleUnit.Team.ENEMY]),

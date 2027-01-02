@@ -11,7 +11,6 @@ display_name = "Mroźny Sukub"
 rarity = 1
 races = Array[String](["Sukub", "Lodowy"])
 unit_class = "Wędkarz"
-flavor_text = "Czy ona czasami nie jest zbyt cienko ubrana na ten mróz?"
 portrait = ExtResource("2")
 hp = 120
 atk = 14

@@ -12,7 +12,6 @@ display_name = "Ognisty Sukub"
 rarity = 0
 races = Array[String](["Sukub", "Ognisty"])
 unit_class = "Mag"
-flavor_text = "Ognista sukubica kusi, a następnie podpala."
 portrait = ExtResource("2")
 hp = 85
 atk = 14

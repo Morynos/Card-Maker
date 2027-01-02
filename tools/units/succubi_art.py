@@ -59,12 +59,17 @@ HORN = {"K": ("horn", 0), "G": ("horn", 1), "g": ("horn", 2), "I": ("horn", 3), 
 
 class Succubus:
     palette: dict[str, list[str]]
+    size = SIZE
+    pivot = PIVOT
+    # Dodatkowe zasoby i węzły sceny modelu, np. cząsteczki.
+    scene_resources = ""
+    scene_nodes = ""
     hip = -11  # wysokość bioder
     shoulder = -19
 
     def __init__(self, pose: Pose):
         self.pose = pose
-        self.f = Figure(SIZE, PIVOT, self.palette)
+        self.f = Figure(self.size, self.pivot, self.palette)
         self.dx, self.dy = pose.lean, pose.lift
         self.draw()
 

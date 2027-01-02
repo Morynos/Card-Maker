@@ -11,7 +11,6 @@ display_name = "Twardy Sukub"
 rarity = 0
 races = Array[String](["Sukub"])
 unit_class = "Fighter"
-flavor_text = "Twarda sztuka, lubi się bić."
 portrait = ExtResource("2")
 hp = 120
 atk = 12

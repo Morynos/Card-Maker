@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/battle/unit_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/cards/frost_wolf.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/units/frost/frost_wolf.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"frost_wolf"
+display_name = "Mroźny Wilk"
+rarity = 0
+races = Array[String](["Lodowy"])
+unit_class = "Bestia"
+portrait = ExtResource("2")
+hp = 95
+atk = 13
+defense = 3
+attack_speed = 1.4
+range = 1
+mana = 50
+battle_model = ExtResource("3")
+model_height = 102.0
+shape = 3
+color = Color(0.82, 0.9, 0.97, 1)
