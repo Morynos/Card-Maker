@@ -17,6 +17,6 @@ range = 2
 mana = 60
 splash = 0.4
 battle_model = ExtResource("3")
-model_height = 288.0
+model_height = 264.0
 shape = 0
 color = Color(0.42, 0.16, 0.62, 1)

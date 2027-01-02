@@ -1,494 +1,536 @@
-"""Rysunki pięciu Lodowych na planszę: ta sama siatka, pivot i pozy co u Sukubów.
-
-Kolory pochodzą z palet portretów w tools/cards, więc model i karta to ta sama postać.
-"""
+"""Modele pięciu Lodowych. Barwy pochodzą z palet portretów w tools/cards, więc model i karta to ta sama postać."""
 
 import math
 
-from pixel_figure import grid
-from succubi_art import PIVOT, Pose, ramps
-from succubi_art import Succubus as Humanoid
+from fighter import Fighter, palette
+from sprite import joint
 
-import portrait_elemental, portrait_goblin_eskimo, portrait_king, portrait_witch, portrait_wolf  # noqa: E402
-
-LIGHT = (-0.55, -0.83)
-
-
-class Frost(Humanoid):
-    def gem(self, points, ramp="ice", tone=3, spread=2, center=None):
-        """Bryła lodu: ścianki zbiegają się w środku, jaśniejsze od strony światła."""
-        cx, cy = center or (sum(x for x, _ in points) / len(points), sum(y for _, y in points) / len(points))
-        self.f.polygon(points, ramp, tone)
-        for i, (ax, ay) in enumerate(points):
-            bx, by = points[(i + 1) % len(points)]
-            dx, dy = (ax + bx) / 2 - cx, (ay + by) / 2 - cy
-            lit = (dx * LIGHT[0] + dy * LIGHT[1]) / (math.hypot(dx, dy) + 1e-6)
-            inner = [(cx, cy), (ax + (cx - ax) * 0.08, ay + (cy - ay) * 0.08), (bx + (cx - bx) * 0.08, by + (cy - by) * 0.08)]
-            self.f.polygon(inner, ramp, max(1, round(tone + spread * lit)), outline=None)
-
-    def at(self, points):
-        """Przesuwa punkty razem z tułowiem."""
-        return [(x + self.dx, y + self.dy) for x, y in points]
+import portrait_elemental
+import portrait_goblin_eskimo
+import portrait_king
+import portrait_witch
+import portrait_wolf
 
 
-class Elemental(Frost):
-    """Kolos z brył lodu: ogromne barki ze śniegiem, pięści jak głazy i rycząca paszcza."""
+class GoblinEskimo(Fighter):
+    """Mały goblin w puchatym kapturze, z goglami na czole i mosiężnym piecykiem na plecach."""
 
-    palette = ramps(portrait_elemental)
-    HEAD = """
-        ......K..K......
-        .....K6KK5K.K...
-        ..K.K655K54KK...
-        .K6KK654454K5K..
-        .K65K5544434K4K.
-        .K54455443433K..
-        .KKKK544KKKK3K..
-        .K4kEKK4KEEk3K..
-        .K54EEK5KEk43K..
-        .K5444555443K...
-        .KtvtvttvtvtK...
-        .K5vvvvvvvv4K...
-        .K4vvvvvvvv3K...
-        .K5tvtvtvvt4K...
-        ..K55454554K....
-        ...K4K5K44K.....
-        ....K.K6K.......
-        .......K........
+    palette = palette(portrait_goblin_eskimo, "nose", "fur", "leather", "brass", "steel", "flame",
+                      goblin="12280e 24501c 3c7424 5a9a30 82bc42 aed862 d8f090", coat="32200f 5c3e24 84603a aa8250 c8a26c e0c08c",
+                      patch="282216 4c4430 6e6448 8f8662 b0a684", glass="2c3440 54707c 9cc4cc e8fcfc", ink="140c08 ffb020 fff4d0", fire="a82410 ec5414 ff8c20 ffc038 fff0a0")
+    glow = ("fire",)
+    size = (88, 58)
+    pivot = (44, 51)
+    shadow = (20, 7)
+    hip = -8.5
+    thigh = 3.8
+    shin = 3.5
+    stride = 0.8
+    FACE = """
+        kkkffkkk
+        tiyffiyf
+        ttffffff
+        tffffffs
+        ttffffff
+        kwkwkwks
+        .wwwwwf.
     """
-    INK = {"K": ("ice", 0), "k": ("void", 0), "v": ("void", 0), "t": ("tooth", 4), "E": ("eye", 3)} | {str(i): ("ice", i) for i in range(1, 7)}
-
-    def fist(self, at, tone=3, big=1.0):
-        x, y = at
-        r = 5.5 * big
-        self.gem([(x - r, y - 1), (x - r * 0.5, y - r), (x + r * 0.6, y - r), (x + r, y - 1), (x + r * 0.7, y + r * 0.8), (x - r * 0.6, y + r * 0.8)], "ice", tone)
-        self.f.line([(x - r * 0.1, y - r * 0.4), (x + r * 0.9, y - r * 0.4)], "ice", 1)
-        self.f.line([(x - r * 0.1, y + r * 0.25), (x + r * 0.8, y + r * 0.25)], "ice", 1)
-
-    def block_leg(self, foot, hip, tone):
-        x, y = foot
-        self.f.limb([(hip + self.pose.lean * 0.4, -15 + self.dy), ((hip + x) / 2 + 1, -8 + y * 0.6)], 7.5, "deep", tone)
-        self.gem([(x - 5, y - 1), (x - 4, y - 8), (x + 1, y - 10), (x + 5, y - 7), (x + 7, y - 1)], "ice", tone)
+    INK = {"s": ("goblin", 3), "t": ("goblin", 4), "f": ("goblin", 5), "k": ("goblin", 0), "i": ("ink", 0), "y": ("ink", 1), "w": ("ink", 2)}
 
     def draw(self):
-        p, swing = self.pose, self.pose.swing
-        near_hand, far_hand = {
-            "windup": ((-13, -44), (15, -17)),
-            "strike": ((19, -17), (9, -12)),
-            "recover": ((10, -14), (14, -15)),
-        }.get(p.name, ((-15 - swing * 0.8, -12), (17 + swing * 0.6, -14)))
-        far = (far_hand[0] + self.dx, far_hand[1] + self.dy)
-        near = (near_hand[0] + self.dx, near_hand[1] + self.dy)
-        # Dalsza ręka i kryształ na plecach
-        self.gem(self.at([(-10, -34), (-13, -48), (-7, -45), (-2, -36)]), "ice", 4)
-        self.f.limb([*self.at([(11, -30)]), ((11 + self.dx + far[0]) / 2 + 2, (-30 + self.dy + far[1]) / 2), far], 6.5, "deep", 2)
-        self.gem(self.at([(6, -38), (12, -40), (18, -35), (17, -28), (9, -27)]), "ice", 2)
-        self.fist(far, 2, 0.95)
-        far_foot, near_foot = (p.far[0] + 3, p.far[1]), (p.near[0] - 3, p.near[1])
-        self.block_leg(far_foot, 4, 2)
-        self.block_leg(near_foot, -4, 3)
-        # Tułów: dwie płyty piersi i zwężający się brzuch
-        self.gem(self.at([(-7, -24), (6, -24), (6, -14), (2, -12), (-4, -12), (-7, -15)]), "deep", 3)
-        self.f.line(self.at([(-6, -19), (5, -19)]), "deep", 0)
-        self.f.line(self.at([(0, -23), (-0.5, -13)]), "deep", 0)
-        self.gem(self.at([(-11, -35), (-1, -35), (-1, -22), (-8, -22), (-12, -28)]), "ice", 3)
-        self.gem(self.at([(0, -35), (11, -34), (11, -27), (7, -22), (0, -22)]), "ice", 3)
-        head_shift = {"strike": 2, "windup": -1}.get(p.name, 0)
-        self.f.stamp(grid(self.HEAD), -4 + self.dx + head_shift, -45 + self.dy, self.INK)
-        # Bliższe ramię na wierzchu
-        raised = p.name == "windup"
-        shoulder = (-13 + self.dx, -31 + self.dy)
-        elbow = (-19 + self.dx, -37 + self.dy) if raised else ((shoulder[0] + near[0]) / 2 - 2, (shoulder[1] + near[1]) / 2 + 1)
-        self.f.limb([shoulder, elbow, near], 7.0, "deep", 3)
-        self.gem(self.at([(-20, -33), (-17, -39), (-9, -41), (-4, -36), (-6, -28), (-14, -25)]), "ice", 3)
-        self.f.polygon(self.at([(-19, -35), (-16, -40), (-9, -42), (-5, -37), (-9, -38), (-12, -35), (-15, -37)]), "snow", 4, outline=1)
-        self.f.dots([(round(x), round(y)) for x, y in self.at([(-17, -32), (-17, -31), (-10, -34), (-10, -33), (-10, -32)])], "ice", 6)
-        self.fist(near, 3, 1.15 if p.name == "strike" else 1.05)
+        s, p, i = self.s, self.pose, self.pose.i
+        recoil = self.by_pose(0, windup=-2, strike=-1, follow=-2, recover=0)
+        gx, gy = self.by_pose((6 + p.swing * 0.5, -11), windup=(3, -12), strike=(8, -13), follow=(6, -13.6), recover=(6, -11.6))
+        aim = self.by_pose(8 + p.swing * 2, windup=-14, strike=-3, follow=-12, recover=4)
+        with self.body():
+            self.stove(p)
+            s.tube([(-8, -9, 2.0), (-4, -6, 1.8), (gx - 3, gy + 1, 1.8)], "leather", (2, 3, 4))
+            self.arm((4, -14), (gx + 4, gy + 0.6), 2.8, ("coat", (2, 3)), ("coat", (2, 3)), bones=(4, 4), fist=("patch", (2, 3), 1.9))
+        self.leg(p.far, 2, 3.2, "coat", (1, 2), "leather", (1, 2), boot_height=3, toe=2.2, boot_width=3)
+        self.leg(p.near, -2, 3.4, "coat", (2, 3), "leather", (2, 3, 4), boot_height=3, toe=2.2, boot_width=3.2)
+        with self.body():
+            s.blob("-4.6 -15, 0 -17, 5 -15, 6.4 -9, 6 -5.4, 0 -4.6, -6 -5.4, -6.4 -9", "coat", (2, 3, 4))
+            s.tube("-5.6 -5.6 2.4, 0 -4.8 2.4, 5.8 -5.6 2.4", "fur", (3, 4), edge=1)
+            s.line("-3.4 -15, 3.4 -8", "leather", 3)
+            s.line("-3.4 -14, 2.4 -8", "leather", 2)
+            s.poly("0 -9.8!, 3.4 -9.8!, 3.4 -7!, 0 -7!", "patch", (3,))
+        with self.head(1 if recoil < -1 else 0):
+            self.hood(p)
+        with self.body():
+            with s.move(gx, gy, turn=aim):
+                s.tube("-4 0.4 2.8, 3 0 2.8", "brass", (2, 3, 4))
+                s.tube("3 0 2.0, 8 0 2.0", "steel", (2, 3, 4))
+                s.poly("7.4 -1.6!, 10 -2.6!, 10 2.6!, 7.4 1.6!", "brass", (3, 4))
+                s.line("-0.4 -1.6, -0.4 1.4", "brass", 5)
+                muzzle = s.at(10.5, 0)
+            self.arm((-4, -13.6), (gx - 1.4, gy + 1), 3.2, ("coat", (2, 3, 4)), ("coat", (2, 3, 4)), bones=(4, 4))
+            s.ball(gx - 2.4, gy + 0.6, 1.6, 2.0, "fur", (3, 4), edge=1)
+            s.ball(gx - 0.2, gy + 1, 2.0, 1.9, "patch", (2, 3, 4))
+        x, y = muzzle
         if p.name == "strike":
-            x, y = near
-            for a, b in (((9, -5), (13, -8)), ((10, 0), (15, 0)), ((9, 5), (12, 8))):
-                self.f.line([(x + a[0], y + a[1]), (x + b[0], y + b[1])], "ice", 6)
-
-
-class Wolf(Frost):
-    """Basior na czterech łapach: kłus po przekątnych, kolce lodu na grzbiecie, skok z kłapnięciem."""
-
-    palette = ramps(portrait_wolf)
-    HEAD = """
-        ....KK.......KK...
-        ...KWwK.....KwK...
-        ...KWdWK...KWdK...
-        ...KWdWWKKKWWdK...
-        ..KWWWWWWsWWWwK...
-        .KWWWwWWWsWWWWK...
-        KwWWwWkkWsWkkWK...
-        .KwWWWWkEbWWEbkK..
-        KwwWWwWWWWWWWWWWK.
-        .KwwWWwWWwWWWWWnnn
-        KwwwWWwWWkkkWWWWnn
-        .KKwwWWwWWtktktkk.
-        ...KwwwWWwwWWWK...
-        ....KKwwwKKKKK....
-        ......KKK.........
-    """
-    BITE = """
-        ....KK.......KK...
-        ...KWwK.....KwK...
-        ...KWdWK...KWdK...
-        ...KWdWWKKKWWdK...
-        ..KWWWWWWsWWWwK...
-        .KWWWwWWWsWWWWKK..
-        KwWWwWkkWsWkkWWWK.
-        .KwWWWWkEbWWEbkWnn
-        KwwWWwWWWWWWWWWWnn
-        .KwwWWwWkkWWWWWWK.
-        KwwwWWwkrtkktkktk.
-        .KKwwWwkrrrkkkkk..
-        ...KwwwkrrrrtktK..
-        ....KKwwkkWWWWK...
-        ......KKKKKKKK....
-    """
-    INK = {
-        "K": ("fur", 0), "w": ("fur", 4), "W": ("fur", 6), "s": ("fur", 3), "d": ("fur", 1), "k": ("dark", 0), "n": ("dark", 1),
-        "E": ("eye", 1), "b": ("eye", 3), "t": ("tooth", 3), "r": ("mouth", 2),
-    }
-
-    def paw(self, hip, foot, tone, hind):
-        x, y = foot
-        hx, hy = hip
-        # Tylna łapa łamie się w skoku, przednia jest prawie prosta.
-        knee = ((hx + x) / 2 + (-3 if hind else 1.5), (hy + y) / 2 + (1 if hind else 0))
-        self.f.limb([(hx, hy), knee, (x, y - 2)], 6.0 if hind else 5.0, "fur", tone, end_width=3.0)
-        self.f.limb([(x, y - 1.6), (x + 2.6, y - 1.6)], 2.6, "fur", tone + 1)
-        self.f.dots([(round(x + 4), round(y - 1))], "ice", 4)
-
-    def draw(self):
-        p, x, y = self.pose, self.dx, self.dy
-        leap = p.name == "strike"
-        if leap:
-            feet = {"near_front": (17, -7), "far_front": (20, -10), "near_hind": (-17, 0), "far_hind": (-13, 0)}
-            y -= 2
-        elif p.name == "windup":
-            feet = {"near_front": (6, 0), "far_front": (11, 0), "near_hind": (-15, 0), "far_hind": (-10, 0)}
-            y += 2
+            s.flame(x - 1, y, 11, 16, "fire", (0, 1, 2), 0.2, turn=88)
+            self.flash(x + 3, y, 7.5, "fire", (1, 2, 3), rays=5)
+            s.ball(x + 3, y, 2.4, 2.4, "fire", 4, edge=None)
+            s.dots([(x + 12, y - 6), (x + 14, y + 4), (x + 8, y - 9), (x + 8, y + 7)], "fire", 3)
+        elif p.name == "follow":
+            s.flame(x + 1, y + 2, 6, 7, "fire", (0, 1, 2, 3), 0.7)
+            s.dots([(x + 8, y - 5), (x + 10, y), (x + 5, y - 9)], "fire", 2)
         else:
-            # Po przekątnej: bliższa przednia idzie razem z dalszą tylną.
-            a, b = p.near, p.far
-            resting = p.name in ("rest", "breathe")
-            a, b = ((0, 0), (0, 0)) if resting else (a, b)
-            feet = {"near_front": (8 + a[0], a[1]), "far_front": (12 + b[0], b[1]), "near_hind": (-14 + b[0], b[1]), "far_hind": (-9 + a[0], a[1])}
-        hips, chest = (-11 + x * 0.5, -14 + y), (8 + x, -14 + y)
-        sway = p.flap * 2
-        self.f.limb([(hips[0] - 4, hips[1] - 4), (-20 + x * 0.5, -17 + y - sway), (-27 + x * 0.5, -14 + y - sway * 1.5)], 5.5, "fur", 4, end_width=2.0)
-        self.paw((hips[0] + 3, hips[1]), feet["far_hind"], 2, True)
-        self.paw((chest[0] + 3, chest[1]), feet["far_front"], 2, False)
-        # Kadłub: zad, brzuch i głęboka klatka z grzywą
-        ragged = lambda px, py: 1 if py < -19 + y else -2 if py > -12 + y + (px % 3) * 0.7 else -1 if py > -15 + y + (px % 4) * 0.7 else 0
-        self.f.polygon([(-17 + x * 0.5, -18 + y), (-12 + x * 0.5, -22 + y), (0 + x, -22 + y), (10 + x, -26 + y), (16 + x, -20 + y), (14 + x, -9 + y), (9 + x, -7 + y),
-                        (6 + x, -9 + y), (0 + x, -10 + y), (-8 + x * 0.5, -11 + y), (-14 + x * 0.5, -9 + y), (-17 + x * 0.5, -13 + y)], "fur", 4, shade=ragged)
-        for sx, sy, h, lean in [(-9, -21, 6, -3), (-3, -22, 8, -4), (4, -24, 10, -5)]:
-            self.gem([(sx - 2 + x, sy + 1 + y), (sx + lean + x, sy - h + y), (sx + 3 + x, sy + y)], "ice", 4, 1)
-        # Nieregularne kosmyki zamiast wzoru na boku
-        for tx, ty in ((-8, -17), (-4, -19), (-2, -15), (1, -18), (4, -14)):
-            self.f.line([(tx + x, ty + y), (tx - 2 + x, ty + 1 + y)], "fur", 2)
-        self.paw(hips, feet["near_hind"], 4, True)
-        self.paw(chest, feet["near_front"], 4, False)
-        # Grzywa: postrzępiony kołnierz za głową
-        self.f.polygon([(8 + x, -27 + y), (4 + x, -25 + y), (5 + x, -22 + y), (2 + x, -20 + y), (5 + x, -18 + y), (3 + x, -15 + y), (7 + x, -15 + y), (7 + x, -11 + y), (11 + x, -13 + y),
-                        (14 + x, -10 + y), (16 + x, -15 + y), (17 + x, -22 + y)], "fur", 5, shade=lambda px, py: -2 if px < 5 + x or py > -14 + y else 0)
-        for tx, ty in ((7, -21), (8, -17), (12, -16)):
-            self.f.line([(tx + x, ty + y), (tx - 2 + x, ty + 2 + y)], "fur", 3)
-        self.f.line([(14 + x, -9 + y), (14 + x, -7 + y)], "ice", 4)
-        head_y = {"windup": -27, "strike": -33}.get(p.name, -33)
-        self.f.stamp(grid(self.BITE if p.name in ("strike", "windup") else self.HEAD), 6 + round(x) + (2 if leap else 0), head_y + round(y), self.INK)
-        if leap:
-            self.f.line([(28, -35), (32, -31), (33, -25)], "ice", 5)
-            self.f.line([(27, -12), (31, -15), (33, -20)], "ice", 5)
+            s.dots([(x + 0.6, y - 0.5), (x + 0.6, y + 0.5)], "fire", 3 if i % 2 else 2)
+
+    def stove(self, p):
+        """Mosiężny piecyk: zbiornik z okienkiem, zwój rozżarzonej rurki i płomyk w kominie."""
+        s = self.s
+        s.tube("-12.6 -28 2.4, -11.6 -20 2.4", "steel", (2, 3, 4))
+        s.poly("-15.4 -29!, -10 -29!, -10.6 -26.6!, -14.8 -26.6!", "brass", (3, 4))
+        s.blob("-14 -19, -9.6 -21, -5 -19, -4.6 -12, -5 -6, -9.6 -4.6, -14 -6, -14.6 -12", "brass", (2, 3, 4), puff=5)
+        for y in (-17, -8):
+            s.line([(-14.4, y), (-9.6, y + 0.8), (-5, y)], "brass", 5)
+            s.line([(-14.4, y + 1), (-9.6, y + 1.8), (-5, y + 1)], "brass", 1)
+        s.ball(-11.4, -12, 1.9, 1.9, "fire", (1, 2), edge=None)
+        s.dots("-12 -13", "fire", 3)
+        flick = p.i % 2
+        s.flame(-12.7, -29, 6.6, 9 + flick * 1.5 + (3 if p.name == "windup" else 0), "fire", (0, 1, 2, 3), (0.5, -0.4, -0.6, 0.4)[p.i])
+        s.dots([(-12 + (2, -2, 1, -1)[p.i], -41 + flick)], "fire", 3)
+
+    def hood(self, p):
+        s, w = self.s, p.sway * 0.6
+        s.blob("-7 -13, -10 -19, -9.6 -27, -5 -32.6, 1 -33, 4 -28, 2 -15", "coat", (2, 3, 4), puff=5)
+        # Uszy wystają na boki zza futra.
+        s.blob(f"8 -22!, 13 -25.4, {18 + w} -29!, 16.6 -22.6, 10 -17!", "goblin", (2, 3, 4))
+        s.line(f"10.4 -20.6, {15.6 + w * 0.5} -25.6", "goblin", 2)
+        s.blob(f"-5 -22!, -11 -25.6, {-16.4 - w} -27.6!, -14.4 -21.6, -7 -17!", "goblin", (3, 4, 5))
+        s.line(f"-8.6 -20.4, {-14 - w * 0.5} -24.6", "goblin", 2)
+        # Puchata obręcz: falisty brzeg zamiast gładkiej elipsy.
+        ring = []
+        for k in range(22):
+            a, r = math.tau * k / 22, 1.0 if k % 2 else 0.9
+            ring.append((1.4 + math.cos(a) * 10 * r, -20.6 + math.sin(a) * 10.6 * r))
+        s.blob(ring, "fur", (3, 4, 5), puff=4)
+        s.blob("-5 -20, -4.4 -25, -1 -28, 4 -28, 7.4 -25, 8 -19.6, 6 -14.6, 2 -13, -2.6 -15", "leather", (2,), edge=2)
+        s.blob("-4 -20, -3.4 -24, 0 -26, 4 -26, 6.6 -24, 7.2 -19.4, 5.4 -15, 2 -13.6, -1.8 -15.4", "goblin", (4, 5), edge=None)
+        s.stamp(self.FACE, -2, -22, self.INK)
+        s.blob("3.4 -18.4, 5.6 -19, 8.6 -16.6, 7 -15.6, 3.6 -16", "nose", (3, 4), puff=2)
+        # Gogle na czole.
+        s.tube("-4.6 -24.6 2.0, 1.6 -26 2.0, 7.4 -24.6 2.0", "leather", (3,), edge=1)
+        for x in (-1.4, 4.6):
+            s.ball(x, -25.4, 2.5, 2.4, "brass", (3, 4))
+            s.ball(x, -25.4, 1.5, 1.4, "glass", (1, 2), edge=None)
+            s.dots([(x - 1, -26.4)], "glass", 3)
 
 
-class Goblin(Frost):
-    """Konstruktor w futrze: piecyk na plecach i dysza, z której strzela ogniem."""
+class Witch(Fighter):
+    """Stara, zgarbiona wiedźma: wielki nos, siwe strąki, kapelusz z soplami i krzywy kostur z kryształem."""
 
-    palette = ramps(portrait_goblin_eskimo, skin="0e2410 1e4418 346822 52902c 7ab43c a6d05a")
-    HEAD = """
-        ......cccccc.......
-        ....ccCDDDCCcc.....
-        ...cCfFFFfFFfCc....
-        ..cDfFWFFWFFFfCc...
-        ..cCFWbbbbbbbFfc...
-        .cDfFbYYbbYYbbFc..g
-        .cDfbYwGYYwGYbFfcgH
-        .cCfbYGGYYGGYbFfgHg
-        .cCfFbYYbbYYbgFgHg.
-        .cBfFggggggggggFg..
-        .cBfFkkkHhkkkgFfc..
-        .cBffgAkHhAkggFfc..
-        ..cBfghgHHhhhgFc...
-        ..cBffgtttttgFfc...
-        ...cBffgtttgFfc....
-        ....ccfFggFFfc.....
-        ......cffffcc......
+    palette = palette(portrait_witch, "wood", "hair", "band", "ice",
+                      skin="3c2028 6c404c 9c6c6c c89888 e4bca4 f6dcc8 fff0e4", hat="14142a 262a46 3c4266 565e86 7680a8 9ca6ca",
+                      robe="141430 26264c 3a3a68 545488 7676a8", fur="2a1810 52382a 7a5c42 a08058 c4a47a e2c8a0",
+                      scarf="22142e 402a54 62447c 8662a0", ink="140a18 48b4ec ffffff", magic="2890b8 6cdcf0 c4fafc ffffff")
+    glow = ("magic",)
+    size = (88, 64)
+    pivot = (44, 57)
+    shadow = (22, 7)
+    hip = -11
+    stride = 0.6
+    FACE = """
+        .hhtffhh.
+        ttkktfkk.
+        tskiffik.
+        tttfffff.
+        ststfff..
+        .tskkks..
+        ..tfff...
     """
-    BODY = """
-        ...cDLCfFCLCc...
-        ..cDCLCFfCLCBc..
-        .cDCCLCfFCLCCBc.
-        .cDCCLCFfCLCCBc.
-        .cDCCCCfFCCCCBc.
-        .clLLLLYYLLLLlc.
-        .cDCPPCFfCCPPBc.
-        .cDCPPCfFCCPPBc.
-        .cfFfFfFfFfFfFc.
-        ..cccccccccccc..
-    """
-    INK = {
-        "c": ("coat", 0), "B": ("coat", 2), "C": ("coat", 4), "D": ("coat", 5), "f": ("fur", 3), "F": ("fur", 4), "W": ("fur", 5), "b": ("leather", 1),
-        "Y": ("brass", 4), "G": ("glass", 2), "w": ("glass", 4), "g": ("goblin", 2), "h": ("goblin", 4), "H": ("nose", 3), "k": ("eye", 0), "A": ("eye", 2),
-        "t": ("tooth", 3), "l": ("leather", 0), "L": ("leather", 3), "P": ("patch", 2),
-    }
-
-    def stove(self):
-        x, y, beat = self.dx, self.dy, 1 if self.pose.name in ("breathe", "pass", "strike") else 0
-        self.f.polygon(self.at([(-15, -27), (-7, -27), (-7, -10), (-15, -10)]), "iron", 3, shade=lambda px, py: 1 if px < -12 + x else 0)
-        self.f.polygon(self.at([(-16, -28), (-14, -31), (-8, -31), (-6, -28)]), "brass", 3)
-        for row in (-24, -20, -16):
-            self.f.line(self.at([(-16, row), (-10, row + 1)]), "hot", 4)
-            self.f.line(self.at([(-16, row + 1), (-10, row + 2)]), "hot", 2)
-        self.f.limb(self.at([(-11, -32), (-11, -36)]), 2.4, "iron", 3)
-        self.f.polygon(self.at([(-13, -37), (-9, -37), (-9, -36), (-13, -36)]), "brass", 4)
-        big = 9 if self.pose.name == "windup" else 5 + beat
-        side = 1 if beat else -1
-        for scale, tone in ((1.0, 2), (0.65, 3), (0.35, 5)):
-            h, w = big * scale, big * 0.42 * scale
-            shape = [(-1, -0.1), (-0.8, -0.6), (-0.3, -0.45), (0.1, -1), (0.5, -0.55), (1, -0.4), (0.8, 0)]
-            self.f.polygon([(-11 + x + side * px * w, -38 + y + py * h) for px, py in shape], "flame", tone, outline=0 if scale == 1 else None)
-
-    def nozzle(self, at, angle):
-        """Dysza z mosiądzu na wężu od piecyka."""
-        x, y = at
-        c, s = math.cos(angle), math.sin(angle)
-        self.f.limb([*self.at([(-9, -11)]), (x - 5, y + 6), (x - c * 2, y - s * 2)], 1.6, "hot", 2)
-        self.f.limb([(x - c * 2, y - s * 2), (x + c * 6, y + s * 6)], 2.6, "brass", 3)
-        self.f.limb([(x + c * 7, y + s * 7), (x + c * 8.5, y + s * 8.5)], 3.8, "brass", 4)
+    INK = {"s": ("skin", 2), "t": ("skin", 3), "f": ("skin", 4), "k": ("ink", 0), "i": ("ink", 1), "h": ("hair", 5)}
 
     def draw(self):
-        p, swing = self.pose, self.pose.swing
-        near_hand, far_hand, angle = {
-            "windup": ((-2, -13), (4, -15), -0.9),
-            "strike": ((9, -16), (13, -17), -0.05),
-            "recover": ((6, -14), (9, -15), -0.35),
-        }.get(p.name, ((4 - swing * 0.3, -12), (8 + swing * 0.2, -14), -0.6))
-        self.stove()
-        self.arm((6, -18), far_hand, "coat", "coat", 3.4, tone=3, palm=False)
-        self.legs("coat", "leather", width=3.8, boot_height=4)
-        self.body(self.BODY, self.INK, -7, -20)
-        grip = (near_hand[0] + self.dx, near_hand[1] + self.dy)
-        self.nozzle(grip, angle)
-        self.head(self.HEAD, self.INK, -9, -36)
-        self.f.limb(self.at([(far_hand[0], far_hand[1]), (far_hand[0] + 0.5, far_hand[1])]), 3.4, "patch", 2)
-        self.arm((-5, -18), near_hand, "coat", "coat", 4.0, tone=4, palm=False)
-        self.f.limb([(grip[0] - 2, grip[1] + 0.5), (grip[0] - 2, grip[1] + 0.5)], 4.2, "fur", 4)
-        self.f.limb([grip, grip], 4.0, "patch", 3)
+        s, p = self.s, self.pose
+        hand, lean = self.by_pose(
+            ((14 + p.swing * 0.6, -17), 3 + p.swing * 1.5),
+            inhale=((14, -17.6), 3), windup=((12, -24), -4), strike=((17, -19), 24), follow=((16, -18), 14), recover=((14, -17), 6),
+        )
+        near = self.by_pose((5 - p.swing * 2, -12), windup=(-3, -25), strike=(12, -13), follow=(10, -13), recover=(6, -12))
+        for foot in (p.far, p.near):
+            s.tube([(foot.x * 0.6, -foot.lift - 1.1, 2.3), (foot.x * 0.6 + 3, -foot.lift - 1, 1.8)], "wood", (2, 3))
+        mask, point = self.gown(-13, 5.4, 8.2, "robe", (2, 3, 4), folds=(0.2, 0.45, 0.75))
+        for u in (0.05, 0.22, 0.38, 0.55, 0.72, 0.9):  # oszroniony rąbek
+            x, y = point(u, 1)
+            s.dots([(x, y - 0.6), (x + 1, y - 0.6)], "ice", 4)
+        with self.body():
+            # Garb: plecy wyżej od głowy, kark wysunięty do przodu.
+            s.blob("-5.6 -11.6, -8.6 -16, -8.8 -22, -5 -26.4, 1 -26.6, 5 -22, 5.4 -16, 5 -11.6", "robe", (2, 3, 4), puff=5)
+            s.blob("-9 -17!, -10 -22, -6.4 -27.4, 0 -28.4, 5 -24.4, 5.4 -19.4!, 3.6 -20.4, 2.6 -17!, 0.6 -19, -1.4 -15.6!, -3.4 -18, -5.6 -14.8!, -7 -17.4", "fur", (2, 3, 4), puff=4)
+            self.arm((5, -20), hand, 2.8, ("robe", (1, 2)), ("robe", (1, 2, 3)), fist=("skin", (3, 4), 1.8), bones=(5.6, 5.6))
+            top = s.at(*hand)
+        self.staff(top, lean)
+        with self.head():
+            self.face(p)
+        with self.body():
+            self.arm((-3, -20), near, 3.2, ("robe", (2, 3, 4)), ("robe", (2, 3, 4)), fist=("skin", (4, 5), 1.9), bones=(5.4, 5.4))
+            s.ball(*hand, 1.9, 1.7, "skin", (4, 5))
+            s.dots("3 -17, 3 -16", "ice", 4)
+
+    def staff(self, hand, lean):
+        s, name = self.s, self.pose.name
+        with s.move(*hand, turn=lean):
+            foot = max(-hand[1] / math.cos(math.radians(lean)) - 0.5, 4) if name not in ("strike", "windup") else 13
+            s.tube([(-1, foot, 1.7), (0.8, foot * 0.55, 1.9), (-0.4, 0, 2.0), (0.9, -8, 2.0), (-0.2, -14, 2.2)], "wood", (3, 4, 5))
+            s.tube("-0.2 -13 1.8, -3.4 -16.4 1.6, -3 -20.6 1.0", "wood", (3, 4))
+            s.tube("-0.2 -13 1.8, 3 -16 1.6, 3.2 -20.6 1.0", "wood", (2, 3))
+            self.facets([(0, -25.4), (2.4, -20.4), (1.6, -15.6), (-1.4, -15.6), (-2.4, -20.4)], "ice", (1, 2, 3, 4, 5))
+            s.line("-0.6 -23, -1 -18", "ice", 5)
+            x, y = s.at(0, -20)
+        i = self.pose.i
+        if name == "windup":
+            self.flash(x, y, 7, "magic", (0, 1, 3), turn=20)
+        elif name == "strike":
+            self.flash(x + 3, y + 1, 12, "magic", (0, 1, 2), rays=4, turn=8)
+            s.ball(x + 3, y + 1, 3.0, 3.0, "magic", 3, edge=None)
+            s.dots([(x + 13, y - 7), (x + 11, y + 9), (x - 3, y - 11), (x + 15, y + 3)], "magic", 2)
+        elif name == "follow":
+            self.flash(x + 2, y, 6, "magic", (0, 2), turn=45)
+            s.dots([(x + 10, y - 5), (x + 11, y + 5), (x + 4, y - 9)], "magic", 1)
+        else:
+            s.dots([(x + (5, -5, 4, -4)[i], y - 4 + i), (x + (-3, 4, -5, 5)[i], y - 8 + i)], "magic", 2)
+
+    def face(self, p):
+        s, w = self.s, p.sway
+        s.blob(f"-1 -30, 4 -30, 5 -22, 2.6 -18, {1 - w * 0.5} -12!, {-1.4 - w} -15, {-3.6 - w} -11.6!, -4 -18, -3.4 -25", "hair", (2, 3, 4), puff=3)
+        s.blob("0.4 -25, 2 -29, 7 -29.4, 9.6 -26, 9 -21.6, 7.4 -18.6, 4.4 -18.4, 1.4 -21", "skin", (3, 4, 5))
+        s.stamp(self.FACE, 2, -27, self.INK)
+        s.blob("8 -26, 10.6 -24.6, 12.8 -21.4!, 10.6 -20.8, 8 -22", "skin", (3, 4, 5), puff=2)
+        s.dots("11 -22", "skin", 2)
+        s.tube(f"1.4 -26 2.4, 0.8 -20 2.4, {1.4 - w * 0.6} -13.4 1.0", "hair", (3, 4, 5))
+        s.tube(f"9.6 -27 1.4, 10 -29 1.4", "hair", (4,), edge=None)
+        # Kapelusz: szerokie rondo i czub złamany do tyłu.
+        s.blob(f"-1.4 -31, 0.4 -36, 0 -40, {-4 - w} -43.6, {-9 - w} -43!, {-6 - w * 0.5} -40.4, -4.6 -36, -4.2 -31.6", "hat", (1, 2), puff=3)
+        s.blob(f"-3 -30, -2 -36, {-3.4 - w * 0.3} -40.4, {-8 - w} -42.6!, {-3.6 - w * 0.6} -44.4, 2.4 -42.4, 6.4 -37, 9 -31", "hat", (2, 3, 4), puff=4)
+        s.tube("-3 -31.6 2.4, 3 -32.8 2.4, 9 -32 2.4", "band", (3, 4), edge=1)
+        s.blob("-8 -28.6!, -3 -31.4, 4 -32, 11 -31, 16.4 -28.2!, 10 -28.2, 4 -28.6, -2 -28", "hat", (2, 3, 4), puff=2)
+        s.poly("-1 -41!, 2 -41.4!, 5 -37!, 2 -37.6!", "ice", (5,), edge=None)
+        self.icicles([(-6, -28, 3), (-3, -27.6, 4), (11, -28, 3), (14, -28, 4)])
+
+
+class Wolf(Fighter):
+    """Biała bestia na czterech łapach: grzebień z lodu na karku, jarzące się oczy i sople u rozwartej paszczy."""
+
+    palette = palette(portrait_wolf, "ice", "mouth", "tooth", "eye",
+                      fur="2a3a5c 5c76a0 8ca6c8 b4c8de d6e4f0 eef5fb ffffff", shade="223050 40588a 6480ac 88a4c8 a8c0dc c4d6ea",
+                      dark="0c1020 1e2438 3a4660", ink="0a1228 28b4ff e0ffff", smear="5cc0e8 b8f0fc ffffff")
+    glow = ("smear",)
+    size = (112, 64)
+    pivot = (56, 57)
+    shadow = (44, 9)
+    # Łapy w biegu: (przednia bliższa, przednia dalsza, tylna bliższa, tylna dalsza) jako (x, wysokość), potem wysokość grzbietu i pochylenie.
+    RUN = [
+        ((7, 0), (11, 1), (-7, 1), (-3, 0), 0, 3),
+        ((18, 5), (21, 3), (-20, 0), (-17, 0), -2, -5),
+        ((20, 0), (16, 0), (-23, 5), (-20, 6), -1, 3),
+        ((10, 0), (5, 2), (-12, 5), (-8, 4), 1, 6),
+    ]
+
+    def draw(self):
+        s, p = self.s, self.pose
+        rest = ((9, 0), (13, 0), (-12, 0), (-8, 0))
+        *paws, lift, tilt = {
+            "rest": (*rest, 0, 0), "inhale": (*rest, 0, 0), "hold": (*rest, 1, 0), "exhale": (*rest, 1, 0),
+            "windup": ((6, 0), (10, 0), (-14, 0), (-10, 0), 3, -5), "strike": ((20, 6), (23, 9), (-17, 0), (-13, 0), -2, -12),
+            "follow": ((18, 0), (21, 0), (-16, 0), (-12, 0), 1, 5), "recover": ((11, 0), (15, 0), (-13, 0), (-9, 0), 1, 0),
+        }.get(p.name) or self.RUN[p.i]
+        shift = self.by_pose(0, windup=-4, strike=4, follow=3, recover=1)
+        front, front_far, hind, hind_far = paws
+        frame = s.move(shift, lift, tilt, (-6, -16))
+        with frame:
+            self.tail_fur(p)
+            hips = [s.at(-9, -17), s.at(-7, -17), s.at(8, -15), s.at(10, -15)]
+        self.hind_leg(hips[1], hind_far, "shade", (2, 3))
+        self.fore_leg(hips[3], front_far, "shade", (2, 3))
+        with s.move(shift, lift, tilt, (-6, -16)):
+            # Tułów: wysoka kłąb, głęboka klatka i podkasany brzuch.
+            body = s.blob("-15 -19, -12 -25, -5 -26, 3 -28.6, 10 -28, 13 -22, 12 -14, 7 -10.4, 1 -11, -5 -13.4, -11 -12, -15 -14.6", "fur", (2, 3, 4, 5), puff=7, slope=0.25)
+            for line in ("-8 -22, -11 -18", "-3 -20, -6 -15", "2 -17, 0 -12.4"):
+                s.crease(line, -1, body)
+        self.hind_leg(hips[0], hind, "fur", (3, 4, 5))
+        self.fore_leg(hips[2], front, "fur", (3, 4, 5))
+        with s.move(shift, lift, tilt, (-6, -16)):
+            s.blob("5 -28, 11 -31, 17 -28, 17.4 -21, 14.4 -16.4!, 13 -18, 11.6 -12.4!, 9 -15, 6.4 -11.4!, 5.4 -16, 2 -15!, 3.4 -20, 0.6 -22!", "fur", (3, 4, 5), puff=5)
+            for line in ("6 -24, 5 -18", "9.4 -22, 9 -15.6", "13 -22, 12.4 -17"):
+                s.crease(line, -1)
+            # Grzebień z lodowych odłamków wzdłuż karku.
+            for x, y, h, d in ((-9, -24.6, 5, -2.4), (-4, -26, 7, -3), (1, -28, 8.6, -3.4), (6, -29.6, 9, -3.4)):
+                self.facets([(x - 1.8, y + 0.6), (x + d, y - h), (x + 2, y)], "ice", (2, 3, 4, 5))
+            neck = s.at(15, -26)
+        self.skull(neck, p)
+
+    def tail_fur(self, p):
+        wag = self.by_pose(p.sway * 3.4, windup=-4, strike=3)
+        self.s.blob(f"-12 -22, -17 -25 , {-22 - abs(wag) * 0.3} {-27 - wag}, {-28} {-26 - wag * 1.4}!, -26 {-20 - wag}, -19 -16.6, -13 -16", "fur", (3, 4, 5), puff=4)
+        self.s.dots(f"{-27} {-26 - wag * 1.4}", "ice", 4)
+
+    def fore_leg(self, top, paw, ramp, tones):
+        s, (x, lift) = self.s, paw
+        ankle = (x - 0.6, -lift - 2.6)
+        elbow = joint(top, ankle, 7, 7.6, 1)
+        s.tube([(*top, 6.4), (*elbow, 4.4), (*ankle, 3.4)], ramp, tones)
+        s.tube([(x - 0.8, -lift - 1.7, 3.6), (x + 2.4, -lift - 1.4, 3.0)], ramp, tones, edge=None)
+        s.dots([(x + 3, -lift - 1), (x + 1, -lift - 1)], "dark", 2)
+
+    def hind_leg(self, top, paw, ramp, tones):
+        s, (x, lift) = self.s, paw
+        hock = (x - 2.4, -lift - 6.6)
+        knee = joint(top, hock, 7.4, 7.0, -1)
+        s.tube([(x - 1.6, -lift - 1.8, 3.2), (*hock, 3.2), (*knee, 5)], ramp, tones)
+        s.tube([(*top, 9), (*knee, 5.4)], ramp, tones, edge=None)
+        s.tube([(x - 1.2, -lift - 1.7, 3.4), (x + 2, -lift - 1.4, 2.8)], ramp, tones, edge=None)
+        s.dots([(x + 2.6, -lift - 1), (x + 0.6, -lift - 1)], "dark", 2)
+
+    def skull(self, neck, p):
+        s = self.s
+        drop = self.by_pose(0, rest=0, inhale=-0.6, windup=2, strike=1, follow=2)
+        gape = self.by_pose(2.6, windup=1.4, strike=5, follow=0.6, recover=2, contact=2, **{"pass": 3})
+        x, y = round(neck[0] + self.by_pose(0, windup=-2, strike=3, follow=2)), round(neck[1] + drop)
+        with s.move(x, y):
+            s.blob("1 -6!, 2.4 -12.6!, 6 -7!", "shade", (2, 3))
+            # Rozwarta paszcza: dolna szczęka, ciemne gardło i kły.
+            s.blob(f"2 2, 7 3, 12 {4 + gape * 0.8}, 12.6 {5.8 + gape}, 8 {6.4 + gape}, 2 6", "dark", (1, 2), puff=2)
+            s.poly(f"4 1!, 13 1!, 12 {4.4 + gape}!, 6 {3.6 + gape * 0.6}!", "mouth", (2,), edge=None)
+            s.line(f"7 {3.4 + gape * 0.7}, 10.6 {4 + gape * 0.9}", "mouth", 3)
+            s.dots(f"11 {3.2 + gape}, 11 {4 + gape}, 8 {3.4 + gape * 0.8}", "tooth", 3)
+            s.blob("-5 1, -5.6 -4, -2.4 -8, 2 -9, 6 -7.4, 9 -4, 14 -2.4, 15.4 0, 13.6 2, 8 2.4, 5 5!, 2.4 4.4, 1 8!, -1.6 5, -4 7.4!, -4.4 4", "fur", (3, 4, 5), puff=4)
+            s.blob("-4 -5!, -3.4 -13!, 1.4 -7.6!", "fur", (3, 4, 5), puff=2)
+            s.line("-2.4 -10, -1.4 -7.4", "shade", 2)
+            s.ball(14.4, -1.2, 1.7, 1.5, "dark", (1, 2))
+            s.dots("13.4 -2.4", "fur", 6)
+            s.line("7 2.4, 12 2.2", "dark", 1)
+            for tx, length in ((12, 2), (9.6, 1), (7, 1.6)):
+                s.line([(tx, 2.4), (tx, 2.4 + length)], "tooth", 3)
+            # Gniewna brew i jarzące się oko.
+            s.line("2.4 -4.6, 6.6 -2.8", "ink", 0)
+            s.dots("4 -3, 6 -2", "ink", 1)
+            s.dots("5 -3", "ink", 2)
+            s.dots("5 -2, 4 -2", "ink", 1)
+            s.crease("7 -5.4, 10.6 -2.8", -1)
+            self.icicles([(3, 5.4, 3), (5, 5.4, 4.4), (7.4, 6.6 + gape, 2.6), (10, 6.6 + gape, 3.6)])
+            mx, my = s.at(15, 3)
         if p.name == "strike":
-            x, y = grip[0] + 9, grip[1]
-            for scale, tone in ((1.0, 2), (0.66, 3), (0.34, 5)):
-                self.f.polygon([(x + px * scale, y + py * scale) for px, py in ((0, -2), (5, -5), (6, -2), (11, -3), (8, 0), (12, 2), (6, 2), (4, 5), (0, 2))], "flame", tone, outline=0 if scale == 1 else None)
-            self.f.dots([(round(x) + 9, round(y) - 7), (round(x) + 11, round(y) + 6), (round(x) + 4, round(y) - 8)], "flame", 3)
+            s.arc(mx - 15, my - 2, 21, -72, 34, 5, "smear", (0, 1, 2))
+            s.dots([(mx + 9, my - 12), (mx + 11, my + 2), (mx + 7, my + 12)], "smear", 2)
+        elif p.name == "follow":
+            s.arc(mx - 15, my - 2, 20, -24, 44, 2.2, "smear", (0, 1))
+            s.dots([(mx + 7, my - 8), (mx + 9, my + 3)], "smear", 1)
 
 
-class Witch(Frost):
-    """Zgarbiona starucha: kapelusz z zagiętym czubkiem, haczykowaty nos i kostur z kryształem."""
+class Elemental(Fighter):
+    """Chodzący lodowiec: barki jak głazy pod śniegiem, pięści do ziemi i paszcza z sopli."""
 
-    palette = ramps(portrait_witch)
-    hip = -12
-    shoulder = -19
-    HEAD = """
-        .......kkkkk.........
-        .....kkhHHhhkk.......
-        ....kHShhhkkkhk......
-        ...kHSShhk...khk.....
-        ...kHShhhk....kIk....
-        ..kSSHhhhhk....I.....
-        ..kbBBBBBbbk.........
-        ..kbbBBBbbbbk........
-        .kSSSHHHHHhhhkkk.....
-        kSSHHHHhhhhhhhhhkkk..
-        kkIkkkkkkkkkkkkkkkkkk
-        ..IqWwqxssfffffxkkI..
-        ..qWwWqsWWsfWWWq.I...
-        ..qWwwqskesskeFx.....
-        .qwWWqxssffsfFffx....
-        .qWwWqxsfxsssxFFfx...
-        .qWwwqqsfxxssfxxfFx..
-        .qwWwq.xssffffx.xfx..
-        .qWwwq.xsxxxxx...x...
-        .qwWq...xsffFfx......
-        .qwwq....xxxxx.......
-        ..qWwq...............
-        ..qwq................
-        ...q.................
-    """
-    INK = {
-        "k": ("hat", 0), "h": ("hat", 3), "H": ("hat", 4), "S": ("snow", 4), "b": ("band", 2), "B": ("band", 3), "I": ("ice", 4),
-        "q": ("hair", 1), "w": ("hair", 3), "W": ("hair", 5), "x": ("skin", 1), "s": ("skin", 3), "f": ("skin", 4), "F": ("skin", 5), "e": ("eye", 3),
-    }
-
-    def staff(self, grip, lean):
-        """Kostur; [lean] to wychylenie czubka względem uchwytu."""
-        x, y = grip
-        top = (x + lean * 0.62, y - 19)
-        self.f.limb([(x - lean * 0.45, -1), (x, y), top], 2.2, "wood", 3)
-        for side in (-1, 1):
-            self.f.limb([top, (top[0] + side * 3.2, top[1] - 3), (top[0] + side * 2.8, top[1] - 6)], 1.3, "wood", 3)
-        self.gem([(top[0] - 2.6, top[1] - 6), (top[0], top[1] - 12), (top[0] + 2.8, top[1] - 6), (top[0], top[1])], "ice", 4, 1)
-        return top[0], top[1] - 6
+    palette = palette(portrait_elemental, "void", "tooth", "eye",
+                      ice="123060 24588c 3c84b4 5cacd4 88d0ea bcecf8 f4ffff", deep="10244c 1c4070 2e6494 4688b4 68a8cc 94cce2",
+                      snow="5878a4 94b2d0 bcd2e6 dcebf5 f4faff ffffff", smear="5cc0e8 b8f0fc ffffff")
+    glow = ("smear",)
+    size = (112, 72)
+    pivot = (56, 65)
+    shadow = (40, 10)
 
     def draw(self):
-        p, x, y, swing = self.pose, self.dx, self.dy, self.pose.swing
-        front, back = max(p.near[0], p.far[0]) * 0.5, min(p.near[0], p.far[0]) * 0.5
-        near_hand, far_hand, lean = {
-            "windup": ((8, -17), (11, -21), -7),
-            "strike": ((14, -15), (17, -18), 8),
-            "recover": ((12, -15), (14, -19), 3),
-        }.get(p.name, ((11 - swing * 0.2, -14), (13 - swing * 0.2, -18), 0))
-        for foot, tone in ((p.far, 2), (p.near, 3)):
-            self.f.limb([(foot[0], foot[1] - 1.6), (foot[0] + 2.8, foot[1] - 1.6)], 2.2, "band", tone)
-        # Garb: plecy są wyżej niż kark, a szata wlecze się z tyłu
-        sway = {"step": 2, "strike": 3}.get(p.name, 0) + p.flap
-        self.f.polygon([(-13 + x, -24 + y), (-8 + x, -29 + y), (0 + x, -28 + y), (6 + x, -21 + y), (6 + x, -13 + y), (7 + front, -2), (4 + front * 0.5, -3), (1, -1), (-3, -3), (-7 + back, -1),
-                        (-10 + back - sway, -3), (-14 + back - sway, -1), (-14 + x, -14 + y)], "robe", 3,
-                       shade=lambda px, py: 1 if px < -9 and py < -12 else -1 if (px * 3 + py) % 11 < 2 or px > 4 else 0)
-        for px, py in ((-9, -12), (-4, -9), (-10, -7)):
-            self.f.line([(px + x, py + y), (px - 1 + x, py + 4 + y)], "robe", 1)
-        # Postrzępione futro na garbie i sople
-        self.f.polygon([(-14 + x, -22 + y), (-13 + x, -27 + y), (-8 + x, -31 + y), (0 + x, -29 + y), (3 + x, -23 + y), (0 + x, -24 + y), (-1 + x, -20 + y), (-4 + x, -23 + y), (-6 + x, -18 + y), (-9 + x, -22 + y),
-                        (-12 + x, -17 + y)], "fur", 3, shade=lambda px, py: 1 if py < -27 + y else -1 if px > -1 + x or py > -21 + y else 0)
-        for tx, ty in ((-11, -24), (-8, -27), (-6, -22), (-3, -26), (-12, -20), (0, -25)):
-            self.f.line(self.at([(tx, ty), (tx - 1, ty + 3)]), "fur", 1)
-            self.f.line(self.at([(tx + 1, ty), (tx, ty + 2)]), "fur", 4)
-        self.f.line(self.at([(-11, -29), (-6, -31)]), "snow", 4)
-        for px, py, length in ((-12, -16, 4), (-6, -17, 3)):
-            self.f.line(self.at([(px, py), (px, py + length)]), "ice", 4)
-        grip = (far_hand[0] + x, far_hand[1] + y)
-        self.arm((4, self.shoulder - 1), far_hand, "robe", "skin", 2.4, tone=2)
-        crystal = self.staff(grip, lean)
-        self.f.limb([grip, grip], 2.4, "skin", 4)
-        extra = {"strike": 1, "windup": -1}.get(p.name, 0)
-        self.f.stamp(grid(self.HEAD), -6 + x + extra, -41 + y, self.INK)
-        # Bliższa ręka w szerokim rękawie
-        hand = self.arm((-4, self.shoulder + 1), near_hand, "robe", "robe", 3.2, tone=4, palm=False)
-        self.f.polygon([(hand[0] - 5, hand[1] - 2), (hand[0] - 1, hand[1] - 2), (hand[0] - 1, hand[1] + 3), (hand[0] - 4, hand[1] + 5)], "robe", 4)
-        self.f.limb([hand, hand], 2.8, "skin", 4)
-        cx, cy = round(crystal[0]), round(crystal[1])
-        if p.name == "windup":
-            self.f.dots([(cx - 6, cy - 3), (cx + 6, cy - 4), (cx - 5, cy + 4), (cx + 6, cy + 3), (cx + 3, cy - 7)], "ice", 5)
-        elif p.name == "strike":
-            self.f.line([(cx + 5, cy), (cx + 9, cy)], "ice", 5)
-            self.f.line([(cx + 4, cy - 4), (cx + 7, cy - 7)], "ice", 4)
-            self.f.line([(cx + 4, cy + 4), (cx + 7, cy + 7)], "ice", 4)
-
-
-class King(Frost):
-    """Martwy król: korona z sopli, futro i peleryna, płytowa zbroja i wielki runiczny miecz."""
-
-    palette = ramps(portrait_king, skin="0a0e16 1c222e 343c4a 545e6c 7c8896 aab6c0 dce6ea")
-    hip = -15
-    shoulder = -26
-    HEAD = """
-        .......k..........
-        ..k...kJk...k.....
-        .kJk..kJk..kJk..k.
-        .kJk.kIJIk.kJk.kJk
-        .kIJkkIJIkkIJkkIJk
-        .kIIJkIIIkJIIkIIk.
-        ..kIIJIWIIJIIIIk..
-        ..kiIIIIIIIIIIik..
-        ..kiiikiiiikiiik..
-        ..kSTkBBBBBBBBk...
-        ..kSTkkkBBkkkBk...
-        ..kSTkEekBkEekk...
-        ..kSTkkkBBkkkBk...
-        ..kSSkBBBkkBBk....
-        ..kSSTkkBkBkBk....
-        ...kSTkBkBkBkk....
-        ...kkSkbBBBbk.....
-        .....kkkkkkk......
-    """
-    BODY = """
-        ..kFfFkdkFfFk...
-        .kSTTSkdkSTSSk..
-        kSTTSSSkSTSSSsk.
-        kSTSSSTTSSSSSsk.
-        kSSSRSTSSRSSssk.
-        .kSSRSTSRSSssk..
-        .ksSSRTSSRSssk..
-        ..ksSSTSSSssk...
-        ..kdsdsdsdsdk...
-        ..klLLLYYLLlk...
-        ..kssSdCCdssk...
-        ..kSSkdCCdkSSk..
-        ..kskkcCCckksk..
-        ......cCck......
-        .......cc.......
-    """
-    INK = {
-        "k": ("steel", 0), "s": ("steel", 2), "S": ("steel", 4), "T": ("steel", 6), "d": ("dark", 1), "I": ("crown", 3), "i": ("crown", 2), "J": ("crown", 5), "W": ("crown", 5),
-        "B": ("bone", 5), "b": ("bone", 3), "E": ("eye", 3), "e": ("eye", 4), "F": ("fur", 5), "f": ("fur", 3), "R": ("rune", 2), "l": ("leather", 1), "L": ("leather", 3),
-        "Y": ("steel", 6), "c": ("cape", 1), "C": ("cape", 3),
-    }
-
-    def cape(self):
-        p, x, y = self.pose, self.dx, self.dy
-        blow = {"step": 3, "strike": 6}.get(p.name, 1) + p.flap
-        self.f.polygon([(-7 + x, -29 + y), (4 + x, -29 + y), (5 + x * 0.5, -6), (1, -2), (-3 - blow * 0.5, -4), (-6 - blow * 0.7, -1), (-10 - blow, -4), (-13 - blow, -2), (-11 + x, -20 + y)],
-                       "cape", 3, shade=lambda px, py: -1 if (px * 2 + py // 4) % 6 < 2 else 1 if px < -9 - blow * 0.4 else 0)
-
-    def sword(self, grip, angle):
-        x, y = grip
-        c, s = math.cos(angle), math.sin(angle)
-        along = lambda d, side=0.0: (x + c * d - s * side, y + s * d + c * side)
-        self.f.limb([along(-4), along(2)], 1.8, "leather", 3)
-        self.f.polygon([along(4, -2.2), along(22, -2.0), along(27, 0), along(22, 2.0), along(4, 2.2)], "crown", 3)
-        self.f.polygon([along(4, -1.6), along(21, -1.4), along(25, 0), along(4, 0)], "crown", 4, outline=None)
-        for d in range(6, 21, 4):
-            self.f.put(*along(d, 0.4), "rune", 1)
-            self.f.put(*along(d + 1, 0.4), "rune", 1)
-        self.f.limb([along(3, -5), along(3, 5)], 1.8, "steel", 5)
-        self.f.put(*along(3), "crown", 5)
-
-    def draw(self):
-        p, swing = self.pose, self.pose.swing
-        near_hand, far_hand, angle = {
-            "windup": ((-9, -32), (-5, -31), -2.45),
-            "strike": ((4, -19), (8, -18), -0.1),
-            "recover": ((9, -18), (6, -17), 0.65),
-        }.get(p.name, ((10 - swing * 0.3, -19 + self.dy * 0), (13 - swing * 0.3, -20), -1.05))
-        grip = (near_hand[0] + self.dx, near_hand[1] + self.dy)
-        self.cape()
-        if p.name == "windup":
-            self.sword(grip, angle)
-        self.arm((6, self.shoulder + 1), far_hand, "steel", "steel", 3.0, tone=3, palm=False)
-        self.legs("dark", "steel", width=4.2, boot_height=8)
-        for foot in (p.far, p.near):  # kolczaste nakolanniki
-            self.f.limb([(foot[0] + 0.8, foot[1] - 9), (foot[0] + 1.6, foot[1] - 9)], 2.6, "steel", 5)
-        self.body(self.BODY, self.INK, -7, -28)
-        if p.name != "windup":
-            self.sword(grip, angle)
-        self.head(self.HEAD, self.INK, -8, -45)
-        # Futrzany kołnierz i naramiennik na wierzchu
-        self.f.polygon(self.at([(-11, -26), (-9, -30), (-4, -31), (1, -28), (-1, -26), (-4, -27), (-7, -24), (-9, -26)]), "fur", 4, shade=lambda px, py: -1 if (px + py) % 3 == 0 else 1 if (px - py) % 4 == 0 else 0)
-        self.f.polygon(self.at([(5, -29), (9, -30), (12, -26), (9, -26), (7, -27)]), "fur", 4)
-        self.arm((-7, self.shoulder + 2), near_hand, "steel", "steel", 3.4, tone=4, palm=False)
-        self.gem(self.at([(-13, -22), (-12, -26), (-7, -28), (-3, -25), (-5, -21), (-10, -20)]), "steel", 4)
-        self.f.limb([grip, grip], 3.6, "steel", 5)
+        s, p = self.s, self.pose
+        sway = {"contact": (2, -2)[p.i // 2], "pass": 0}.get(p.name, 0)
+        near, far = self.by_pose(
+            ((-17 + p.swing * 4, -6 - max(p.swing, 0) * 2.5), (17 - p.swing * 4, -7 - max(-p.swing, 0) * 2.5)),
+            inhale=((-17, -6.4), (17, -7.4)), hold=((-17, -5.4), (17, -6.4)), exhale=((-17, -5.4), (17, -6.4)),
+            windup=((-14, -42), (10, -45)), strike=((17, -11), (25, -12)), follow=((17, -10), (25, -11)), recover=((-6, -9), (19, -10)),
+        )
+        dx, dy = self.by_pose(sway * 0.5, windup=-3, strike=6, follow=5, recover=1), p.bob + self.by_pose(0, windup=-2, strike=4, follow=4, recover=1)
+        # Nogi: krótkie słupy lodu.
+        for foot, x, tones, ramp in ((p.far, 6, (1, 2, 3, 4), "deep"), (p.near, -6, (1, 2, 3, 4, 5), "ice")):
+            fx, fy = x + foot.x * 0.5, -foot.lift * 1.2
+            self.facets([(fx - 5, fy), (fx - 5.4, fy - 7), (fx - 3, fy - 13), (fx + 3.4, fy - 13), (fx + 5.4, fy - 6), (fx + 5.6, fy)], ramp, tones, (fx - 1, fy - 7))
+        raised = p.name == "windup"
+        with s.move(dx, dy):
+            if raised:
+                self.limb((12, -31), far, "deep", (1, 2, 3, 4), 1)
+            self.shoulder(13, -32, 9, "deep", (1, 2, 3, 4, 5), 1)
+            # Tors: dwie bryły piersi i brzuch z mniejszych odłamków.
+            self.facets("-9 -12, -11 -18, -7 -23, 7 -23, 11 -18, 9 -11", "deep", (1, 2, 3, 4), (0, -16))
+            self.facets("-13 -24, -14 -32, -6 -37, 1 -35, 1 -22, -6 -20", "ice", (2, 3, 4, 5), (-7, -29))
+            self.facets("1 -22, 1 -35, 8 -37, 14 -32, 13 -24, 7 -20", "ice", (1, 2, 3, 4), (6, -28))
+            s.line("-3 -20, -4 -13", "deep", 1)
+            s.line("4 -20, 5 -13", "deep", 1)
+            self.icicles([(-5, -20, 4), (-1, -21.4, 5), (4, -20.6, 4), (8, -20.6, 3)])
+            self.shoulder(-14, -32, 10, "ice", (1, 2, 3, 4, 5, 6), -1)
+            if not raised:
+                self.limb((15, -28), far, "deep", (1, 2, 3, 4, 5), 1)
+            self.face()
+            self.limb((-15, -28), near, "ice", (1, 2, 3, 4, 5), -1)
         if p.name == "strike":
-            self.f.line([(20, -40), (28, -36), (33, -29)], "rune", 3)
-            self.f.line([(18, -43), (28, -40), (34, -33)], "rune", 2)
+            s.arc(4, -22, 29, -84, 24, 7, "smear", (0, 1, 2), squash=0.95)
+            for x, h, d in ((33, 13, 3), (37, 9, 5), (26, 8, -1), (41, 5, 5)):
+                self.facets([(x - 2.6, 0.5), (x + d, -h), (x + 2.6, 0.5)], "ice", (2, 3, 4, 5, 6))
+        elif p.name == "follow":
+            s.arc(4, -22, 28, -20, 26, 2.4, "smear", (0, 1), squash=0.95)
+            for x, h, d in ((33, 7, 3), (37, 5, 4), (27, 4, -1)):
+                self.facets([(x - 2.4, 0.5), (x + d, -h), (x + 2.4, 0.5)], "ice", (2, 3, 4, 5, 6))
+            s.dots("38 -14, 42 -9, 30 -15", "smear", 2)
+
+    def shoulder(self, x, y, size, ramp, tones, side):
+        r = size
+        self.facets([(x - r, y + 2), (x - r * 0.8, y - r * 0.6), (x - r * 0.1, y - r * 0.95), (x + r * 0.8, y - r * 0.55), (x + r, y + 2), (x + r * 0.5, y + r * 0.7), (x - r * 0.5, y + r * 0.7)], ramp, tones, (x - 1, y - 0.5))
+        for px, h in ((x + side * r * 0.75, 6), (x + side * r * 0.1, 5)):
+            self.facets([(px - 2.4, y - r * 0.5), (px + side * 2, y - r * 0.6 - h), (px + 2.4, y - r * 0.5)], ramp, tones)
+        self.s.blob(f"{x - r * 0.95} {y - 1}!, {x - r * 0.8} {y - r * 0.7}, {x} {y - r * 1.05}, {x + r * 0.8} {y - r * 0.65}, {x + r * 0.95} {y - 1.6}!, {x + r * 0.45} {y - r * 0.3}, {x - 1} {y - r * 0.15}, {x - r * 0.5} {y - r * 0.35}", "snow", (3, 4, 5), puff=3)
+        self.icicles([(x - r * 0.6, y + 1, 5), (x + r * 0.5, y + 1.4, 4)])
+
+    def limb(self, top, hand, ramp, tones, side):
+        mx, my = joint(top, hand, 10, 11, -side if hand[1] > -30 else side)
+        self.facets([(mx - 4.4, my - 4), (mx + 3.6, my - 4.6), (mx + 5, my + 2), (mx + 2, my + 5), (mx - 4, my + 4)], ramp, tones)
+        x, y = hand
+        self.facets([(x - 7, y + 2), (x - 6.4, y - 4), (x - 1, y - 7.4), (x + 5, y - 5.6), (x + 7.4, y), (x + 5, y + 5), (x - 3, y + 5.8)], ramp, tones, (x - 1, y - 1))
+        for k in (-3, 0.6, 4):
+            self.s.line([(x + k, y + 1.4), (x + k + 0.4, y + 4.6)], ramp, 1)
+
+    def face(self):
+        s = self.s
+        gape = self.by_pose(1, inhale=2, hold=2, windup=3, strike=4, follow=3)
+        # Korona z odłamków, czoło i rozwarta paszcza.
+        for x, h, d in ((-5, 6, -2), (0, 9, -0.6), (5, 7, 1.4), (8.6, 4, 2)):
+            self.facets([(x - 2.8, -42), (x + d, -44 - h), (x + 2.8, -42)], "ice", (2, 3, 4, 5, 6))
+        self.facets([(-7, -36), (-7.4, -42), (-3, -46), (5, -46), (10, -42), (10, -35), (7.6, -26 + gape), (-4, -26 + gape)], "ice", (2, 3, 4, 5), (1, -41))
+        s.poly([(-5.6, -35.6), (9.4, -35.6), (7.6, -28 + gape), (-3.6, -28 + gape)], "void", (1,), edge=None)
+        # Sople w szczękach: szersze u nasady, na przemian dłuższe i krótsze.
+        for k, x in enumerate((-4, -1, 2, 5, 8)):
+            s.dots([(x - 1, -35.5), (x, -35.5), (x, -34.5)] + ([(x, -33.5)] if k % 2 == 0 else []), "tooth", 4)
+        for k, x in enumerate((-2, 1, 4, 7)):
+            y = -28.5 + gape
+            s.dots([(x - 1, y), (x, y), (x, y - 1)] + ([(x, y - 2)] if k % 2 and gape else []), "tooth", 3)
+        for x, tilt in ((-3.6, 1), (4, -1)):
+            s.line([(x - 1.6, -40 - tilt), (x + 3, -40 + tilt)], "ice", 0)
+            s.line([(x - 1, -38.6 - tilt * 0.4), (x + 2.6, -38.6 + tilt * 0.4)], "eye", 3)
+            s.line([(x - 0.4, -37.6), (x + 1.8, -37.6)], "eye", 2)
+            s.dots([(x + 0.8, -38.6), (x + 1.8, -38.6)], "eye", 4)
+
+
+class King(Fighter):
+    """Nieumarły władca: lodowa korona, czaszka z błękitnym spojrzeniem, futro, podarty płaszcz i runiczny miecz."""
+
+    palette = palette(portrait_king, "ice", "leather", "rune",
+                      crown="0c3c78 1c74bc 40b0e8 84e0f8 c4f8ff ffffff", steel="181e2c 30394c 505c72 78869c a4b2c4 ced8e4 f4f8fc",
+                      bone="242a34 5c666e 929ea4 c0cace e4eae6 ffffff", fur="34343e 6a6a72 9a9a9c c4c0b8 e4e0d4 ffffff",
+                      cape="1a1434 30285c 4c4088 6e5eae 9484cc", ink="040c1c 28a8ff d8ffff", smear="3ca4e4 9ce8fc ffffff")
+    glow = ("smear",)
+    size = (124, 92)
+    zoom = 0.9
+    pivot = (62, 82)
+    shadow = (30, 9)
+    hip = -20
+    thigh = 9.2
+    shin = 9
+    FACE = """
+        .tffffft.
+        fkkkffkkk
+        fkykffkyk
+        fkkffffkk
+        ffffkkfft
+        .ffffffft
+        .kfkfkfk.
+        .fkfkfkf.
+    """
+    INK = {"t": ("bone", 2), "f": ("bone", 4), "k": ("ink", 0), "y": ("ink", 1)}
+
+    def draw(self):
+        s, p = self.s, self.pose
+        w = p.sway * 2
+        walking = p.clip == "walk"
+        # Miecz jest wbity w ziemię, więc przy oddechu rusza się ciało, a nie klinga.
+        grip, angle = self.by_pose(((8.6, -27 - p.bob), 90), windup=((-5, -44), -158), strike=((14, -26), 2), follow=((13, -24), 12), recover=((9, -27), 50))
+        if walking:
+            grip, angle = (8, -24 + p.swing * 0.6), -139 + p.swing * 2
+        back = walking or p.name == "windup"
+        far_hand = self.by_pose((grip[0] + 1.6, grip[1] - 2), windup=(0, -43), strike=(12, -27), follow=(11, -24))
+        if walking:
+            far_hand = (9 + p.swing * 3, -22 - p.swing)
+        with self.body():
+            # Podarty płaszcz spływa za plecami do ziemi.
+            s.blob(f"-7 -37, 6 -37, 9 -20, {9 - w * 0.5} -5!, {5 - w} -8, {2 - w} -2!, {-2 - w * 1.4} -6, {-6 - w * 1.8} -1.6!, {-9 - w * 1.8} -6, {-14 - w * 2.2} -3!, {-12 - w} -18, -10 -30", "cape", (1, 2, 3, 4), puff=7)
+            for x0, x1 in ((-7, -10), (-3, -4), (5, 5)):
+                s.crease([(x0, -30), (x1 - w, -8)], -1)
+            hold = s.at(*grip)
+            if p.name == "windup":
+                self.sword(hold, angle)
+            self.arm((7, -33), far_hand, 4.0, ("steel", (2, 3, 4)), ("steel", (1, 2, 3)), bones=(7, 7.4), fist=("steel", (2, 3, 4), 2.3))
+        for foot, x, width, tones in ((p.far, 3.4, 5.2, (1, 2, 3)), (p.near, -3, 5.6, (2, 3, 4, 5))):
+            self.leg(foot, x, width, "steel", tones, "steel", tones, boot_height=6, toe=3.6, sole=3.2, boot_width=5)
+            hip = (x, self.hip + p.bob)
+            knee = joint(hip, (foot.x, -foot.lift - 3), self.thigh, self.shin, -1)
+            s.ball(knee[0] + 0.6, knee[1], 2.6, 2.6, "steel", tones[-3:])
+        with self.body():
+            s.blob("-8 -36, 0 -38, 8 -36, 7.4 -28, 5.4 -19, -5.4 -19, -7 -28", "steel", (2, 3, 4, 5), puff=6)
+            s.line("0.6 -36, 0.6 -24", "steel", 2)
+            s.line("-4 -32, -2 -30, -4 -28, -1.6 -26", "rune", 2)
+            s.line("4 -32, 5.6 -30, 4 -27.6", "rune", 2)
+            s.tube("-5.4 -20 2.6, 5.6 -20 2.6", "leather", (2, 3, 4))
+            s.ball(0.6, -20, 1.6, 1.6, "ice", (4, 5))
+            for x, tones in ((-5, (2, 3, 4)), (4, (1, 2, 3))):
+                s.blob(f"{x - 1.6} -19!, {x + 3} -19!, {x + 3} -13.6, {x + 0.6} -11.6!, {x - 2.4} -14", "steel", tones, puff=3)
+        if walking:  # miecz oparty na ramieniu
+            self.sword(hold, angle)
+        with self.head():
+            self.skull(p)
+        with self.body():
+            self.mantle()
+            if not back:
+                self.sword(hold, angle)
+                s.ball(far_hand[0] - 0.4, far_hand[1], 2.0, 1.8, "steel", (2, 3, 4))
+            self.arm((-8, -32), grip, 4.4, ("steel", (2, 3, 4, 5)), ("steel", (2, 3, 4, 5)), bones=(9, 9.4), fist=("steel", (3, 4, 5), 2.5))
+            s.ball(-8.6, -33, 4.4, 3.6, "steel", (2, 3, 4, 5))
+            s.blob("-12 -35!, -11 -38, -7 -39.6, -3 -37.6, -3.4 -34.6!, -5.6 -35.4, -7.4 -33.4!, -9.4 -35", "fur", (3, 4, 5), puff=3)
+        if p.name == "strike":
+            s.arc(6, -27, 46, -88, 14, 11, "smear", (0, 1, 2), squash=0.95)
+            s.dots("54 -44, 57 -26, 46 -62, 56 -14", "smear", 2)
+        elif p.name == "follow":
+            s.arc(6, -27, 46, -30, 16, 4, "smear", (0, 1), squash=0.95)
+            s.dots("53 -36, 55 -18, 48 -50", "smear", 1)
+
+    def sword(self, hold, angle):
+        """Runiczny dwuręczny miecz; początek układu to dłoń na rękojeści, ostrze biegnie w prawo."""
+        s = self.s
+        # Wbity w ziemię kończy się tuż przy stopach.
+        reach = 28.4 if self.pose.clip == "idle" else 37
+        with s.move(*hold, turn=angle):
+            s.tube("-4.6 0 1.9, 4 0 1.9", "leather", (2, 3, 4))
+            s.ball(-5.4, 0, 1.8, 1.8, "ice", (3, 4, 5))
+            s.poly([(6, -4), (reach - 7, -3.6), (reach, 0), (reach - 7, 3.6), (6, 4)], "steel", (4, 5), puff=3.4)
+            s.line([(7, -3.4), (reach - 7, -3.2), (reach - 0.8, 0)], "steel", 6)
+            s.line([(7, 3), (reach - 7, 2.6)], "steel", 3)
+            for x in range(10, int(reach) - 7, 4):
+                s.line([(x - 1, 0), (x + 1, 0)], "rune", 2)
+                s.dots([(x, 1 if x % 4 else -1)], "rune", 3)
+            s.tube("4.4 -7.6 1.8, 5.6 -3.6 2.6, 5 0 3, 5.6 3.6 2.6, 4.4 7.6 1.8", "steel", (3, 4, 5))
+            s.ball(5.2, 0, 1.5, 1.5, "ice", (4, 5), edge=None)
+
+    def mantle(self):
+        self.s.blob("-9 -35!, -10 -38.4, -5 -41, 0 -39.6, 5 -41, 11 -39, 12.6 -35!, 10 -35.8, 9 -33!, 6.4 -35, 4 -32.4!, 1.4 -35, -1.6 -32.4!, -4 -35, -6.4 -33!", "fur", (2, 3, 4, 5), puff=4)
+
+    def skull(self, p):
+        s = self.s
+        with s.move(0, -3):
+            s.blob("-6 -42, -5.6 -48, 0 -51.4, 6.4 -50.4, 8.6 -45, 8 -38, 2 -36, -4 -37", "steel", (1, 2, 3))
+            s.blob("-3.6 -44, -1.6 -48.6, 4 -49.4, 8 -45.6, 7.6 -41, 5.4 -36.6, 1 -36.6, -2.4 -40", "bone", (3, 4))
+            s.stamp(self.FACE, -2, -46, self.INK)
+            glint = 2 if p.name in ("windup", "strike", "inhale") else 1
+            s.dots("0 -44, 5 -44", "ink", glint)
+            s.blob("-6.4 -39, -7 -46, -4 -50, -1.6 -47, -2.4 -42, -3 -37.4", "steel", (3, 4, 5), puff=3)
+            # Korona z lodowych kolców.
+            for x, h, d in ((-5, 6, -2.4), (-1.4, 8.6, -1), (2.6, 11, 0.4), (6, 7.6, 1.6), (8.6, 4.4, 2)):
+                s.poly([(x - 2, -48), (x + d, -49 - h), (x + 2, -48)], "crown", (2, 3, 4), puff=1.6)
+                s.line([(x - 0.4, -50), (x + d * 0.8, -48 - h * 0.8)], "crown", 4)
+            s.tube("-6.4 -47.4 2.6, 1.6 -48.8 2.6, 9 -47.6 2.6", "crown", (1, 2, 3))
+            s.dots("2 -49, 2 -50", "crown", 5)
+            self.icicles([(-5, -37, 3)])
 
 
 CHARACTERS = {
     "frost_elemental": Elemental,
-    "frost_wolf": Wolf,
-    "frost_goblin_eskimo": Goblin,
-    "frost_witch": Witch,
+    "frost_goblin_eskimo": GoblinEskimo,
     "frost_king": King,
+    "frost_witch": Witch,
+    "frost_wolf": Wolf,
 }

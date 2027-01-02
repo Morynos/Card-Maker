@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btf3xjxy0bbrg"
-path="res://.godot/imported/shadow.png-3bfc7e4eb322e76a5e75e0c2d05362fe.ctex"
+uid="uid://bw6jjhvk0xrf7"
+path="res://.godot/imported/ice_block_large_2.png-70b1df73e9e159782f9c05212f88948e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/units/effects/shadow.png"
-dest_files=["res://.godot/imported/shadow.png-3bfc7e4eb322e76a5e75e0c2d05362fe.ctex"]
+source_file="res://assets/units/effects/ice_block_large_2.png"
+dest_files=["res://.godot/imported/ice_block_large_2.png-70b1df73e9e159782f9c05212f88948e.ctex"]
 
 [params]
 

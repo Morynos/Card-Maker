@@ -4,48 +4,66 @@
 
 [sub_resource type="AtlasTexture" id="frame_0"]
 atlas = ExtResource("atlas")
-region = Rect2(0, 0, 104, 62)
+region = Rect2(0, 0, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_1"]
 atlas = ExtResource("atlas")
-region = Rect2(104, 0, 104, 62)
+region = Rect2(136, 0, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_2"]
 atlas = ExtResource("atlas")
-region = Rect2(0, 62, 104, 62)
+region = Rect2(272, 0, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_3"]
 atlas = ExtResource("atlas")
-region = Rect2(104, 62, 104, 62)
+region = Rect2(408, 0, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_4"]
 atlas = ExtResource("atlas")
-region = Rect2(208, 62, 104, 62)
+region = Rect2(0, 82, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_5"]
 atlas = ExtResource("atlas")
-region = Rect2(312, 62, 104, 62)
+region = Rect2(136, 82, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_6"]
 atlas = ExtResource("atlas")
-region = Rect2(0, 124, 104, 62)
+region = Rect2(272, 82, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_7"]
 atlas = ExtResource("atlas")
-region = Rect2(104, 124, 104, 62)
+region = Rect2(408, 82, 136, 82)
 
 [sub_resource type="AtlasTexture" id="frame_8"]
 atlas = ExtResource("atlas")
-region = Rect2(208, 124, 104, 62)
+region = Rect2(0, 164, 136, 82)
+
+[sub_resource type="AtlasTexture" id="frame_9"]
+atlas = ExtResource("atlas")
+region = Rect2(136, 164, 136, 82)
+
+[sub_resource type="AtlasTexture" id="frame_10"]
+atlas = ExtResource("atlas")
+region = Rect2(272, 164, 136, 82)
+
+[sub_resource type="AtlasTexture" id="frame_11"]
+atlas = ExtResource("atlas")
+region = Rect2(408, 164, 136, 82)
 
 [resource]
 animations = [{
 "frames": [{
-"duration": 0.45,
+"duration": 0.24,
 "texture": SubResource("frame_0")
 }, {
-"duration": 0.45,
+"duration": 0.24,
 "texture": SubResource("frame_1")
+}, {
+"duration": 0.24,
+"texture": SubResource("frame_2")
+}, {
+"duration": 0.24,
+"texture": SubResource("frame_3")
 }],
 "loop": true,
 "name": &"idle",
@@ -53,16 +71,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 0.1,
-"texture": SubResource("frame_2")
-}, {
-"duration": 0.1,
-"texture": SubResource("frame_3")
-}, {
-"duration": 0.1,
 "texture": SubResource("frame_4")
 }, {
 "duration": 0.1,
 "texture": SubResource("frame_5")
+}, {
+"duration": 0.1,
+"texture": SubResource("frame_6")
+}, {
+"duration": 0.1,
+"texture": SubResource("frame_7")
 }],
 "loop": true,
 "name": &"walk",
@@ -70,13 +88,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 0.12,
-"texture": SubResource("frame_6")
-}, {
-"duration": 0.14,
-"texture": SubResource("frame_7")
+"texture": SubResource("frame_8")
 }, {
 "duration": 0.12,
-"texture": SubResource("frame_8")
+"texture": SubResource("frame_9")
+}, {
+"duration": 0.09,
+"texture": SubResource("frame_10")
+}, {
+"duration": 0.1,
+"texture": SubResource("frame_11")
 }],
 "loop": false,
 "name": &"attack",

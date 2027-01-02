@@ -13,9 +13,11 @@ const ICE_AMOUNT := 0.68
 const ICE_TIME := 0.25
 const SPECTRAL_AMOUNT := 0.5
 
-var sprite: AnimatedSprite2D
+var sprite: UnitSprite
 
 var _visual: Node2D
+## Położenie bez drgnięcia: lewitujący model wisi nad ziemią.
+var _rest := Vector2.ZERO
 var _material := ShaderMaterial.new()
 var _is_walking := false
 var _shake_tween: Tween
@@ -30,6 +32,7 @@ func setup(definition: UnitDefinition) -> void:
 		sprite = definition.battle_model.instantiate()
 		sprite.animation_finished.connect(_play_loop)
 		_visual = sprite
+		_rest = Vector2(0.0, -sprite.hover * sprite.scale.y)
 	else:
 		var shape := Polygon2D.new()
 		shape.polygon = UnitShape.get_points(definition.shape, SHAPE_RADIUS)
@@ -37,6 +40,7 @@ func setup(definition: UnitDefinition) -> void:
 		shape.offset = Vector2(0.0, -SHAPE_RADIUS)
 		_visual = shape
 	_visual.material = _material
+	_visual.position = _rest
 	add_child(_visual)
 	_play_loop()
 
@@ -97,10 +101,11 @@ func set_spectral() -> void:
 func shake(direction: Vector2) -> void:
 	if _shake_tween:
 		_shake_tween.kill()
-	_visual.position = direction.normalized() * SHAKE_DISTANCE
+	var offset := direction.normalized() * SHAKE_DISTANCE
+	_visual.position = _rest + offset
 	_shake_tween = create_tween()
-	_shake_tween.tween_property(_visual, ^"position", -_visual.position * 0.5, SHAKE_TIME * 0.4)
-	_shake_tween.tween_property(_visual, ^"position", Vector2.ZERO, SHAKE_TIME * 0.6)
+	_shake_tween.tween_property(_visual, ^"position", _rest - offset * 0.5, SHAKE_TIME * 0.4)
+	_shake_tween.tween_property(_visual, ^"position", _rest, SHAKE_TIME * 0.6)
 
 
 func _play_loop() -> void:

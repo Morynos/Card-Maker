@@ -51,12 +51,21 @@ EFFECT_ART = {
 }
 
 
-def build_ice_block(cracks: int) -> Image.Image:
+# Bryły w natywnej siatce pikseli: zwykła, dla dużych jednostek i dla bossa. Nigdy nie są skalowane.
+ICE_SIZES = {"": (40, 50), "large_": (66, 64), "huge_": (120, 100)}
+
+
+def build_ice_block(cracks: int, size: tuple[int, int]) -> Image.Image:
     """Półprzezroczysta bryła lodu na całą jednostkę: widać przez nią postać. Środek dołu to stopy."""
-    image = Image.new("RGBA", (40, 50))
+    image = Image.new("RGBA", size)
     draw = ImageDraw.Draw(image)
-    outline = [(4, 47), (1, 34), (4, 18), (10, 10), (13, 3), (19, 7), (26, 1), (31, 11), (36, 20), (38, 35), (35, 47), (20, 49)]
-    middle = (19, 27)
+    kx, ky = size[0] / 40, size[1] / 50
+
+    def fit(points) -> list[tuple[int, int]]:
+        return [(round(x * kx), round(y * ky)) for x, y in points]
+
+    outline = fit([(4, 47), (1, 34), (4, 18), (10, 10), (13, 3), (19, 7), (26, 1), (31, 11), (36, 20), (38, 35), (35, 47), (20, 49)])
+    middle = fit([(19, 27)])[0]
     shades = [(40, 160, 232, 70), (80, 200, 248, 62), (130, 226, 255, 70), (200, 246, 255, 84), (110, 216, 255, 66), (60, 180, 240, 62)]
     for i, point in enumerate(outline):
         after = outline[(i + 1) % len(outline)]
@@ -66,16 +75,20 @@ def build_ice_block(cracks: int) -> Image.Image:
             draw.line([point, middle], fill=(190, 242, 255, 96))
     draw.line([*outline, outline[0]], fill=(70, 176, 224, 240))
     for line in ([(6, 20), (11, 12), (14, 6)], [(4, 34), (6, 22)], [(28, 5), (32, 14)]):
-        draw.line(line, fill=(255, 255, 255, 235))
-    # Kryształy u stóp są gęstsze niż reszta bryły
-    for x, height, width in [(3, 13, 6), (36, 15, 6), (10, 9, 6), (29, 10, 6), (19, 7, 7)]:
-        tip = (x + (x - 19) * 0.1, 48 - height)
-        draw.polygon([(x - width / 2, 49), tip, (x + width / 2, 49)], fill=(120, 218, 248, 190), outline=(34, 120, 176, 255))
-        draw.line([(x - 1, 46), (tip[0], tip[1] + 2)], fill=(255, 255, 255, 235))
+        draw.line(fit(line), fill=(255, 255, 255, 235))
+    # Kryształy u stóp są gęstsze niż reszta bryły; szersza bryła ma ich więcej, a nie większe.
+    w, ground, side = size[0], size[1] - 1, size[0] * 3 // 40
+    tall = (size[1] - 50) // 6
+    crystals = [(side, 13 + tall, 6 + tall // 3), (w - side - 1, 15 + tall, 6 + tall // 3), (side + 7, 9 + tall // 2, 6), (w - side - 8, 10 + tall // 2, 6)]
+    crystals += [(int(side + 7 + (w - 2 * side - 15) * k / (w // 10 - 2)), 10 - 3 * (k % 2), 7) for k in range(1, w // 10 - 2)]
+    for x, height, width in crystals:
+        tip = (x + (x - w * 0.475) / w * 4, ground - 1 - height)
+        draw.polygon([(x - width / 2, ground), tip, (x + width / 2, ground)], fill=(120, 218, 248, 190), outline=(34, 120, 176, 255))
+        draw.line([(x - 1, ground - 3), (tip[0], tip[1] + 2)], fill=(255, 255, 255, 235))
     marks = [[(19, 27), (14, 20), (16, 14), (11, 9)], [(19, 27), (26, 31), (25, 38), (31, 44)], [(19, 27), (27, 20), (32, 21)], [(19, 27), (12, 33), (7, 32)], [(14, 20), (8, 22)], [(26, 31), (34, 30)], [(25, 38), (18, 43)]]
     for mark in marks[:cracks]:
-        draw.line([(x + 1, y) for x, y in mark], fill=(28, 88, 132, 220))
-        draw.line(mark, fill=(255, 255, 255, 255))
+        draw.line([(x + 1, y) for x, y in fit(mark)], fill=(28, 88, 132, 220))
+        draw.line(fit(mark), fill=(255, 255, 255, 255))
     return image
 
 
@@ -88,7 +101,8 @@ def main() -> None:
     for name, art in EFFECT_ART.items():
         build_effect(art, EFFECT_INK).save(EFFECTS / f"{name}.png")
     for stage, cracks in enumerate((0, 3, 7)):
-        build_ice_block(cracks).save(EFFECTS / f"ice_block_{stage}.png")
+        for name, size in ICE_SIZES.items():
+            build_ice_block(cracks, size).save(EFFECTS / f"ice_block_{name}{stage}.png")
     if args.preview:
         save_preview(atlases, args.preview, args.zoom)
 
